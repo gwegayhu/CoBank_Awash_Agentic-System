@@ -1,0 +1,32 @@
+namespace: liquidity
+interfaces:
+  - direction: import
+    concept: PendingSettlementItem
+    handoff_field: pending_settlement_item
+    counterpart_agent: reconciliation
+    required: true
+    description: Imported from recon:Break via narrowMatch crosswalk.
+  - direction: import
+    concept: Limit
+    handoff_field: liquidity_policy_ref
+    counterpart_agent: knowledge_retrieval
+    required: false
+    description: Policy reference only; limit values come from registry.
+  - direction: export
+    concept: Limit
+    handoff_field: liquidity_limit_type
+    counterpart_agent: orchestrator
+    required: true
+    description: Limit type classification exported to orchestrator.
+  - direction: export
+    concept: ForecastSummary
+    handoff_field: forecast_summary
+    counterpart_agent: orchestrator
+    required: true
+    description: Forecast summary & warning drivers.
+  - direction: import
+    concept: ForecastRun
+    handoff_field: intent
+    counterpart_agent: orchestrator
+    required: true
+    description: Inbound forecast intent.

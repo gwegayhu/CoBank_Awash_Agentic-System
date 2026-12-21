@@ -1,0 +1,74 @@
+namespace: orch
+interfaces:
+  - direction: export
+    concept: Intent
+    handoff_field: intent
+    counterpart_agent: all-pilots
+    required: true
+    description: Classified intent sent in G2 handoff envelope.
+  - direction: export
+    concept: Constraint
+    handoff_field: constraints
+    counterpart_agent: all-pilots
+    required: true
+    description: Propagated constraints echoed back by child agents.
+  - direction: export
+    concept: TimeWindowConstraint
+    handoff_field: time_window_constraint
+    counterpart_agent: all-pilots
+    required: true
+    description: Normalized Gregorian/Ethiopian time window constraint.
+  - direction: export
+    concept: ClassificationCeiling
+    handoff_field: classification_ceiling
+    counterpart_agent: all-pilots
+    required: true
+    description: Maximum permitted classification level for child execution.
+  - direction: import
+    concept: ChildResult
+    handoff_field: child_result
+    counterpart_agent: all-pilots
+    required: true
+    description: Normalized AgentOutput returned to orchestrator.
+  - direction: import
+    concept: ExecutionRecord
+    handoff_field: recon_match_state
+    counterpart_agent: reconciliation
+    required: false
+    description: Reconciliation match state summary.
+  - direction: import
+    concept: ExecutionRecord
+    handoff_field: scam_state
+    counterpart_agent: scam_intake
+    required: false
+    description: Scam report state summary.
+  - direction: import
+    concept: Signal
+    handoff_field: scam_signal
+    counterpart_agent: scam_intake
+    required: false
+    description: Typed scam.reported signal payload until future mule/intervention ontologies exist.
+  - direction: import
+    concept: ExecutionRecord
+    handoff_field: credit_policy_verdict
+    counterpart_agent: credit_assessment
+    required: false
+    description: Credit policy clause check verdict.
+  - direction: import
+    concept: Memo
+    handoff_field: credit_memo_ref
+    counterpart_agent: credit_assessment
+    required: false
+    description: Advisory CreditMemo artifact reference and deviations.
+  - direction: import
+    concept: ExecutionRecord
+    handoff_field: liquidity_limit_type
+    counterpart_agent: liquidity_forecasting
+    required: false
+    description: Liquidity limit classification.
+  - direction: import
+    concept: ExecutionRecord
+    handoff_field: knowledge_citation_ref
+    counterpart_agent: knowledge_retrieval
+    required: false
+    description: Verified citation reference.

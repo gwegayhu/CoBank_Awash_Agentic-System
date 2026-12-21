@@ -1,0 +1,670 @@
+meta:
+  prefix: scamintake
+  agent_id: scam_intake
+  title: Scam Intake & Triage Ontology (Domain 11)
+  base_iri: https://agenticbank.alta.et/ont/scamintake#
+  owner: Head of Customer Protection
+  technical_owner: Fraud & Scam Engineering
+  status: active
+  version: 2
+  description: "Volume 8 scam intake ontology: 7 channels, 5 urgency states, 15 typologies, pressure tactics,
+    negative PIN/OTP guard, machine_draft blocker."
+concepts:
+  - local_name: ScamReport
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Customer or staff report describing suspected scam activity.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Case
+        note: ScamReport is an inbound report; a Case aggregates one or more reports.
+  - local_name: ReportText
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Sanitised untrusted message body isolated before analysis.
+    source: Volume 8 Seed v2
+  - local_name: ReportChannel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Intake channel through which a scam report arrived.
+    source: Volume 8 Seed v2
+  - local_name: App
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mobile banking application.
+    source: Volume 8 Seed v2
+  - local_name: USSD
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: USSD fixed-menu channel (short length limit).
+    source: Volume 8 Seed v2
+  - local_name: SMS
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: SMS channel.
+    source: Volume 8 Seed v2
+  - local_name: CallCentre
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Inbound call centre.
+    source: Volume 8 Seed v2
+  - local_name: Branch
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Physical branch counter.
+    source: Volume 8 Seed v2
+  - local_name: AgentOutlet
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Banking/mobile-money agent outlet.
+    source: Volume 8 Seed v2
+  - local_name: ChatBot
+    kind: individual
+    parent: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Automated chat intake channel.
+    source: Volume 8 Seed v2
+  - local_name: ReportState
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mandatory closed urgency state of a scam report.
+    source: Volume 8 Seed v2
+  - local_name: FundsMovingNow
+    kind: enum_value
+    enum_group: scam_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Funds actively leaving account; P1 containment SLA.
+    source: server/core/ifrr.ts
+  - local_name: FundsSentRecently
+    kind: enum_value
+    enum_group: scam_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Funds already sent within recent recovery window.
+    source: server/core/ifrr.ts
+    not_confused_with:
+      - concept: FundsMovingNow
+        note: FundsMovingNow requires immediate P1 containment SLA.
+  - local_name: NoMoneyLost
+    kind: enum_value
+    enum_group: scam_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Suspicious contact with no monetary transfer yet.
+    source: server/core/ifrr.ts
+  - local_name: CredentialsShared
+    kind: enum_value
+    enum_group: scam_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: OTP/PIN/password compromised; P1 containment SLA.
+    source: server/core/ifrr.ts
+  - local_name: DeviceCompromised
+    kind: enum_value
+    enum_group: scam_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: SIM swap or remote-access malware suspected.
+    source: server/core/ifrr.ts
+  - local_name: Typology
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Suspected scam pattern (unknown allowed; validate against bank cases).
+    source: Volume 8 Seed v2
+  - local_name: BankImpersonation
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: BankImpersonation (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: MobileMoneyImpersonation
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: MobileMoneyImpersonation (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: OTPHarvesting
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: OTPHarvesting (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: WrongTransferReturn
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: WrongTransferReturn (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: SIMSwap
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: SIMSwap (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: FakeAgent
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: FakeAgent (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: InvestmentScam
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: InvestmentScam (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: LoanFeeScam
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: LoanFeeScam (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: JobScam
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: JobScam (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: RomanceScam
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: RomanceScam (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: PhishingLink
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: PhishingLink (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: RemoteAccessApp
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: RemoteAccessApp (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: FakeApp
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: FakeApp (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: EmployeeImpersonation
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: EmployeeImpersonation (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: MuleRecruitment
+    kind: individual
+    parent: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Scam typology: MuleRecruitment (validate against bank cases)."
+    source: Volume 8 Seed v2
+  - local_name: PressureTactic
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Social-engineering manipulation tactic observed in report.
+    source: Volume 8 Seed v2
+  - local_name: Authority
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: Authority."
+    source: Volume 8 Seed v2
+  - local_name: Urgency
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: Urgency."
+    source: Volume 8 Seed v2
+  - local_name: Fear
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: Fear."
+    source: Volume 8 Seed v2
+  - local_name: Greed
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: Greed."
+    source: Volume 8 Seed v2
+  - local_name: TrustReciprocity
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: TrustReciprocity."
+    source: Volume 8 Seed v2
+  - local_name: Secrecy
+    kind: enum_value
+    enum_group: pressure_tactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Social-engineering pressure tactic: Secrecy."
+    source: Volume 8 Seed v2
+  - local_name: Indicator
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Extracted fraud indicator validated by pattern.
+    source: Volume 8 Seed v2
+  - local_name: PhoneNumber
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Phone number indicator (E.164 / Ethiopian format).
+    source: Volume 8 Seed v2
+  - local_name: URL
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Suspicious URL or phishing host.
+    source: Volume 8 Seed v2
+  - local_name: AccountNumber
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Beneficiary/mule account number.
+    source: Volume 8 Seed v2
+  - local_name: WalletId
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mobile wallet identifier.
+    source: Volume 8 Seed v2
+  - local_name: SenderId
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: SMS sender header or short code.
+    source: Volume 8 Seed v2
+  - local_name: AppId
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: APK or malicious mobile app ID.
+    source: Volume 8 Seed v2
+  - local_name: ScriptPhrase
+    kind: class
+    parent: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Repeated scam script snippet.
+    source: Volume 8 Seed v2
+  - local_name: EvidenceItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Supporting artefact submitted by victim or analyst.
+    source: Volume 8 Seed v2
+  - local_name: Screenshot
+    kind: class
+    parent: EvidenceItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Image screenshot evidence.
+    source: Volume 8 Seed v2
+  - local_name: Transcript
+    kind: class
+    parent: EvidenceItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Chat or SMS transcript.
+    source: Volume 8 Seed v2
+  - local_name: CallLog
+    kind: class
+    parent: EvidenceItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Call metadata log.
+    source: Volume 8 Seed v2
+  - local_name: Customer
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Bank customer record.
+    source: Volume 8 Seed v2
+  - local_name: Victim
+    kind: class
+    parent: Customer
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Customer reporting harm (note: a mule can also be a victim)."
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Payee
+        note: Victim suffers loss; Payee/mule may receive funds and can sometimes also be coerced.
+  - local_name: Payee
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Destination account/wallet holder.
+    source: Volume 8 Seed v2
+  - local_name: Payment
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Disputed payment transaction.
+    source: Volume 8 Seed v2
+  - local_name: Case
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Trackable scam investigation case.
+    source: Volume 8 Seed v2
+  - local_name: Campaign
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Linked cluster of cases sharing indicators in 24h.
+    source: Volume 8 Seed v2
+  - local_name: PriorityLevel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Case priority tier P1..P4.
+    source: Volume 8 Seed v2
+  - local_name: P1
+    kind: enum_value
+    enum_group: priority_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Case triage priority P1.
+    source: Volume 8 Seed v2
+  - local_name: P2
+    kind: enum_value
+    enum_group: priority_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Case triage priority P2.
+    source: Volume 8 Seed v2
+  - local_name: P3
+    kind: enum_value
+    enum_group: priority_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Case triage priority P3.
+    source: Volume 8 Seed v2
+  - local_name: P4
+    kind: enum_value
+    enum_group: priority_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Case triage priority P4.
+    source: Volume 8 Seed v2
+  - local_name: ContainmentAction
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Protective action taken or proposed.
+    source: Volume 8 Seed v2
+  - local_name: StepUpPrompt
+    kind: enum_value
+    enum_group: containment_action
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Additional customer step-up authentication challenge.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: PaymentHold
+        note: StepUpPrompt challenges the user; PaymentHold restricts funds and needs verified identity.
+  - local_name: CallbackRequest
+    kind: enum_value
+    enum_group: containment_action
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Verified outbound call-back request.
+    source: Volume 8 Seed v2
+  - local_name: ChannelFreezeRequest
+    kind: enum_value
+    enum_group: containment_action
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Proposed channel freeze (requires authenticated verification).
+    source: Volume 8 Seed v2
+  - local_name: PaymentHold
+    kind: enum_value
+    enum_group: containment_action
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Proposed payment hold (requires authenticated verification).
+    source: Volume 8 Seed v2
+  - local_name: VerificationMethod
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Authenticated verification channel required before holds/freezes.
+    source: Volume 8 Seed v2
+  - local_name: VulnerabilityFlag
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Flag triggering human call-back support (never restricts access).
+    source: Volume 8 Seed v2
+  - local_name: ApprovedTemplate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Native-reviewed customer-facing response template.
+    source: Volume 8 Seed v2
+  - local_name: QuestionTemplate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Guided one-question-at-a-time evidence intake question.
+    source: Volume 8 Seed v2
+  - local_name: Language
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 639 intake language.
+    source: Volume 8 Seed v2
+  - local_name: Script
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 15924 script (Ethi / Latn) with code-mix detection.
+    source: Volume 8 Seed v2
+  - local_name: Playbook
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Containment and escalation playbook.
+    source: Volume 8 Seed v2
+  - local_name: Handoff
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Downstream signal handoff payload via orch:Signal.
+    source: Volume 8 Seed v2
+  - local_name: hasState
+    kind: object_property
+    domain: ScamReport
+    range: ReportState
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assigns mandatory urgency state.
+    source: Volume 8 Seed v2
+  - local_name: viaChannel
+    kind: object_property
+    domain: ScamReport
+    range: ReportChannel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Intake channel used.
+    source: Volume 8 Seed v2
+  - local_name: mentionsIndicator
+    kind: object_property
+    domain: ScamReport
+    range: Indicator
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Extracted fraud indicator.
+    source: Volume 8 Seed v2
+  - local_name: suggestsTypology
+    kind: object_property
+    domain: ScamReport
+    range: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Candidate typology with confidence.
+    source: Volume 8 Seed v2
+  - local_name: usesPressure
+    kind: object_property
+    domain: ScamReport
+    range: PressureTactic
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Observed social-engineering tactic.
+    source: Volume 8 Seed v2
+  - local_name: linkedToCase
+    kind: object_property
+    domain: ScamReport
+    range: Case
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Aggregating investigation case.
+    source: Volume 8 Seed v2
+  - local_name: partOfCampaign
+    kind: object_property
+    domain: Case
+    range: Campaign
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Linked campaign cluster.
+    source: Volume 8 Seed v2
+  - local_name: requiresVerification
+    kind: object_property
+    domain: ContainmentAction
+    range: VerificationMethod
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Required auth method before restriction.
+    source: Volume 8 Seed v2
+  - local_name: inLanguage
+    kind: object_property
+    domain: ApprovedTemplate
+    range: Language
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Template language.
+    source: Volume 8 Seed v2
+  - local_name: forTypology
+    kind: object_property
+    domain: ApprovedTemplate
+    range: Typology
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Template typology binding.
+    source: Volume 8 Seed v2
+edges:
+  - subject: ScamReport
+    predicate: hasState
+    object: ReportState
+    provenance: vol8-seed
+  - subject: ScamReport
+    predicate: viaChannel
+    object: ReportChannel
+    provenance: vol8-seed
+  - subject: ScamReport
+    predicate: mentionsIndicator
+    object: Indicator
+    provenance: vol8-seed
+  - subject: ScamReport
+    predicate: suggestsTypology
+    object: Typology
+    provenance: vol8-seed
+  - subject: ScamReport
+    predicate: usesPressure
+    object: PressureTactic
+    provenance: vol8-seed
+  - subject: ScamReport
+    predicate: linkedToCase
+    object: Case
+    provenance: vol8-seed
+  - subject: Case
+    predicate: partOfCampaign
+    object: Campaign
+    provenance: vol8-seed
+  - subject: ContainmentAction
+    predicate: requiresVerification
+    object: VerificationMethod
+    provenance: vol8-seed
+  - subject: ApprovedTemplate
+    predicate: inLanguage
+    object: Language
+    provenance: vol8-seed
+  - subject: ApprovedTemplate
+    predicate: forTypology
+    object: Typology
+    provenance: vol8-seed

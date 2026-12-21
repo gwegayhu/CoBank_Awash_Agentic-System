@@ -1,0 +1,104 @@
+namespace: recon
+competency_questions:
+  - id: RECON-CQ01
+    text: Are all 12 Break subclasses defined?
+    query_spec:
+      type: subclasses_of
+      concept: Break
+    expected:
+      min_count: 12
+      contains:
+        - TimingDifference
+        - FeeDifference
+        - SuspectedSystemFailure
+        - UnknownBreak
+  - id: RECON-CQ02
+    text: Is Match transition ProposedMatch -> Posted strictly BLOCKED?
+    query_spec:
+      type: state_transition_blocks
+      concept: Match
+      from_state: ProposedMatch
+      to_state: Posted
+    expected:
+      ok: true
+  - id: RECON-CQ03
+    text: Are all 8 MatchPass subclasses defined (P1..P7 + Reversal)?
+    query_spec:
+      type: subclasses_of
+      concept: MatchPass
+    expected:
+      min_count: 8
+  - id: RECON-CQ04
+    text: Are ValueDate, BookingDate, SettlementDate, SourceTimestamp defined?
+    query_spec:
+      type: enum_members
+      enum_group: date_type
+    expected:
+      min_count: 4
+      contains:
+        - ValueDate
+        - BookingDate
+        - SettlementDate
+  - id: RECON-CQ05
+    text: Is ValueDate distinguished from BookingDate?
+    query_spec:
+      type: ambiguity_pair
+      concept: ValueDate
+      pair_with: BookingDate
+    expected:
+      ok: true
+  - id: RECON-CQ06
+    text: Is Break distinguished from Exception?
+    query_spec:
+      type: ambiguity_pair
+      concept: Break
+      pair_with: Exception
+    expected:
+      ok: true
+  - id: RECON-CQ07
+    text: Is AmountMismatch distinguished from FeeDifference?
+    query_spec:
+      type: ambiguity_pair
+      concept: AmountMismatch
+      pair_with: FeeDifference
+    expected:
+      ok: true
+  - id: RECON-CQ08
+    text: Are Absolute and BasisPoints tolerances distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Absolute
+      pair_with: BasisPoints
+    expected:
+      ok: true
+  - id: RECON-CQ09
+    text: Is cross-ReferenceType comparison blocked by constraint?
+    query_spec:
+      type: has_constraint
+      concept: ReferenceType
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: RECON-CQ10
+    text: Does ProposedJournal enforce balanced debits/credits?
+    query_spec:
+      type: has_constraint
+      concept: ProposedJournal
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: RECON-CQ11
+    text: Are Amharic staff-facing break draft labels present?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 5
+  - id: RECON-CQ12
+    text: Does recon export PendingSettlementItem crosswalk source field?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: recon_break_pending
+    expected:
+      min_count: 1

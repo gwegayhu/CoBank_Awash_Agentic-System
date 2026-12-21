@@ -1,0 +1,53 @@
+# Shared Primitive Datatype Library (NOT an ontology)
+# Every namespace may import these typed value definitions without creating cross-namespace coupling.
+library: agentic_bank.primitives
+version: 1
+status: active
+types:
+  Money:
+    description: Exact decimal monetary amount paired with an ISO 4217 currency code. Never use IEEE-754 float arithmetic.
+    fields:
+      amount:
+        type: decimal_string
+        pattern: "^-?\\d+(\\.\\d{1,4})?$"
+      currency:
+        ref: Currency
+    standard_ref: { standard: ISO4217, ref_id: "PROPOSED:ISO4217-Money", verification: proposed }
+  Currency:
+    description: ISO 4217 3-letter currency code.
+    enum: [ETB, USD, EUR, GBP, JPY, CNY, CHF, AED]
+    standard_ref: { standard: ISO4217, ref_id: "ISO-4217:active", verification: proposed }
+  Date:
+    description: ISO 8601 Gregorian calendar date (YYYY-MM-DD).
+    type: string
+    pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+    standard_ref: { standard: ISO8601, ref_id: "ISO-8601:date", verification: proposed }
+  EthiopianCalendarDate:
+    description: Ethiopian solar calendar date (12 months of 30 days + Pagume of 5 or 6 days). Fiscal year convention parameterised (default Hamle 1 / July 8 — verify with Finance).
+    fields:
+      year: { type: integer, min: 1900, max: 2200 }
+      month: { type: integer, min: 1, max: 13 }
+      day: { type: integer, min: 1, max: 30 }
+      fiscal_year_start_month_ec: { type: integer, default: 11, note: "Hamle (PROPOSED — confirm with Bank Finance)" }
+  Language:
+    description: ISO 639-1 language code paired with ISO 15924 script.
+    enum: [en, am, om, ti, so]
+    scripts:
+      en: Latn
+      am: Ethi
+      om: Latn
+      ti: Ethi
+      so: Latn
+    standard_ref: { standard: ISO639, ref_id: "ISO-639-1", verification: proposed }
+  Percentage:
+    description: Exact decimal percentage (0..100 for bounded rates, or signed for variance/deltas).
+    type: decimal_string
+    unit: "%"
+    scale: 2
+  Duration:
+    description: ISO 8601 duration string (e.g., PT4H, P1D, P30D).
+    type: string
+    pattern: "^P(?:\\d+Y)?(?:\\d+M)?(?:\\d+D)?(?:T(?:\\d+H)?(?:\\d+M)?(?:\\d+S)?)?$"
+  Classification:
+    description: Information security classification level governing RAG and policy engine access control.
+    enum: [public, internal, confidential, restricted]

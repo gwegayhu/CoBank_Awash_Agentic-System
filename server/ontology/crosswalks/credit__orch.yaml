@@ -1,0 +1,54 @@
+description: "Part 7 crosswalk: credit:CreditMemo + verdict -> orch:Artifact(Memo) retaining advisory flag."
+crosswalks:
+  - id: CW-CREDIT-ORCH-MEMO
+    source_ns: credit
+    source_concept: CreditMemo
+    source_field: credit_memo_ref
+    target_ns: orch
+    target_concept: Memo
+    target_field: credit_memo_ref
+    relation: closeMatch
+    status: approved
+    approved_by: Chief Credit Officer (Seed)
+    approved_on: 2026-12-21
+    notes: Advisory flag MUST be retained; no approval decision carried.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        memo_id: CM-2026-01
+        advisory_only: true
+        deviations:
+          - DEV-1
+      expected:
+        value:
+          memo_id: CM-2026-01
+          advisory_only: true
+          deviations:
+            - DEV-1
+        source_ns: credit
+        crosswalk_id: CW-CREDIT-ORCH-MEMO
+  - id: CW-CREDIT-ORCH-VERDICT
+    source_ns: credit
+    source_concept: PolicyRule
+    source_field: credit_policy_verdict
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: credit_policy_verdict
+    relation: exactMatch
+    status: approved
+    approved_by: Credit Committee (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: enum_map
+      mapping:
+        clause_pass: PASS
+        clause_exception: EXCEPTION
+        clause_fail: FAIL
+    test_fixture:
+      input: clause_exception
+      expected: EXCEPTION
+    edge_fixture:
+      input: approved
+      expect_error: true
+      note: Unmapped "approved" status must fail closed.

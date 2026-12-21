@@ -1,0 +1,400 @@
+workflow_id: credit.assess_application
+agent_id: credit_assessment
+title: Credit Assessment Advisory Pipeline (Volume 8)
+version: 2
+ontology_release_ref: credit@2
+state_schema: contracts.CreditAssessmentState
+state_keys:
+  - missing_items
+  - docs_processed
+  - validation_failed
+  - spread
+  - ratios
+  - bank_stats
+  - policy_res
+  - stress
+  - options
+  - memo
+  - verified
+  - repair_count
+budgets:
+  max_steps: 50
+  max_seconds: 180
+  max_tokens: 28000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: intake_pack
+nodes:
+  - id: intake_pack
+    label: Intake Application Pack
+    type: tool
+    reads: []
+    writes:
+      - missing_items
+    ontology:
+      concepts_in:
+        - credit:Application
+      concepts_out:
+        - credit:Application
+    timeout_s: 30
+  - id: completeness_check
+    label: Completeness Checklist
+    type: rule
+    reads:
+      - missing_items
+    writes:
+      - missing_items
+    ontology:
+      concepts_in:
+        - credit:DocumentRequirement
+      concepts_out:
+        - credit:DocumentRequirement
+    timeout_s: 30
+  - id: request_documents
+    label: Request Missing Documents
+    type: tool
+    reads:
+      - missing_items
+    writes:
+      - missing_items
+    ontology:
+      concepts_in:
+        - credit:DocumentRequirement
+      concepts_out:
+        - credit:Document
+    timeout_s: 30
+  - id: human_gate_wait_for_documents
+    label: Wait for Documents
+    type: human_gate
+    reads:
+      - missing_items
+    writes:
+      - missing_items
+    ontology:
+      concepts_in:
+        - credit:Document
+      concepts_out:
+        - credit:Document
+    timeout_s: 30
+  - id: process_documents_fanout
+    label: OCR & Table Reconstruction
+    type: fanout
+    reads:
+      - missing_items
+    writes:
+      - docs_processed
+    ontology:
+      concepts_in:
+        - credit:Document
+      concepts_out:
+        - credit:ConfidenceScore
+    timeout_s: 30
+  - id: validate_statements
+    label: Validate Statements (5 Checks)
+    type: rule
+    reads:
+      - docs_processed
+    writes:
+      - validation_failed
+    ontology:
+      concepts_in:
+        - credit:FinancialStatement
+      concepts_out:
+        - credit:ValidationCheck
+    timeout_s: 30
+  - id: flag_for_human_verification
+    label: Flag Low-Confidence Fields
+    type: rule
+    reads:
+      - validation_failed
+    writes:
+      - validation_failed
+    ontology:
+      concepts_in:
+        - credit:ConfidenceScore
+      concepts_out:
+        - credit:ValidationCheck
+    timeout_s: 30
+  - id: human_gate_field_review
+    label: Field Verification Gate
+    type: human_gate
+    reads:
+      - validation_failed
+    writes:
+      - validation_failed
+    ontology:
+      concepts_in:
+        - credit:ValidationCheck
+      concepts_out:
+        - credit:LineItem
+    timeout_s: 30
+  - id: spread_to_template
+    label: Spread to Template
+    type: rule
+    reads:
+      - docs_processed
+    writes:
+      - spread
+    ontology:
+      concepts_in:
+        - credit:LineItem
+      concepts_out:
+        - credit:SpreadingTemplate
+        - credit:MappedLineItem
+    timeout_s: 30
+  - id: compute_ratios
+    label: Compute Ratios (calc.*)
+    type: tool
+    reads:
+      - spread
+    writes:
+      - ratios
+    ontology:
+      concepts_in:
+        - credit:MappedLineItem
+      concepts_out:
+        - credit:Ratio
+    timeout_s: 30
+    tool: calc.credit_ratios
+  - id: bank_statement_analytics
+    label: Bank Statement Analytics
+    type: tool
+    reads:
+      - spread
+    writes:
+      - bank_stats
+    ontology:
+      concepts_in:
+        - credit:BankStatementDoc
+      concepts_out:
+        - credit:CashflowObservation
+    timeout_s: 30
+  - id: policy_check
+    label: Policy Clause Check
+    type: rule
+    reads:
+      - ratios
+      - bank_stats
+    writes:
+      - policy_res
+    ontology:
+      concepts_in:
+        - credit:PolicyClause
+      concepts_out:
+        - credit:PolicyRule
+        - credit:Deviation
+    timeout_s: 30
+  - id: advisory_score_and_stress
+    label: Advisory Score & Stress
+    type: tool
+    reads:
+      - policy_res
+    writes:
+      - stress
+    ontology:
+      concepts_in:
+        - credit:PolicyRule
+      concepts_out:
+        - credit:RiskRating
+        - credit:StressScenario
+    timeout_s: 30
+  - id: structure_options
+    label: Structure Facility Options
+    type: rule
+    reads:
+      - stress
+    writes:
+      - options
+    ontology:
+      concepts_in:
+        - credit:StressScenario
+      concepts_out:
+        - credit:FacilityOption
+    timeout_s: 30
+  - id: draft_memo
+    label: Draft Advisory Credit Memo
+    type: llm
+    reads:
+      - options
+      - policy_res
+    writes:
+      - memo
+    ontology:
+      concepts_in:
+        - credit:FacilityOption
+      concepts_out:
+        - credit:CreditMemo
+        - credit:MemoSection
+    timeout_s: 30
+  - id: verify
+    label: Verify Evidence & Advisory-Only
+    type: verifier
+    reads:
+      - memo
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - credit:CreditMemo
+      concepts_out:
+        - credit:CreditMemo
+    timeout_s: 30
+  - id: repair
+    label: Repair Once
+    type: rule
+    reads:
+      - verified
+      - repair_count
+    writes:
+      - memo
+      - repair_count
+    ontology:
+      concepts_in:
+        - credit:CreditMemo
+      concepts_out:
+        - credit:CreditMemo
+    timeout_s: 30
+  - id: human_gate_credit_analyst_review
+    label: Credit Analyst Review
+    type: human_gate
+    reads:
+      - memo
+    writes:
+      - memo
+    ontology:
+      concepts_in:
+        - credit:CreditMemo
+      concepts_out:
+        - credit:CreditMemo
+    timeout_s: 30
+  - id: route_to_delegated_authority
+    label: Route to Delegated Authority
+    type: rule
+    reads:
+      - memo
+    writes:
+      - memo
+    ontology:
+      concepts_in:
+        - credit:DelegationAuthority
+      concepts_out:
+        - credit:DelegationAuthority
+    timeout_s: 30
+edges:
+  - from: intake_pack
+    to: completeness_check
+    kind: normal
+  - from: completeness_check
+    to: request_documents
+    kind: normal
+    when: state.missing_items
+    label: missing
+  - from: request_documents
+    to: human_gate_wait_for_documents
+    kind: normal
+  - from: human_gate_wait_for_documents
+    to: completeness_check
+    kind: loop
+  - from: completeness_check
+    to: process_documents_fanout
+    kind: normal
+    when: not state.missing_items
+    label: complete
+  - from: process_documents_fanout
+    to: validate_statements
+    kind: normal
+  - from: validate_statements
+    to: flag_for_human_verification
+    kind: normal
+    when: state.validation_failed
+    label: failures
+  - from: flag_for_human_verification
+    to: human_gate_field_review
+    kind: normal
+  - from: human_gate_field_review
+    to: validate_statements
+    kind: loop
+  - from: validate_statements
+    to: spread_to_template
+    kind: normal
+    when: not state.validation_failed
+    label: ok
+  - from: spread_to_template
+    to: compute_ratios
+    kind: normal
+  - from: compute_ratios
+    to: bank_statement_analytics
+    kind: normal
+  - from: bank_statement_analytics
+    to: policy_check
+    kind: normal
+  - from: policy_check
+    to: advisory_score_and_stress
+    kind: normal
+  - from: advisory_score_and_stress
+    to: structure_options
+    kind: normal
+  - from: structure_options
+    to: draft_memo
+    kind: normal
+  - from: draft_memo
+    to: verify
+    kind: normal
+  - from: verify
+    to: repair
+    kind: loop
+    when: not state.verified and state.repair_count < 1
+    label: fail once
+  - from: repair
+    to: verify
+    kind: loop
+  - from: verify
+    to: needs_human
+    kind: error
+    when: not state.verified and state.repair_count >= 1
+    label: fail again
+  - from: verify
+    to: human_gate_credit_analyst_review
+    kind: normal
+    when: state.verified
+    label: pass
+  - from: human_gate_credit_analyst_review
+    to: route_to_delegated_authority
+    kind: normal
+  - from: route_to_delegated_authority
+    to: memo_ready
+    kind: normal
+interrupts:
+  - node: human_gate_wait_for_documents
+    role: Relationship Manager
+    sla: P3D
+    on_timeout: remind_applicant
+  - node: human_gate_field_review
+    role: Credit Operations
+    sla: PT8H
+    on_timeout: escalate_to_credit_head
+  - node: human_gate_credit_analyst_review
+    role: Credit Analyst
+    sla: P1D
+    on_timeout: escalate_to_credit_committee
+terminals:
+  - memo_ready
+  - needs_human
+guards:
+  max_loops:
+    repair: 2
+    verify: 3
+  forbid_tools:
+    - action.execute_*
+    - credit.approve
+    - credit.decline
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id
+note: No node can approve or decline. Terminal is memo_ready.

@@ -1,0 +1,47 @@
+namespace: orch
+standards:
+  - concept: Domain
+    standard: BIAN
+    ref_id: BIAN-ServiceDomain-Families
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Orchestration domain categories to be verified by enterprise architect.
+  - concept: Language
+    standard: ISO639
+    ref_id: ISO-639-1
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Five supported languages (en/am/om/ti/so).
+  - concept: Language
+    standard: ISO15924
+    ref_id: ISO-15924
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Scripts Ethi and Latn.
+  - concept: CurrencyConstraint
+    standard: ISO4217
+    ref_id: ISO-4217
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Currency codes including ETB.
+  - concept: CalendarDate
+    standard: ISO8601
+    ref_id: ISO-8601
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Gregorian representation paired with Ethiopian calendar.

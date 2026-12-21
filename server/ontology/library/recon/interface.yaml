@@ -1,0 +1,32 @@
+namespace: recon
+interfaces:
+  - direction: export
+    concept: Break
+    handoff_field: recon_break_pending
+    counterpart_agent: liquidity_forecasting
+    required: true
+    description: Aggregated TimingDifference/MissingLeg breaks mapped to PendingSettlementItem.
+  - direction: export
+    concept: Match
+    handoff_field: recon_match_state
+    counterpart_agent: orchestrator
+    required: true
+    description: Normalized match state summary.
+  - direction: export
+    concept: ReconSummary
+    handoff_field: recon_summary
+    counterpart_agent: orchestrator
+    required: true
+    description: Batch reconciliation KPIs and systemic issues.
+  - direction: import
+    concept: ReconciliationProfile
+    handoff_field: time_window_constraint
+    counterpart_agent: orchestrator
+    required: true
+    description: Normalized time window constraint.
+  - direction: import
+    concept: Resolution
+    handoff_field: recon_sop_clause
+    counterpart_agent: knowledge_retrieval
+    required: false
+    description: Break handling SOP clause citation.

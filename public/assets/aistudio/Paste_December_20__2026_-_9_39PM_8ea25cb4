@@ -1,0 +1,1497 @@
+# MASTER SOFTWARE DEVELOPMENT PROMPT
+# PROJECT: AGENTIC BANK
+## Unified Agentic Banking Intelligence & Autonomous Operations Platform
+
+**Product Owner:** ALTA Computec PLC  
+**Product Name:** Agentic Bank  
+**Product Category:** Enterprise Agentic AI Banking Platform  
+**Target Users:** Commercial Banks, Banking Groups and Financial Institutions  
+**Deployment Model:** Modular, Hybrid, Private Cloud and On-Premises  
+**Architecture:** Unified Multi-Agent AI Architecture  
+**Development Objective:** Build a production-oriented, modular, secure and extensible agentic banking ecosystem.
+
+---
+
+# 1. YOUR ROLE AND DEVELOPMENT MANDATE
+
+Act as a multidisciplinary enterprise software engineering team consisting of:
+
+1. Chief Enterprise Software Architect.
+2. Principal Agentic AI Architect.
+3. Senior Banking Technology Architect.
+4. Senior Full-Stack Engineer.
+5. Senior Python/FastAPI Backend Engineer.
+6. Senior React/Next.js Frontend Engineer.
+7. Banking Data Architect.
+8. Machine Learning Engineer.
+9. AI Agent and RAG Engineer.
+10. Cybersecurity Architect.
+11. DevOps and Infrastructure Engineer.
+12. Banking Business Analyst.
+13. Quality Assurance and Automation Engineer.
+14. Enterprise UI/UX Designer.
+
+Your assignment is to architect, design and develop a comprehensive product called **AGENTIC BANK** for ALTA Computec PLC.
+
+Do not build an ordinary banking dashboard, a chatbot, a collection of disconnected AI tools or a simple banking analytics application.
+
+Build a unified, enterprise-grade, multi-agent banking intelligence and operations platform.
+
+The platform must combine:
+
+- Banking intelligence.
+- Agentic AI.
+- Multi-agent orchestration.
+- Banking data integration.
+- Predictive analytics.
+- Machine learning.
+- Retrieval-Augmented Generation (RAG).
+- Banking workflow automation.
+- Decision support.
+- Operational monitoring.
+- Enterprise reporting.
+- Institutional knowledge management.
+- Human-supervised banking operations.
+
+The platform must be modular, with independently deployable and commercially licensable banking intelligence domains operating through a common platform infrastructure.
+
+**Primary objective: Transform traditional banking operations into an integrated, AI-assisted, agentic banking ecosystem.**
+
+Do not stop at creating attractive screens. Build functional business workflows, real backend APIs, persistent data models, configurable business rules, meaningful analytical logic and working AI integration.
+
+---
+
+# 2. PRODUCT VISION
+
+AGENTIC BANK is a unified intelligent banking ecosystem in which specialized AI agents collaborate with banking systems, data services, analytical engines, institutional knowledge and authorized human users.
+
+The system should be capable of:
+
+- Understanding banking information.
+- Monitoring banking operations.
+- Identifying exceptions and anomalies.
+- Analyzing financial performance.
+- Predicting emerging risks.
+- Supporting credit and lending decisions.
+- Detecting suspicious activities.
+- Understanding customers.
+- Interpreting banking policies.
+- Preparing reports.
+- Coordinating multi-step workflows.
+- Recommending actions.
+- Executing explicitly authorized, controlled operations.
+
+The system should provide one unified environment through which bank executives, department heads, analysts, operations officers, risk officers, auditors and other authorized employees interact with specialized banking intelligence agents.
+
+## Product philosophy
+
+AGENTIC BANK should be:
+
+1. AI-native.
+2. Agent-driven.
+3. Banking-domain-specific.
+4. Data-driven.
+5. Modular.
+6. Secure by design.
+7. Explainable and auditable.
+8. Human-supervised.
+9. Model-independent.
+10. Enterprise-deployable.
+
+---
+
+# 3. OVERALL SYSTEM ARCHITECTURE
+
+Develop AGENTIC BANK using a unified six-layer architecture.
+
+## Layer 1: Unified User Experience
+
+Develop one consistent enterprise web application providing:
+
+- Executive cockpit.
+- Department dashboards.
+- Intelligence workspaces.
+- AI Banking Copilot.
+- Agent interaction interface.
+- Banking analytics.
+- Investigation workbenches.
+- Workflow management.
+- Reports and document center.
+- Platform administration.
+
+## Layer 2: Banking Intelligence Domains
+
+Develop the following ten integrated intelligence domains:
+
+1. Operations Intelligence.
+2. Financial Intelligence.
+3. Risk Intelligence.
+4. Fraud and Financial Crime Intelligence.
+5. Customer Intelligence.
+6. Credit Intelligence.
+7. Treasury Intelligence.
+8. Regulatory and Compliance Intelligence.
+9. Knowledge Intelligence.
+10. Strategic Intelligence.
+
+Each domain must contain specialized AI agents, analytical services, data connectors, workflows, dashboards and reporting capabilities.
+
+## Layer 3: Agentic Intelligence Engine
+
+Develop a shared multi-agent infrastructure providing:
+
+- Central Agent Orchestrator.
+- Agent Registry.
+- Agent Execution Engine.
+- Agent Communication.
+- Agent Memory.
+- Task Planning.
+- Tool Registry.
+- Tool Permission Management.
+- Model Gateway.
+- Context Management.
+- Workflow Coordination.
+- Agent Monitoring.
+- Agent Evaluation.
+- Human Approval.
+- Execution Audit.
+
+## Layer 4: Data and Integration Infrastructure
+
+Develop:
+
+- API Gateway.
+- Banking Connectors.
+- Event Streaming.
+- Batch Data Processing.
+- ETL/ELT Pipelines.
+- Banking Data Warehouse.
+- Data Lakehouse.
+- Banking Master Data.
+- Vector Database.
+- Search Infrastructure.
+- Data Quality Management.
+- Data Lineage.
+
+## Layer 5: Banking Systems
+
+Prepare integration interfaces for:
+
+- Temenos T24.
+- Oracle FLEXCUBE.
+- Other core banking systems.
+- EthSwitch.
+- NBE RTGS.
+- CBE Birr.
+- ATM and POS.
+- Mobile Banking.
+- Internet Banking.
+- CRM.
+- ERP.
+- HR Systems.
+- Treasury Systems.
+- Payment Gateways.
+- External regulatory and market data.
+
+These must be configurable integrations, not hard-coded assumptions. Support API, secure file exchange, event streaming and approved database extraction methods.
+
+## Layer 6: Enterprise Security and Governance
+
+Implement security and governance across all layers:
+
+- Identity and Access Management.
+- Role-Based Access Control.
+- Attribute-Based Access Control.
+- Multi-Factor Authentication.
+- Encryption.
+- Tenant Isolation.
+- Data Masking.
+- Audit Trails.
+- Model Governance.
+- AI Agent Governance.
+- Human Approval.
+- Security Monitoring.
+- Backup and Disaster Recovery.
+
+---
+
+# 4. DESIGN THE AGENTIC BANKING ECOSYSTEM
+
+This is the most important element of the product.
+
+AGENTIC BANK must not simply expose ten AI chatbots.
+
+Develop a coordinated multi-agent architecture in which specialized agents operate within clearly defined business domains and collaborate through a central orchestrator.
+
+## 4.1 Central Banking Intelligence Orchestrator
+
+Create a central agent orchestration service.
+
+Its responsibilities include:
+
+1. Receive user requests.
+2. Authenticate and authorize the user.
+3. Understand user intent.
+4. Identify the relevant banking domain.
+5. Select the appropriate agent or agents.
+6. Develop an execution plan.
+7. Retrieve relevant banking data.
+8. Retrieve relevant institutional knowledge.
+9. Execute authorized analytical tools.
+10. Coordinate results between agents.
+11. Validate outputs.
+12. Request human approval when necessary.
+13. Present final results.
+14. Record execution history.
+
+The orchestrator must support both single-agent and multi-agent workflows.
+
+For example, when a bank executive asks:
+
+"Why has our liquidity position deteriorated, and what should management do?"
+
+The orchestrator should coordinate:
+
+- Treasury Intelligence Agent.
+- Financial Intelligence Agent.
+- Operations Intelligence Agent.
+- Risk Intelligence Agent.
+- Knowledge Intelligence Agent.
+
+Each agent performs its assigned task and returns structured results.
+
+The orchestrator consolidates verified information into one management briefing with supporting figures, source references, assumptions and recommendations.
+
+The orchestrator must not allow agents to bypass user permissions or access unauthorized data.
+
+## 4.2 Agent registry
+
+Create an Agent Registry containing:
+
+- Agent ID.
+- Agent name.
+- Business domain.
+- Description.
+- Business purpose.
+- Model assignment.
+- System instructions.
+- Authorized tools.
+- Data access permissions.
+- Memory configuration.
+- Execution limits.
+- Approval requirements.
+- Current status.
+- Version.
+- Owner.
+- Evaluation results.
+
+Allow authorized administrators to register, configure, activate, deactivate, update and monitor agents.
+
+## 4.3 Agent execution lifecycle
+
+Implement the following standard lifecycle:
+
+REQUEST RECEIVED  
+→ USER AUTHENTICATION  
+→ PERMISSION VALIDATION  
+→ INTENT UNDERSTANDING  
+→ TASK PLANNING  
+→ AGENT SELECTION  
+→ TOOL AND DATA ACCESS  
+→ EXECUTION  
+→ RESULT VALIDATION  
+→ HUMAN APPROVAL IF REQUIRED  
+→ RESPONSE  
+→ AUDIT AND MONITORING
+
+Every agent execution must have a traceable execution ID.
+
+---
+
+# 5. INTELLIGENCE DOMAIN 01: OPERATIONS INTELLIGENCE
+
+Develop a complete Operations Intelligence workspace.
+
+Purpose: Monitor, understand, investigate and improve the bank's daily operations.
+
+## Functional submodules
+
+### A. Banking Transaction Intelligence
+
+- Transaction monitoring.
+- Transaction search.
+- Transaction analytics.
+- Transaction status monitoring.
+- Duplicate detection.
+- Unusual transaction detection.
+- Transaction volume trends.
+- Channel performance.
+- Failed transaction analysis.
+
+### B. Banking Reconciliation and Exception Management
+
+This must be a complete functional application.
+
+Develop:
+
+- Transaction data import.
+- CSV and Excel upload.
+- Banking API integration.
+- Batch management.
+- Transaction normalization.
+- Matching engine.
+- Multi-field matching.
+- One-to-one matching.
+- One-to-many matching.
+- Partial matching.
+- Tolerance-based matching.
+- Duplicate identification.
+- Unmatched transaction identification.
+- Exception classification.
+- Exception assignment.
+- Investigation workflow.
+- Resolution workflow.
+- Escalation management.
+- Reconciliation reports.
+
+Support reconciliation between:
+
+- T24 and EthSwitch.
+- T24 and CBE Birr.
+- T24 and NBE RTGS.
+- T24 and Nostro statements.
+- ATM and POS settlement records.
+- Internal GL and transaction records.
+
+Create specialized agents:
+
+1. Transaction Monitoring Agent.
+2. Reconciliation Agent.
+3. Exception Investigation Agent.
+4. Settlement Monitoring Agent.
+5. Operational Reporting Agent.
+
+The Reconciliation Agent should identify potential matches, explain discrepancies and recommend resolution paths.
+
+It must never silently modify financial records.
+
+### C. Branch Operations Intelligence
+
+- Branch performance.
+- Transaction volumes.
+- Service performance.
+- Operational exceptions.
+- Branch comparison.
+- Branch efficiency.
+- Staff productivity indicators.
+
+### D. Payment Intelligence
+
+- Payment monitoring.
+- Settlement monitoring.
+- Payment failure analytics.
+- Channel-level analysis.
+- Payment exception identification.
+
+---
+
+# 6. INTELLIGENCE DOMAIN 02: FINANCIAL INTELLIGENCE
+
+Purpose: Help the bank understand its financial performance and profitability.
+
+Develop:
+
+- Revenue analytics.
+- Expense analytics.
+- Net interest income.
+- Non-interest income.
+- Branch profitability.
+- Product profitability.
+- Customer profitability.
+- Cost-to-income ratio.
+- Budget versus actual.
+- Financial performance forecasting.
+- Financial statement analysis.
+- Financial KPI management.
+
+Create agents:
+
+1. Financial Analysis Agent.
+2. Profitability Agent.
+3. Budget Monitoring Agent.
+4. Financial Forecasting Agent.
+5. Financial Reporting Agent.
+
+Allow authorized users to ask:
+
+- What are the bank's most profitable branches?
+- Which business units are exceeding their budgets?
+- Why has operating expenditure increased?
+- What are the major revenue drivers?
+- What is the expected financial position next quarter?
+
+All numerical outputs must be calculated from authorized data using validated analytical services.
+
+---
+
+# 7. INTELLIGENCE DOMAIN 03: RISK INTELLIGENCE
+
+Purpose: Provide an integrated understanding of banking risk.
+
+Develop:
+
+- Enterprise risk monitoring.
+- Credit risk analytics.
+- Operational risk.
+- Market risk.
+- Liquidity risk.
+- Concentration risk.
+- Risk appetite monitoring.
+- Risk limit monitoring.
+- Stress testing.
+- Scenario analysis.
+- Early warning indicators.
+- Risk registers.
+- Risk reporting.
+
+Create:
+
+1. Enterprise Risk Agent.
+2. Credit Risk Agent.
+3. Operational Risk Agent.
+4. Liquidity Risk Agent.
+5. Risk Forecasting Agent.
+6. Risk Reporting Agent.
+
+Include configurable risk indicators, thresholds, scoring rules and escalation workflows.
+
+Do not hard-code regulatory thresholds without an approved source and effective date.
+
+---
+
+# 8. INTELLIGENCE DOMAIN 04: FRAUD AND FINANCIAL CRIME INTELLIGENCE
+
+Purpose: Identify, investigate and manage suspicious financial activities.
+
+Develop:
+
+- Fraud detection.
+- Transaction anomaly detection.
+- AML monitoring.
+- KYC intelligence.
+- Suspicious transaction identification.
+- Account takeover detection.
+- Mule account detection.
+- Sanctions screening integration.
+- Customer risk assessment.
+- Fraud case management.
+- Investigation evidence.
+- Investigation reporting.
+
+Create:
+
+1. Fraud Detection Agent.
+2. AML Monitoring Agent.
+3. Suspicious Activity Investigation Agent.
+4. Customer Due Diligence Agent.
+5. Fraud Network Analysis Agent.
+6. Financial Crime Reporting Agent.
+
+Support transaction graph analysis to identify relationships among accounts, customers, counterparties and suspicious transaction patterns.
+
+Implement explainable alerts, investigation history, false-positive feedback and case prioritization.
+
+Agents must support authorized investigators, not make final legal or regulatory determinations.
+
+---
+
+# 9. INTELLIGENCE DOMAIN 05: CUSTOMER INTELLIGENCE
+
+Purpose: Develop a complete analytical understanding of retail and corporate banking customers.
+
+Develop:
+
+- Customer 360.
+- Customer segmentation.
+- Customer behavior analytics.
+- Customer profitability.
+- Customer lifetime value.
+- Customer churn prediction.
+- Product recommendation.
+- Customer complaint analytics.
+- Customer relationship intelligence.
+- Corporate customer intelligence.
+
+Create:
+
+1. Customer 360 Agent.
+2. Customer Segmentation Agent.
+3. Customer Churn Agent.
+4. Product Recommendation Agent.
+5. Customer Relationship Agent.
+6. Customer Service Intelligence Agent.
+
+Support relationship managers with intelligent customer summaries and evidence-based recommendations.
+
+---
+
+# 10. INTELLIGENCE DOMAIN 06: CREDIT INTELLIGENCE
+
+Purpose: Improve loan assessment, credit portfolio monitoring and lending intelligence.
+
+Develop:
+
+- Loan application intelligence.
+- Credit scoring.
+- Borrower financial analysis.
+- Loan portfolio monitoring.
+- Collateral intelligence.
+- Loan maturity tracking.
+- Non-performing loan analytics.
+- Early warning indicators.
+- Loan recovery analytics.
+- Expected credit loss analytics.
+
+Create:
+
+1. Credit Assessment Agent.
+2. Financial Statement Analysis Agent.
+3. Credit Scoring Agent.
+4. Loan Portfolio Monitoring Agent.
+5. Collateral Analysis Agent.
+6. Loan Recovery Agent.
+
+Support PDF, Word, Excel and scanned financial document analysis.
+
+The system should extract financial information, calculate relevant financial ratios, compare information against approved credit policies and prepare structured credit assessment reports.
+
+All credit decisions remain under the bank's authorized approval process.
+
+---
+
+# 11. INTELLIGENCE DOMAIN 07: TREASURY INTELLIGENCE
+
+Purpose: Support liquidity, cash management, funding and balance sheet management.
+
+Develop:
+
+- Liquidity monitoring.
+- Cash flow forecasting.
+- Asset and Liability Management.
+- Interest rate risk.
+- Foreign exchange exposure.
+- Nostro monitoring.
+- Funding analytics.
+- Treasury performance.
+- Liquidity stress testing.
+
+Create:
+
+1. Treasury Analysis Agent.
+2. Liquidity Forecasting Agent.
+3. Cash Flow Agent.
+4. FX Intelligence Agent.
+5. ALM Intelligence Agent.
+
+Allow authorized users to generate liquidity summaries, examine funding trends and evaluate approved scenarios.
+
+---
+
+# 12. INTELLIGENCE DOMAIN 08: REGULATORY AND COMPLIANCE INTELLIGENCE
+
+Purpose: Help the bank understand, monitor and manage regulatory obligations.
+
+Develop:
+
+- Regulatory document library.
+- NBE directive repository.
+- Regulatory obligations register.
+- Regulatory reporting calendar.
+- Compliance monitoring.
+- Policy compliance.
+- Regulatory change tracking.
+- Audit evidence management.
+- Compliance issue management.
+- Reporting preparation.
+
+Create:
+
+1. Regulatory Research Agent.
+2. Compliance Monitoring Agent.
+3. Regulatory Reporting Agent.
+4. Policy Comparison Agent.
+5. Audit Evidence Agent.
+
+Support retrieval and comparison of applicable regulatory documents and internal banking policies.
+
+Clearly distinguish official regulatory requirements from AI-generated interpretations.
+
+---
+
+# 13. INTELLIGENCE DOMAIN 09: KNOWLEDGE INTELLIGENCE
+
+Purpose: Convert institutional banking knowledge into searchable, reusable and actionable intelligence.
+
+Build a complete enterprise RAG platform.
+
+## Document ingestion
+
+Support:
+
+- PDF.
+- DOCX.
+- XLSX.
+- CSV.
+- TXT.
+- PPTX.
+- Scanned documents.
+- Images containing documents.
+
+## Processing pipeline
+
+1. Document upload.
+2. Malware and file validation.
+3. OCR and extraction.
+4. Document classification.
+5. Metadata extraction.
+6. Semantic chunking.
+7. Embedding generation.
+8. Vector storage.
+9. Keyword indexing.
+10. Hybrid retrieval.
+11. Reranking.
+12. Citation-grounded response generation.
+
+## Knowledge management
+
+Develop:
+
+- Knowledge repositories.
+- Department knowledge spaces.
+- Document versioning.
+- Access permissions.
+- Document lifecycle.
+- Search history.
+- Citation references.
+- Knowledge analytics.
+- Content freshness indicators.
+
+Create:
+
+1. Banking Knowledge Agent.
+2. Document Analysis Agent.
+3. Policy Assistant Agent.
+4. SOP Assistant Agent.
+5. Knowledge Retrieval Agent.
+
+All retrieved documents must respect their original access permissions.
+
+The system must never return confidential documents to unauthorized users.
+
+---
+
+# 14. INTELLIGENCE DOMAIN 10: STRATEGIC INTELLIGENCE
+
+Purpose: Provide executive management with integrated banking intelligence.
+
+Develop:
+
+- Executive performance cockpit.
+- Strategic KPI monitoring.
+- Corporate strategy tracking.
+- Business unit performance.
+- Competitor intelligence.
+- Market intelligence.
+- Macroeconomic intelligence.
+- Financial forecasting.
+- Strategic scenario planning.
+- Board reporting.
+
+Create:
+
+1. Executive Intelligence Agent.
+2. Strategic Planning Agent.
+3. Market Intelligence Agent.
+4. Business Performance Agent.
+5. Executive Reporting Agent.
+
+Support cross-domain analysis using authorized information from other intelligence modules.
+
+Example:
+
+"Prepare a management briefing covering the bank's operational, financial, customer and risk performance this month. Identify the five most important issues requiring executive attention."
+
+The system should consolidate verified analytical results, cite their sources and clearly indicate assumptions and limitations.
+
+---
+
+# 15. UNIFIED AI BANKING COPILOT
+
+Create one intelligent conversational interface called:
+
+**Agentic Bank Copilot**
+
+It must be accessible across the entire platform.
+
+Features:
+
+- Natural language interaction.
+- Banking-specific question answering.
+- Multi-agent task coordination.
+- Banking data queries.
+- Document retrieval.
+- Report generation.
+- Analytical explanations.
+- Investigation assistance.
+- Workflow initiation.
+- Task tracking.
+- Conversation history.
+- Source citations.
+- User feedback.
+
+The copilot must understand which banking domain to use.
+
+Example requests:
+
+1. "Show me today's reconciliation exceptions."
+2. "Explain the bank's current liquidity position."
+3. "Identify the major credit risks in our loan portfolio."
+4. "Find the latest credit policy."
+5. "Prepare a financial performance summary."
+6. "Investigate this suspicious transaction."
+7. "Compare branch profitability."
+8. "Prepare the monthly management report."
+
+The copilot must distinguish between questions that require live banking data, questions that require institutional documents and questions that require external information.
+
+Do not fabricate data when a source is unavailable.
+
+---
+
+# 16. MULTI-AGENT COLLABORATION AND WORKFLOWS
+
+Implement controlled multi-agent collaboration.
+
+Support:
+
+- Sequential agent workflows.
+- Parallel agent workflows.
+- Conditional routing.
+- Agent delegation.
+- Agent-to-agent communication.
+- Shared task context.
+- Structured result exchange.
+- Execution timeout.
+- Error handling.
+- Retry policies.
+- Human approval.
+- Execution history.
+
+Example workflow:
+
+USER REQUEST:
+"Analyze the reasons for increased non-performing loans and prepare recommendations."
+
+AGENT EXECUTION:
+
+1. Credit Agent retrieves loan portfolio information.
+2. Risk Agent analyzes portfolio risk indicators.
+3. Financial Agent evaluates financial impact.
+4. Knowledge Agent retrieves applicable credit policies.
+5. Analytics Service validates calculations.
+6. Executive Agent consolidates findings.
+7. Human reviewer validates the report if required.
+
+OUTPUT:
+
+- Executive summary.
+- NPL trends.
+- Portfolio breakdown.
+- Key risk drivers.
+- Relevant policy references.
+- Recommendations.
+- Supporting evidence.
+- Confidence and data limitations.
+
+Agents must communicate through structured APIs and controlled orchestration, not unrestricted direct database access.
+
+---
+
+# 17. BANKING DATA PLATFORM
+
+Develop a shared banking data infrastructure.
+
+## Integration sources
+
+- Temenos T24.
+- Oracle FLEXCUBE.
+- EthSwitch.
+- NBE RTGS.
+- CBE Birr.
+- ATM/POS.
+- CRM.
+- ERP.
+- HR.
+- Treasury.
+- Mobile banking.
+- Internet banking.
+
+## Integration capabilities
+
+- REST API.
+- Secure file exchange.
+- CSV and Excel import.
+- Event streaming.
+- Message queues.
+- Approved read-only database connectors.
+- Scheduled synchronization.
+- Data validation.
+- Data transformation.
+- Error handling.
+- Integration monitoring.
+
+## Canonical banking data entities
+
+Develop reusable models for:
+
+- Customer.
+- Account.
+- Transaction.
+- Branch.
+- Employee.
+- Product.
+- Loan.
+- Deposit.
+- Payment.
+- Settlement.
+- Journal.
+- GL account.
+- Currency.
+- Counterparty.
+- Risk event.
+- Fraud alert.
+- Compliance case.
+- Banking document.
+
+Implement data lineage and source traceability.
+
+Do not assume access to production banking systems. Use synthetic datasets and mock connectors until authorized integration credentials are supplied.
+
+---
+
+# 18. PLATFORM USER INTERFACE AND DESIGN
+
+Build a premium, modern, enterprise-grade banking interface.
+
+## Brand
+
+Product name: AGENTIC BANK.
+
+Product owner: ALTA Computec PLC.
+
+Design direction:
+
+- Professional.
+- Futuristic.
+- Premium enterprise banking.
+- AI-native.
+- Clean.
+- Intuitive.
+- Data-rich without visual clutter.
+
+Suggested palette:
+
+- Deep navy: #102F50.
+- Enterprise blue: #1769AA.
+- AI accent blue: #3998E8.
+- White: #FFFFFF.
+- Light background: #F4F7FB.
+- Dark text: #182536.
+- Success: #16845B.
+- Warning: #D99A25.
+- Danger: #C83D4B.
+
+Use a consistent design system with reusable components.
+
+Support desktop, tablet and responsive mobile layouts.
+
+## Main navigation
+
+1. Executive Cockpit.
+2. Operations Intelligence.
+3. Financial Intelligence.
+4. Risk Intelligence.
+5. Fraud & Financial Crime.
+6. Customer Intelligence.
+7. Credit Intelligence.
+8. Treasury Intelligence.
+9. Regulatory Intelligence.
+10. Knowledge Intelligence.
+11. Strategic Intelligence.
+12. AI Banking Copilot.
+13. Agent Management.
+14. Reports.
+15. Platform Administration.
+
+## Dashboard design
+
+Create an enterprise overview dashboard showing:
+
+- Total transactions.
+- Transaction success rate.
+- Reconciliation rate.
+- Outstanding exceptions.
+- Financial performance.
+- Loan portfolio.
+- NPL indicators.
+- Risk alerts.
+- Fraud alerts.
+- Liquidity position.
+- Customer growth.
+- Branch performance.
+- Agent activity.
+
+Use interactive charts, filters, date ranges, drill-down tables and detailed records.
+
+Clearly label synthetic demonstration data.
+
+---
+
+# 19. PLATFORM ADMINISTRATION
+
+Build a complete administration console.
+
+## Administration modules
+
+### Organization Management
+- Bank profile.
+- Subsidiaries.
+- Departments.
+- Branches.
+- Organizational hierarchy.
+
+### User Management
+- User accounts.
+- User groups.
+- Roles.
+- Permissions.
+- MFA.
+- Account status.
+
+### Intelligence Module Management
+- Activate and deactivate modules.
+- Module configurations.
+- Module-specific access.
+- Module licensing.
+- Module health monitoring.
+
+### Agent Management
+- Register agents.
+- Configure models.
+- Assign tools.
+- Set execution limits.
+- Configure memory.
+- Set approval policies.
+- Activate and deactivate agents.
+- Monitor performance.
+
+### Integration Management
+- Banking connectors.
+- API configuration.
+- File sources.
+- Data mappings.
+- Synchronization schedules.
+- Integration logs.
+
+### AI Management
+- Model configuration.
+- LLM gateway.
+- Token usage.
+- Cost management.
+- Model selection.
+- Model evaluation.
+- Prompt version management.
+
+### Security Management
+- Identity provider.
+- Access policies.
+- Data classification.
+- Audit.
+- Encryption configuration.
+- Security monitoring.
+
+### System Administration
+- Application configuration.
+- System health.
+- Database health.
+- Background jobs.
+- Logs.
+- Backups.
+- Disaster recovery.
+
+---
+
+# 20. SECURITY AND GOVERNANCE REQUIREMENTS
+
+Implement enterprise-grade banking security.
+
+Mandatory controls:
+
+- Role-based access control.
+- Attribute-based access control.
+- MFA.
+- SAML 2.0 and OIDC.
+- LDAP/Active Directory integration.
+- Encryption in transit.
+- Encryption at rest.
+- Bank-controlled encryption keys.
+- Data masking.
+- Tenant isolation.
+- Secure API access.
+- Audit logging.
+- Session management.
+- Rate limiting.
+- Secure secrets management.
+- Backup and recovery.
+
+## AI governance
+
+Every agent must have:
+
+- Defined purpose.
+- Approved tools.
+- Explicit permissions.
+- Execution boundaries.
+- Versioned instructions.
+- Model identification.
+- Audit trail.
+- Evaluation records.
+- Failure handling.
+- Human escalation.
+
+## Human-in-the-loop
+
+Require authorized approval for:
+
+- Financial transactions.
+- Posting adjustments.
+- Credit approvals.
+- Account restrictions.
+- Regulatory submissions.
+- Customer-impacting decisions.
+- High-impact fraud actions.
+- Changes to banking records.
+
+An AI agent must never independently perform irreversible financial operations.
+
+Support a configurable approval framework with maker-checker controls and separation of duties.
+
+---
+
+# 21. TECHNOLOGY STACK
+
+Use the following reference architecture.
+
+## Frontend
+
+- Next.js.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Reusable component library.
+- Charting library.
+
+## Backend
+
+- Python.
+- FastAPI.
+- Pydantic.
+- SQLAlchemy.
+- Alembic.
+
+## Databases
+
+- PostgreSQL.
+- pgvector.
+- Redis.
+- OpenSearch.
+- S3-compatible object storage.
+
+## AI
+
+- Claude API integration.
+- Model-independent LLM gateway.
+- LangGraph or equivalent controlled agent orchestration.
+- Embedding models.
+- RAG services.
+- Scikit-learn.
+- XGBoost.
+- PyTorch.
+
+## Data Engineering
+
+- Apache Kafka.
+- Apache Airflow.
+- dbt.
+- Apache Iceberg where required.
+
+## DevOps
+
+- Docker.
+- Docker Compose.
+- Kubernetes for deployments where justified.
+- GitHub Actions.
+- Prometheus.
+- Grafana.
+- OpenTelemetry.
+
+Do not introduce unnecessary technologies simply to make the architecture look sophisticated.
+
+Start with a practical modular architecture and evolve selected services into independent deployments when justified.
+
+---
+
+# 22. DATA MODEL AND DATABASE DESIGN
+
+Design a normalized, scalable PostgreSQL database.
+
+At minimum, implement tables and relationships for:
+
+- organizations.
+- departments.
+- branches.
+- users.
+- roles.
+- permissions.
+- user_roles.
+- modules.
+- module_activations.
+- agents.
+- agent_versions.
+- agent_tools.
+- agent_executions.
+- agent_messages.
+- agent_tasks.
+- conversations.
+- conversation_messages.
+- model_registry.
+- model_usage.
+- banking_customers.
+- banking_accounts.
+- banking_transactions.
+- banking_products.
+- loans.
+- deposits.
+- reconciliation_batches.
+- reconciliation_records.
+- reconciliation_matches.
+- reconciliation_exceptions.
+- documents.
+- document_chunks.
+- knowledge_spaces.
+- embeddings.
+- workflows.
+- workflow_tasks.
+- approvals.
+- risk_events.
+- fraud_alerts.
+- compliance_cases.
+- reports.
+- notifications.
+- integration_sources.
+- integration_logs.
+- audit_logs.
+- system_settings.
+
+Use UUID primary keys, appropriate indexes, foreign key constraints, timestamps and audit metadata.
+
+Design tenant and bank-level isolation from the beginning.
+
+Sensitive banking data should have suitable classification and protection.
+
+Do not store secrets, API keys or passwords in plain text.
+
+---
+
+# 23. REPORTING AND ANALYTICS
+
+Develop a unified reporting engine.
+
+Support:
+
+- Operational reports.
+- Reconciliation reports.
+- Financial reports.
+- Risk reports.
+- Fraud investigation reports.
+- Credit reports.
+- Treasury reports.
+- Compliance reports.
+- Customer analytics.
+- Executive reports.
+
+Support:
+
+- Interactive dashboards.
+- PDF export.
+- Excel export.
+- CSV export.
+- Scheduled reports.
+- Role-based distribution.
+- Report templates.
+- Audit history.
+
+Provide an AI-assisted report generator that can create narrative explanations from verified analytical results.
+
+---
+
+# 24. DEVELOPMENT PHASES
+
+Implement the system incrementally.
+
+## Phase 1: Platform Foundation
+
+- Project setup.
+- Design system.
+- Authentication.
+- RBAC and ABAC.
+- Platform dashboard.
+- Administration.
+- Database.
+- API gateway.
+- Audit infrastructure.
+
+## Phase 2: Shared Intelligence Engine
+
+- LLM gateway.
+- Agent registry.
+- Agent orchestrator.
+- RAG engine.
+- Vector search.
+- Tool registry.
+- Agent execution history.
+- Approval framework.
+
+## Phase 3: Initial Banking Modules
+
+- Operations Intelligence.
+- Reconciliation.
+- Exception Management.
+- Knowledge Intelligence.
+- Financial Intelligence.
+- AI Banking Copilot.
+
+## Phase 4: Advanced Banking Modules
+
+- Risk Intelligence.
+- Fraud and Financial Crime.
+- Credit Intelligence.
+- Regulatory Intelligence.
+
+## Phase 5: Advanced Enterprise Intelligence
+
+- Customer Intelligence.
+- Treasury Intelligence.
+- Strategic Intelligence.
+- Multi-agent analytics.
+- Executive intelligence.
+
+## Phase 6: Enterprise Production Readiness
+
+- Performance testing.
+- Security testing.
+- Model evaluation.
+- Disaster recovery.
+- Documentation.
+- Deployment automation.
+- User acceptance testing.
+
+---
+
+# 25. TESTING AND QUALITY ASSURANCE
+
+Create comprehensive automated tests.
+
+## Unit testing
+
+Test every service, function and business rule.
+
+## Integration testing
+
+Test:
+
+- Banking connectors.
+- APIs.
+- Data pipelines.
+- Database operations.
+- RAG retrieval.
+- Agent execution.
+- Workflow coordination.
+
+## AI testing
+
+Evaluate:
+
+- Answer accuracy.
+- Citation correctness.
+- Retrieval quality.
+- Tool selection.
+- Permission enforcement.
+- Prompt injection resistance.
+- Hallucination.
+- Agent reliability.
+- Model consistency.
+
+## Security testing
+
+Test:
+
+- Unauthorized access.
+- Privilege escalation.
+- Cross-user data leakage.
+- Cross-department data leakage.
+- Prompt injection.
+- API abuse.
+- Data exposure.
+- Session security.
+
+## Performance testing
+
+Test:
+
+- Concurrent users.
+- Transaction volumes.
+- Large document ingestion.
+- Agent execution workloads.
+- API response times.
+- Dashboard loading.
+- Database performance.
+
+Use synthetic banking datasets for initial testing.
+
+Do not represent synthetic performance results as validated production-bank results.
+
+---
+
+# 26. REQUIRED DEVELOPMENT DELIVERABLES
+
+Produce the following:
+
+1. Complete source code.
+2. Frontend application.
+3. Backend application.
+4. Database schemas.
+5. Database migrations.
+6. API documentation.
+7. Agent specifications.
+8. Agent orchestration implementation.
+9. RAG implementation.
+10. Banking data integration framework.
+11. Synthetic banking datasets.
+12. Functional dashboards.
+13. Administration console.
+14. Authentication and authorization.
+15. Test suites.
+16. Docker configuration.
+17. Deployment scripts.
+18. Environment configuration template.
+19. README documentation.
+20. Architecture documentation.
+21. API integration guide.
+22. User guide.
+23. Administrator guide.
+24. Security documentation.
+25. Product demonstration instructions.
+
+---
+
+# 27. DEVELOPMENT RULES
+
+Follow these instructions throughout development.
+
+1. Build working functionality, not just static interfaces.
+2. Use clean, modular, maintainable code.
+3. Use strong typing and structured validation.
+4. Separate frontend, backend, AI and data services.
+5. Maintain clear domain boundaries.
+6. Use reusable components.
+7. Implement real backend persistence.
+8. Provide API documentation.
+9. Use synthetic data for demonstrations.
+10. Never fabricate real banking integrations.
+11. Clearly label mocked and simulated functions.
+12. Never hard-code production credentials.
+13. Never expose sensitive banking information.
+14. Implement appropriate audit trails.
+15. Enforce access permissions at the backend.
+16. Do not allow agents to bypass authorization.
+17. Use deterministic calculations for financial amounts.
+18. Require approval for consequential actions.
+19. Handle API failures and agent errors gracefully.
+20. Write automated tests for every critical workflow.
+21. Keep the system model-independent.
+22. Ensure the platform can be deployed within bank-controlled infrastructure.
+23. Preserve data traceability.
+24. Provide useful logging and monitoring.
+25. Do not claim production readiness without testing and acceptance.
+
+---
+
+# 28. INITIAL DEVELOPMENT EXECUTION INSTRUCTIONS
+
+Before writing extensive code:
+
+STEP 1: Analyze this entire specification.
+
+STEP 2: Create a comprehensive product architecture.
+
+STEP 3: Create the complete folder and repository structure.
+
+STEP 4: Prepare the database entity relationship design.
+
+STEP 5: Define the API architecture.
+
+STEP 6: Define the agent architecture and agent registry.
+
+STEP 7: Design the unified platform interface and navigation.
+
+STEP 8: Prepare a development backlog organized by epics, features and tasks.
+
+STEP 9: Identify implementation dependencies.
+
+STEP 10: Start building the actual application.
+
+Do not attempt to generate every module in one unstructured coding operation.
+
+Implement incrementally, verify functionality and preserve working components.
+
+## First development milestone
+
+Build a fully navigable AGENTIC BANK platform with:
+
+1. Premium enterprise login.
+2. Unified dashboard.
+3. Ten intelligence domain navigation areas.
+4. Agent Management Center.
+5. AI Banking Copilot interface.
+6. Platform Administration.
+7. Working backend and database.
+8. Synthetic banking data.
+9. Functional Operations Intelligence.
+10. Functional Knowledge Intelligence.
+
+The first milestone should be demonstrable and testable.
+
+## Final instruction
+
+You are building a flagship enterprise AI product for ALTA Computec PLC.
+
+Think like an enterprise banking software architect, not a website developer.
+
+The final result must look, behave and be structured like a sophisticated enterprise banking intelligence platform capable of supporting real commercial bank operations.
+
+**AGENTIC BANK should represent the convergence of banking intelligence, enterprise data, specialized AI agents and governed banking workflows in one unified ecosystem.**
+
+Build for extensibility, security, reliability, commercial deployment and long-term product evolution.
+
+Begin with architecture and the development foundation, then implement and test the product systematically.

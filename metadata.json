@@ -1,0 +1,8 @@
+{
+  "name": "CoBank_Awash_Agentic-System",
+  "description": "Imported from GitHub: gwegayhu/CoBank_Agentic-System",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

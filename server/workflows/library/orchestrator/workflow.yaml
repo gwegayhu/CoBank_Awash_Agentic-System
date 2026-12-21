@@ -1,0 +1,548 @@
+workflow_id: orch.handle_request
+agent_id: orchestrator
+title: Orchestrator Handle Request (Volume 8)
+version: 2
+ontology_release_ref: orch@2
+state_schema: contracts.ExecutionTrace
+state_keys:
+  - prompt
+  - user_role
+  - schema_ok
+  - policy_ok
+  - lang
+  - intent
+  - constraints
+  - needs_clarification
+  - plan
+  - steps_denied
+  - child_results
+  - conflict
+  - has_gap
+  - replans
+  - verified
+  - repair_count
+  - approval_needed
+  - llm_ok
+  - response
+  - proposal
+budgets:
+  max_steps: 60
+  max_seconds: 120
+  max_tokens: 30000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: intake
+nodes:
+  - id: intake
+    label: Intake Validation
+    type: rule
+    reads:
+      - prompt
+    writes:
+      - schema_ok
+    ontology:
+      concepts_in:
+        - orch:Request
+      concepts_out:
+        - orch:Request
+    timeout_s: 30
+  - id: authz
+    label: Policy Engine AuthZ
+    type: rule
+    reads:
+      - user_role
+    writes:
+      - policy_ok
+    ontology:
+      concepts_in:
+        - orch:Role
+      concepts_out:
+        - orch:Permission
+        - orch:ClassificationLevel
+    timeout_s: 30
+  - id: session_context_language
+    label: Session Context & Language
+    type: tool
+    reads:
+      - prompt
+    writes:
+      - lang
+    ontology:
+      concepts_in:
+        - orch:Session
+      concepts_out:
+        - orch:Language
+    timeout_s: 30
+    tool: session.load_context
+    on_error: degraded_partial
+  - id: intent_classify
+    label: Intent Classify (Rule + LLM)
+    type: llm
+    reads:
+      - prompt
+      - lang
+    writes:
+      - intent
+    ontology:
+      concepts_in:
+        - orch:Request
+      concepts_out:
+        - orch:Intent
+    timeout_s: 30
+    tool: ontology.route_intent
+    on_error: degraded_partial
+  - id: resolve_entities_constraints
+    label: Resolve Entities & Constraints
+    type: tool
+    reads:
+      - prompt
+      - intent
+    writes:
+      - constraints
+      - needs_clarification
+    ontology:
+      concepts_in:
+        - orch:Intent
+      concepts_out:
+        - orch:Constraint
+        - orch:Entity
+    timeout_s: 30
+    tool: ontology.resolve_term
+    on_error: degraded_partial
+  - id: ambiguity_gate
+    label: Ambiguity Gate
+    type: router
+    reads:
+      - needs_clarification
+    writes:
+      - needs_clarification
+    ontology:
+      concepts_in:
+        - orch:AmbiguitySet
+      concepts_out:
+        - orch:AmbiguitySet
+    timeout_s: 30
+  - id: ask_clarification
+    label: Ask At Most One Question
+    type: rule
+    reads:
+      - needs_clarification
+    writes:
+      - needs_clarification
+      - response
+    ontology:
+      concepts_in:
+        - orch:AmbiguitySet
+      concepts_out:
+        - orch:Request
+    timeout_s: 30
+  - id: plan_select
+    label: Select Plan Template
+    type: router
+    reads:
+      - intent
+      - constraints
+    writes:
+      - plan
+    ontology:
+      concepts_in:
+        - orch:Intent
+      concepts_out:
+        - orch:PlanTemplate
+        - orch:PlanStep
+    timeout_s: 30
+  - id: plan_policy_check
+    label: Plan Policy Check
+    type: rule
+    reads:
+      - plan
+      - user_role
+    writes:
+      - steps_denied
+    ontology:
+      concepts_in:
+        - orch:Capability
+      concepts_out:
+        - orch:Tool
+    timeout_s: 30
+  - id: limit_plan_record_limitations
+    label: Limit Plan & Record Limitations
+    type: rule
+    reads:
+      - steps_denied
+    writes:
+      - plan
+    ontology:
+      concepts_in:
+        - orch:PlanStep
+      concepts_out:
+        - orch:PlanStep
+    timeout_s: 30
+  - id: dispatch_children
+    label: Dispatch Child Executions
+    type: fanout
+    reads:
+      - plan
+      - constraints
+    writes:
+      - child_results
+    ontology:
+      concepts_in:
+        - orch:Handoff
+      concepts_out:
+        - orch:Handoff
+    timeout_s: 30
+  - id: collect_join
+    label: Collect & Join Results
+    type: join
+    reads:
+      - child_results
+    writes:
+      - child_results
+    ontology:
+      concepts_in:
+        - orch:ChildResult
+      concepts_out:
+        - orch:ChildResult
+    timeout_s: 30
+    on_error: degraded_partial
+  - id: verify_children
+    label: Verify Children & ConstraintEcho
+    type: verifier
+    reads:
+      - child_results
+      - constraints
+    writes:
+      - conflict
+      - has_gap
+    ontology:
+      concepts_in:
+        - orch:ConstraintEcho
+      concepts_out:
+        - orch:ConstraintEcho
+    timeout_s: 30
+  - id: conflict_or_gap
+    label: Conflict or Gap Router
+    type: router
+    reads:
+      - conflict
+      - has_gap
+      - replans
+    writes:
+      - conflict
+    ontology:
+      concepts_in:
+        - orch:Conflict
+      concepts_out:
+        - orch:Conflict
+    timeout_s: 30
+  - id: surface_conflict
+    label: Surface Conflict Explicitly
+    type: rule
+    reads:
+      - child_results
+    writes:
+      - response
+    ontology:
+      concepts_in:
+        - orch:Conflict
+      concepts_out:
+        - orch:Conflict
+    timeout_s: 30
+  - id: replan
+    label: Bounded Replan (max 2)
+    type: llm
+    reads:
+      - has_gap
+      - replans
+    writes:
+      - plan
+      - replans
+    ontology:
+      concepts_in:
+        - orch:PlanTemplate
+      concepts_out:
+        - orch:PlanStep
+    timeout_s: 30
+    on_error: degraded_partial
+  - id: synthesize
+    label: Synthesize Evidence-Linked Artifact
+    type: llm
+    reads:
+      - child_results
+      - intent
+    writes:
+      - response
+    ontology:
+      concepts_in:
+        - orch:Artifact
+      concepts_out:
+        - orch:Artifact
+    timeout_s: 30
+    on_error: degraded_partial
+  - id: final_verify
+    label: Final Verify (Numeric + Ontology)
+    type: verifier
+    reads:
+      - response
+      - child_results
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - orch:ExecutionRecord
+      concepts_out:
+        - orch:Constraint
+    timeout_s: 30
+  - id: repair_once
+    label: Repair Once
+    type: rule
+    reads:
+      - verified
+      - repair_count
+    writes:
+      - response
+      - repair_count
+    ontology:
+      concepts_in:
+        - orch:ExecutionRecord
+      concepts_out:
+        - orch:Artifact
+    timeout_s: 30
+  - id: approval_needed
+    label: Approval Needed Router
+    type: router
+    reads:
+      - approval_needed
+      - proposal
+    writes:
+      - approval_needed
+    ontology:
+      concepts_in:
+        - orch:ApprovalPolicy
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: human_gate
+    label: Maker-Checker Human Gate
+    type: human_gate
+    reads:
+      - proposal
+    writes:
+      - proposal
+    ontology:
+      concepts_in:
+        - orch:Proposal
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: respond
+    label: Deliver Response
+    type: tool
+    reads:
+      - response
+    writes:
+      - response
+    ontology:
+      concepts_in:
+        - orch:Artifact
+      concepts_out:
+        - orch:Artifact
+    timeout_s: 30
+  - id: audit_close
+    label: Audit & Lineage Close
+    type: tool
+    reads:
+      - response
+      - constraints
+    writes:
+      - response
+    ontology:
+      concepts_in:
+        - orch:ExecutionRecord
+      concepts_out:
+        - orch:ExecutionRecord
+    timeout_s: 30
+  - id: degraded_partial
+    label: Degraded Partial Response
+    type: rule
+    reads:
+      - child_results
+    writes:
+      - response
+    ontology:
+      concepts_in:
+        - orch:ExecutionRecord
+      concepts_out:
+        - orch:ExecutionRecord
+    timeout_s: 30
+edges:
+  - from: intake
+    to: rejected
+    kind: error
+    when: not state.schema_ok
+    label: invalid
+  - from: intake
+    to: authz
+    kind: normal
+    when: state.schema_ok
+  - from: authz
+    to: denied
+    kind: error
+    when: not state.policy_ok
+    label: denied
+  - from: authz
+    to: session_context_language
+    kind: normal
+    when: state.policy_ok
+  - from: session_context_language
+    to: intent_classify
+    kind: normal
+  - from: intent_classify
+    to: resolve_entities_constraints
+    kind: normal
+  - from: resolve_entities_constraints
+    to: ambiguity_gate
+    kind: normal
+  - from: ambiguity_gate
+    to: ask_clarification
+    kind: loop
+    when: state.needs_clarification
+    label: needs one question
+  - from: ask_clarification
+    to: resolve_entities_constraints
+    kind: loop
+    label: answer received
+  - from: ambiguity_gate
+    to: plan_select
+    kind: normal
+    when: not state.needs_clarification
+    label: clear
+  - from: plan_select
+    to: plan_policy_check
+    kind: normal
+  - from: plan_policy_check
+    to: limit_plan_record_limitations
+    kind: normal
+    when: state.steps_denied
+    label: steps denied
+  - from: limit_plan_record_limitations
+    to: dispatch_children
+    kind: normal
+  - from: plan_policy_check
+    to: dispatch_children
+    kind: normal
+    when: not state.steps_denied
+    label: ok
+  - from: dispatch_children
+    to: collect_join
+    kind: normal
+  - from: collect_join
+    to: verify_children
+    kind: normal
+    when: state.llm_ok
+  - from: collect_join
+    to: degraded_partial
+    kind: error
+    when: not state.llm_ok
+    label: degraded
+  - from: verify_children
+    to: conflict_or_gap
+    kind: normal
+  - from: conflict_or_gap
+    to: surface_conflict
+    kind: normal
+    when: state.conflict
+    label: conflict
+  - from: conflict_or_gap
+    to: replan
+    kind: loop
+    when: state.has_gap and state.replans < 2
+    label: gap and replans < 2
+  - from: replan
+    to: plan_policy_check
+    kind: loop
+  - from: conflict_or_gap
+    to: synthesize
+    kind: normal
+    when: not state.conflict and not state.has_gap
+    label: ok
+  - from: surface_conflict
+    to: synthesize
+    kind: normal
+  - from: synthesize
+    to: final_verify
+    kind: normal
+  - from: final_verify
+    to: repair_once
+    kind: loop
+    when: not state.verified and state.repair_count < 1
+    label: fail once
+  - from: repair_once
+    to: final_verify
+    kind: loop
+  - from: final_verify
+    to: needs_human
+    kind: error
+    when: not state.verified and state.repair_count >= 1
+    label: fail again
+  - from: final_verify
+    to: approval_needed
+    kind: normal
+    when: state.verified
+    label: pass
+  - from: approval_needed
+    to: human_gate
+    kind: normal
+    when: state.approval_needed
+    label: yes
+  - from: approval_needed
+    to: respond
+    kind: normal
+    when: not state.approval_needed
+    label: no
+  - from: human_gate
+    to: respond
+    kind: normal
+  - from: degraded_partial
+    to: respond
+    kind: normal
+  - from: respond
+    to: audit_close
+    kind: normal
+  - from: audit_close
+    to: complete
+    kind: normal
+interrupts:
+  - node: human_gate
+    role: Risk & Compliance Officer
+    sla: PT4H
+    on_timeout: escalate_to_executive
+terminals:
+  - complete
+  - denied
+  - rejected
+  - needs_human
+  - halted
+guards:
+  max_loops:
+    ask_clarification: 2
+    replan: 2
+    repair_once: 2
+    final_verify: 3
+  max_children: 8
+  max_depth: 2
+  max_replans: 2
+  cycle_detection: (agent, task_hash)
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

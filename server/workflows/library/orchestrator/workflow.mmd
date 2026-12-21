@@ -1,0 +1,113 @@
+flowchart TD
+  %% Generated from workflow.yaml (orch.handle_request v2, ontology: orch@2)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  intake["Intake Validation"]
+  class intake rule
+  authz["Policy Engine AuthZ"]
+  class authz rule
+  session_context_language["Session Context & Language"]
+  class session_context_language tool
+  intent_classify(["✦ Intent Classify (Rule + LLM)"])
+  class intent_classify llm
+  resolve_entities_constraints["Resolve Entities & Constraints"]
+  class resolve_entities_constraints tool
+  ambiguity_gate{"Ambiguity Gate"}
+  class ambiguity_gate router
+  ask_clarification["Ask At Most One Question"]
+  class ask_clarification rule
+  plan_select{"Select Plan Template"}
+  class plan_select router
+  plan_policy_check["Plan Policy Check"]
+  class plan_policy_check rule
+  limit_plan_record_limitations["Limit Plan & Record Limitations"]
+  class limit_plan_record_limitations rule
+  dispatch_children[/"Dispatch Child Executions"/]
+  class dispatch_children fanout
+  collect_join[/"Collect & Join Results"/]
+  class collect_join join
+  verify_children[("✓ Verify Children & ConstraintEcho")]
+  class verify_children verifier
+  conflict_or_gap{"Conflict or Gap Router"}
+  class conflict_or_gap router
+  surface_conflict["Surface Conflict Explicitly"]
+  class surface_conflict rule
+  replan(["✦ Bounded Replan (max 2)"])
+  class replan llm
+  synthesize(["✦ Synthesize Evidence-Linked Artifact"])
+  class synthesize llm
+  final_verify[("✓ Final Verify (Numeric + Ontology)")]
+  class final_verify verifier
+  repair_once["Repair Once"]
+  class repair_once rule
+  approval_needed{"Approval Needed Router"}
+  class approval_needed router
+  human_gate[["👤 Maker-Checker Human Gate"]]
+  class human_gate human_gate
+  respond["Deliver Response"]
+  class respond tool
+  audit_close["Audit & Lineage Close"]
+  class audit_close tool
+  degraded_partial["Degraded Partial Response"]
+  class degraded_partial rule
+
+  complete((("complete")))
+  class complete terminal
+  denied((("denied")))
+  class denied terminal
+  rejected((("rejected")))
+  class rejected terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+  halted((("halted")))
+  class halted terminal
+
+  intake -.->|"invalid"| rejected
+  intake -->|"state.schema_ok"| authz
+  authz -.->|"denied"| denied
+  authz -->|"state.policy_ok"| session_context_language
+  session_context_language --> intent_classify
+  intent_classify --> resolve_entities_constraints
+  resolve_entities_constraints --> ambiguity_gate
+  ambiguity_gate -->|"needs one question"| ask_clarification
+  ask_clarification -->|"answer received"| resolve_entities_constraints
+  ambiguity_gate -->|"clear"| plan_select
+  plan_select --> plan_policy_check
+  plan_policy_check -->|"steps denied"| limit_plan_record_limitations
+  limit_plan_record_limitations --> dispatch_children
+  plan_policy_check -->|"ok"| dispatch_children
+  dispatch_children --> collect_join
+  collect_join -->|"state.llm_ok"| verify_children
+  collect_join -.->|"degraded"| degraded_partial
+  verify_children --> conflict_or_gap
+  conflict_or_gap -->|"conflict"| surface_conflict
+  conflict_or_gap -->|"gap and replans < 2"| replan
+  replan --> plan_policy_check
+  conflict_or_gap -->|"ok"| synthesize
+  surface_conflict --> synthesize
+  synthesize --> final_verify
+  final_verify -->|"fail once"| repair_once
+  repair_once --> final_verify
+  final_verify -.->|"fail again"| needs_human
+  final_verify -->|"pass"| approval_needed
+  approval_needed -->|"yes"| human_gate
+  approval_needed -->|"no"| respond
+  human_gate --> respond
+  degraded_partial --> respond
+  respond --> audit_close
+  audit_close --> complete
+  session_context_language -.->|"on_error"| degraded_partial
+  intent_classify -.->|"on_error"| degraded_partial
+  resolve_entities_constraints -.->|"on_error"| degraded_partial
+  replan -.->|"on_error"| degraded_partial
+  synthesize -.->|"on_error"| degraded_partial

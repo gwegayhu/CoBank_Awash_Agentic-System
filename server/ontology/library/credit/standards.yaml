@@ -1,0 +1,56 @@
+namespace: credit
+standards:
+  - concept: Facility
+    standard: FIBO
+    ref_id: FIBO-Loan-Facility-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify FIBO Loan concept anchor.
+  - concept: Collateral
+    standard: FIBO
+    ref_id: FIBO-SecurityCollateral-Candidate
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify collateral mapping.
+  - concept: RiskRating
+    standard: IFRS9
+    ref_id: IFRS9-Staging-Concept
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Advisory staging context only.
+  - concept: Currency
+    standard: ISO4217
+    ref_id: ISO-4217
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: ETB and FX facilities.
+  - concept: PolicyClause
+    standard: NBE
+    ref_id: NBE-Credit-Directive-TBD
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Exact directive number MUST be verified by Compliance.
+  - concept: Application
+    standard: BIAN
+    ref_id: BIAN-CreditAssessment-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Confirm service domain.

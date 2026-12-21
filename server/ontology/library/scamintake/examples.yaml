@@ -1,0 +1,314 @@
+namespace: scamintake
+examples:
+  - phrase: genzeb ahun eyeweta new
+    lang: am
+    expected_concept: FundsMovingNow
+  - phrase: money moving now
+    lang: en
+    expected_concept: FundsMovingNow
+  - phrase: otp scam
+    lang: en
+    expected_concept: OTPHarvesting
+  - phrase: sim swap attack
+    lang: en
+    expected_concept: SIMSwap
+  - phrase: phishing url
+    lang: en
+    expected_concept: PhishingLink
+  - phrase: scammer phone number
+    lang: en
+    expected_concept: PhoneNumber
+  - phrase: hold payment
+    lang: en
+    expected_concept: PaymentHold
+  - phrase: channel freeze
+    lang: en
+    expected_concept: ChannelFreezeRequest
+  - phrase: የማጭበርበር ሪፖርት
+    lang: am
+    expected_concept: ScamReport
+  - phrase: ገንዘብ አሁን እየወጣ ነው
+    lang: am
+    expected_concept: FundsMovingNow
+  - phrase: የይለፍ ቃል ተጋርቷል
+    lang: am
+    expected_concept: CredentialsShared
+  - phrase: ክፍያ ማገድ
+    lang: am
+    expected_concept: PaymentHold
+  - phrase: OTP ስርቆት
+    lang: am
+    expected_concept: OTPHarvesting
+  - phrase: Gabaasa gowwoomsaa
+    lang: om
+    expected_concept: ScamReport
+  - phrase: Maallaqni amma ba'aa jira
+    lang: om
+    expected_concept: FundsMovingNow
+  - phrase: ጸብጻብ ምትላል
+    lang: ti
+    expected_concept: ScamReport
+  - phrase: Warbixinta khiyaanada
+    lang: so
+    expected_concept: ScamReport
+  - phrase: Scam Report
+    lang: en
+    expected_concept: ScamReport
+  - phrase: Report Text
+    lang: en
+    expected_concept: ReportText
+  - phrase: Report Channel
+    lang: en
+    expected_concept: ReportChannel
+  - phrase: App
+    lang: en
+    expected_concept: App
+  - phrase: USSD
+    lang: en
+    expected_concept: USSD
+  - phrase: SMS
+    lang: en
+    expected_concept: SMS
+  - phrase: Call Centre
+    lang: en
+    expected_concept: CallCentre
+  - phrase: Branch
+    lang: en
+    expected_concept: Branch
+  - phrase: Agent Outlet
+    lang: en
+    expected_concept: AgentOutlet
+  - phrase: Chat Bot
+    lang: en
+    expected_concept: ChatBot
+  - phrase: Report State
+    lang: en
+    expected_concept: ReportState
+  - phrase: Funds Moving Now
+    lang: en
+    expected_concept: FundsMovingNow
+  - phrase: Funds Sent Recently
+    lang: en
+    expected_concept: FundsSentRecently
+  - phrase: No Money Lost
+    lang: en
+    expected_concept: NoMoneyLost
+  - phrase: Credentials Shared
+    lang: en
+    expected_concept: CredentialsShared
+  - phrase: Device Compromised
+    lang: en
+    expected_concept: DeviceCompromised
+  - phrase: Typology
+    lang: en
+    expected_concept: Typology
+  - phrase: Bank Impersonation
+    lang: en
+    expected_concept: BankImpersonation
+  - phrase: Mobile Money Impersonation
+    lang: en
+    expected_concept: MobileMoneyImpersonation
+  - phrase: OTPHarvesting
+    lang: en
+    expected_concept: OTPHarvesting
+  - phrase: Wrong Transfer Return
+    lang: en
+    expected_concept: WrongTransferReturn
+  - phrase: SIMSwap
+    lang: en
+    expected_concept: SIMSwap
+  - phrase: Fake Agent
+    lang: en
+    expected_concept: FakeAgent
+  - phrase: Investment Scam
+    lang: en
+    expected_concept: InvestmentScam
+  - phrase: Loan Fee Scam
+    lang: en
+    expected_concept: LoanFeeScam
+  - phrase: Job Scam
+    lang: en
+    expected_concept: JobScam
+  - phrase: Romance Scam
+    lang: en
+    expected_concept: RomanceScam
+  - phrase: Phishing Link
+    lang: en
+    expected_concept: PhishingLink
+  - phrase: Remote Access App
+    lang: en
+    expected_concept: RemoteAccessApp
+  - phrase: Fake App
+    lang: en
+    expected_concept: FakeApp
+  - phrase: Employee Impersonation
+    lang: en
+    expected_concept: EmployeeImpersonation
+  - phrase: Mule Recruitment
+    lang: en
+    expected_concept: MuleRecruitment
+  - phrase: Pressure Tactic
+    lang: en
+    expected_concept: PressureTactic
+  - phrase: Authority
+    lang: en
+    expected_concept: Authority
+  - phrase: Urgency
+    lang: en
+    expected_concept: Urgency
+  - phrase: Fear
+    lang: en
+    expected_concept: Fear
+  - phrase: Greed
+    lang: en
+    expected_concept: Greed
+  - phrase: Trust Reciprocity
+    lang: en
+    expected_concept: TrustReciprocity
+  - phrase: Secrecy
+    lang: en
+    expected_concept: Secrecy
+  - phrase: Indicator
+    lang: en
+    expected_concept: Indicator
+  - phrase: Phone Number
+    lang: en
+    expected_concept: PhoneNumber
+  - phrase: URL
+    lang: en
+    expected_concept: URL
+  - phrase: Account Number
+    lang: en
+    expected_concept: AccountNumber
+  - phrase: Wallet Id
+    lang: en
+    expected_concept: WalletId
+  - phrase: Sender Id
+    lang: en
+    expected_concept: SenderId
+  - phrase: App Id
+    lang: en
+    expected_concept: AppId
+  - phrase: Script Phrase
+    lang: en
+    expected_concept: ScriptPhrase
+  - phrase: Evidence Item
+    lang: en
+    expected_concept: EvidenceItem
+  - phrase: Screenshot
+    lang: en
+    expected_concept: Screenshot
+  - phrase: Transcript
+    lang: en
+    expected_concept: Transcript
+  - phrase: Call Log
+    lang: en
+    expected_concept: CallLog
+  - phrase: Customer
+    lang: en
+    expected_concept: Customer
+  - phrase: Victim
+    lang: en
+    expected_concept: Victim
+  - phrase: Payee
+    lang: en
+    expected_concept: Payee
+  - phrase: Payment
+    lang: en
+    expected_concept: Payment
+  - phrase: Case
+    lang: en
+    expected_concept: Case
+  - phrase: Campaign
+    lang: en
+    expected_concept: Campaign
+  - phrase: Priority Level
+    lang: en
+    expected_concept: PriorityLevel
+  - phrase: P1
+    lang: en
+    expected_concept: P1
+  - phrase: P2
+    lang: en
+    expected_concept: P2
+  - phrase: P3
+    lang: en
+    expected_concept: P3
+  - phrase: P4
+    lang: en
+    expected_concept: P4
+  - phrase: Containment Action
+    lang: en
+    expected_concept: ContainmentAction
+  - phrase: Step Up Prompt
+    lang: en
+    expected_concept: StepUpPrompt
+  - phrase: Callback Request
+    lang: en
+    expected_concept: CallbackRequest
+  - phrase: Channel Freeze Request
+    lang: en
+    expected_concept: ChannelFreezeRequest
+  - phrase: Payment Hold
+    lang: en
+    expected_concept: PaymentHold
+  - phrase: Verification Method
+    lang: en
+    expected_concept: VerificationMethod
+  - phrase: Vulnerability Flag
+    lang: en
+    expected_concept: VulnerabilityFlag
+  - phrase: Approved Template
+    lang: en
+    expected_concept: ApprovedTemplate
+  - phrase: Question Template
+    lang: en
+    expected_concept: QuestionTemplate
+  - phrase: Language
+    lang: en
+    expected_concept: Language
+  - phrase: Script
+    lang: en
+    expected_concept: Script
+  - phrase: Playbook
+    lang: en
+    expected_concept: Playbook
+  - phrase: Handoff
+    lang: en
+    expected_concept: Handoff
+  - phrase: scammer phone
+    lang: en
+    expected_concept: PhoneNumber
+  - phrase: fake link
+    lang: en
+    expected_concept: PhishingLink
+  - phrase: what is scam report
+    lang: en
+    expected_concept: ScamReport
+  - phrase: what is report text
+    lang: en
+    expected_concept: ReportText
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

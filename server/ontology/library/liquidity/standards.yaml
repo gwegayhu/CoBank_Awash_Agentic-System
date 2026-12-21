@@ -1,0 +1,47 @@
+namespace: liquidity
+standards:
+  - concept: Limit
+    standard: BASEL
+    ref_id: Basel-LCR-NSFR-Concept
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Conceptual anchors only — verify statutory ratios.
+  - concept: Position
+    standard: BIAN
+    ref_id: BIAN-PositionKeeping-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Confirm Treasury domain.
+  - concept: CashFlow
+    standard: FIBO
+    ref_id: FIBO-Monetary-Temporal-Candidate
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify temporal model.
+  - concept: CalendarEvent
+    standard: ISO8601
+    ref_id: ISO-8601
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Dual Gregorian/Ethiopian calendar events.
+  - concept: Limit
+    standard: NBE
+    ref_id: NBE-Liquidity-Directive-TBD
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Compliance MUST confirm exact directive reference.

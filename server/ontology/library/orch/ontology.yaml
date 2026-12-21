@@ -1,0 +1,1015 @@
+meta:
+  prefix: orch
+  agent_id: agent-orch
+  title: Central Banking Orchestrator Ontology
+  base_iri: https://agenticbank.alta.et/ont/orch#
+  owner: Platform Architect
+  technical_owner: AI Platform Engineering
+  status: active
+  version: 2
+  description: "Volume 8 orchestrator ontology: intents, 11 domains, constraints, ConstraintEcho, handoffs,
+    conflicts, ambiguity sets, L0-L3 autonomy only."
+concepts:
+  - local_name: Request
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Inbound user or system request entering the central banking orchestrator.
+    source: Volume 8 Seed v2
+  - local_name: Session
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Active conversational session state, language, and script context.
+    source: Volume 8 Seed v2
+  - local_name: Language
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 639 supported language with associated script (Ethi or Latn).
+    source: Volume 8 Seed v2
+  - local_name: Entity
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Resolved banking entity such as branch, rail, counterparty, or product.
+    source: Volume 8 Seed v2
+  - local_name: ExecutionRecord
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Immutable trace record tying outputs, evidence, verifier checks, and ontology release IDs.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: CalendarDate
+        note: ExecutionRecord stores audit timestamps, not business/value dates.
+  - local_name: Budget
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Step, time, token, and cost ceiling enforced per workflow execution.
+    source: Volume 8 Seed v2
+  - local_name: Intent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Classified purpose of an inbound request (reusing INTENT_CLASSES from IFRR G3).
+    source: Volume 8 Seed v2
+  - local_name: LiveDataQuery
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Query requiring live operational, credit, or treasury data.
+    source: Volume 8 Seed v2
+  - local_name: DocumentQuery
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Query answered from versioned policy, directive, or procedure documents.
+    source: Volume 8 Seed v2
+  - local_name: ExternalInfoQuery
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Query requiring permitted external market or regulatory context.
+    source: Volume 8 Seed v2
+  - local_name: ActionInitiation
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Request proposing a reversible action that MUST pass a human maker-checker gate.
+    source: Volume 8 Seed v2
+  - local_name: MixedRequest
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Multi-intent request combining live data, policy, and/or proposal workflows.
+    source: Volume 8 Seed v2
+  - local_name: ReportRequest
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Structured periodic briefing or analytical report request.
+    source: Volume 8 Seed v2
+  - local_name: InvestigationRequest
+    kind: class
+    parent: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Root-cause or anomaly investigation spanning multiple agents.
+    source: Volume 8 Seed v2
+  - local_name: Domain
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Enterprise banking intelligence domain used for routing and ownership.
+    source: Volume 8 Seed v2
+  - local_name: Agent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Autonomous or semi-autonomous specialist agent registered on the platform.
+    source: Volume 8 Seed v2
+  - local_name: Capability
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Named functional capability provided by an agent.
+    source: Volume 8 Seed v2
+  - local_name: Tool
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Read, calculate, or proposal tool executable under policy engine control.
+    source: Volume 8 Seed v2
+  - local_name: DataProduct
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Governed synthetic or enterprise dataset product.
+    source: Volume 8 Seed v2
+  - local_name: Role
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: RBAC persona authorized to invoke workflows or approve proposals.
+    source: Volume 8 Seed v2
+  - local_name: Permission
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Scoped entitlement bound to a role and classification level.
+    source: Volume 8 Seed v2
+  - local_name: ClassificationLevel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Data classification ceiling governing retrieval and sharing (Public to Restricted).
+    source: Volume 8 Seed v2
+  - local_name: Classification
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Compatibility alias for ClassificationLevel used by engine traces.
+    source: Volume 8 Seed v2
+  - local_name: Constraint
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mandatory safety, scope, or regulatory constraint echoed across handoffs.
+    source: Volume 8 Seed v2
+  - local_name: TimeWindowConstraint
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Date/period window constraint normalized across Gregorian and Ethiopian calendars.
+    source: Volume 8 Seed v2
+  - local_name: ScopeConstraint
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Branch, department, or tenant scope constraint limiting data access.
+    source: Volume 8 Seed v2
+  - local_name: CurrencyConstraint
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 4217 currency filter and conversion basis constraint.
+    source: Volume 8 Seed v2
+  - local_name: AsOfConstraint
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Point-in-time snapshot constraint supporting Gregorian and Ethiopian formats.
+    source: Volume 8 Seed v2
+  - local_name: ClassificationCeiling
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Maximum allowed classification level propagated to child executions.
+    source: Volume 8 Seed v2
+  - local_name: LanguageConstraint
+    kind: class
+    parent: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Requested output language and script constraint.
+    source: Volume 8 Seed v2
+  - local_name: ConstraintEcho
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mandatory acknowledgement echoed by every child agent repeating received constraints.
+    source: Volume 8 Seed v2
+  - local_name: Handoff
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Typed G2 envelope carrying constraints, units, evidence IDs, and crosswalk metadata.
+    source: Volume 8 Seed v2
+  - local_name: HandoffEnvelope
+    kind: class
+    parent: Handoff
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Alias for Handoff envelope retained for engine execution trace compatibility.
+    source: Volume 8 Seed v2
+  - local_name: HandoffField
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Individual field in a handoff payload requiring an approved crosswalk.
+    source: Volume 8 Seed v2
+  - local_name: ChildResult
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Normalized return payload from a child pilot agent.
+    source: Volume 8 Seed v2
+  - local_name: Conflict
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Detected disagreement between two or more child claims; surfaced, never silently picked.
+    source: Volume 8 Seed v2
+  - local_name: AmbiguitySet
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Competing concept meanings for ambiguous terms (exceptions, limit, position, reference).
+    source: Volume 8 Seed v2
+  - local_name: PlanTemplate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Reusable multi-step DAG template executed before bounded free planning.
+    source: Volume 8 Seed v2
+  - local_name: PlanStep
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Single executable step inside a plan template.
+    source: Volume 8 Seed v2
+  - local_name: Signal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Typed event published to the signal bus for cross-agent awareness.
+    source: Volume 8 Seed v2
+  - local_name: SignalType
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Registered event topic type such as SettlementForecast or scam.reported.
+    source: Volume 8 Seed v2
+  - local_name: Artifact
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Produced executive or operational output bound to evidence IDs.
+    source: Volume 8 Seed v2
+  - local_name: Briefing
+    kind: class
+    parent: Artifact
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Executive briefing artifact.
+    source: Volume 8 Seed v2
+  - local_name: Memo
+    kind: class
+    parent: Artifact
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Structured analytical memo artifact (e.g. advisory credit memo).
+    source: Volume 8 Seed v2
+  - local_name: Case
+    kind: class
+    parent: Artifact
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Trackable investigation or incident case artifact.
+    source: Volume 8 Seed v2
+  - local_name: Proposal
+    kind: class
+    parent: Artifact
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Reversible, human-gated proposed action awaiting maker-checker sign-off.
+    source: Volume 8 Seed v2
+  - local_name: Report
+    kind: class
+    parent: Artifact
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Formal report artifact.
+    source: Volume 8 Seed v2
+  - local_name: ApprovalPolicy
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Maker-checker approval policy binding proposal types to approver roles.
+    source: Volume 8 Seed v2
+  - local_name: AutonomyLevel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Bounded agent autonomy tier (L0-L3 only; no L4 individual exists).
+    source: Volume 8 Seed v2
+  - local_name: EscalationRule
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rule routing low-confidence or blocked executions to a human role.
+    source: Volume 8 Seed v2
+  - local_name: CalendarDate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Typed date supporting Gregorian and Ethiopian calendar representations.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: ExecutionRecord
+        note: CalendarDate represents business/value dates, not audit timestamps.
+  - local_name: domain_operations
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 1: Operations & Reconciliation Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_financial
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 2: Financial Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_risk
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 3: Risk Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_financial_crime
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 4: Fraud & Financial Crime."
+    source: Volume 8 Seed v2
+  - local_name: domain_customer
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 5: Customer Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_credit
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 6: Credit Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_treasury
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 7: Treasury & Liquidity Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_compliance
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 8: Regulatory & Compliance Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_knowledge
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 9: Knowledge & Document Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_strategic
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 10: Executive & Strategic Intelligence."
+    source: Volume 8 Seed v2
+  - local_name: domain_scam_defense
+    kind: individual
+    parent: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Domain 11: Scam Defense & Customer Protection."
+    source: Volume 8 Seed v2
+  - local_name: agent_reconciliation
+    kind: individual
+    parent: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Pilot 1: Reconciliation Agent (Domain 1.1)."
+    source: Volume 8 Seed v2
+  - local_name: agent_scam_intake
+    kind: individual
+    parent: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Pilot 2: Scam Intake & Triage Agent (Domain 11.1)."
+    source: Volume 8 Seed v2
+  - local_name: agent_credit_assessment
+    kind: individual
+    parent: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Pilot 3: Credit Assessment Agent (Domain 6.1)."
+    source: Volume 8 Seed v2
+  - local_name: agent_liquidity_forecasting
+    kind: individual
+    parent: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Pilot 4: Liquidity Forecasting Agent (Domain 7.1)."
+    source: Volume 8 Seed v2
+  - local_name: agent_knowledge_retrieval
+    kind: individual
+    parent: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Pilot 5: Knowledge Retrieval Agent (Domain 9.1)."
+    source: Volume 8 Seed v2
+  - local_name: plan_liquidity_deterioration
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cross-agent template: liquidity_deterioration_explanation."
+    source: Volume 8 Seed v2
+  - local_name: plan_npl_increase_analysis
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cross-agent template: npl_increase_analysis."
+    source: Volume 8 Seed v2
+  - local_name: plan_scam_surge_response
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cross-agent template: scam_surge_response."
+    source: Volume 8 Seed v2
+  - local_name: plan_month_end_close
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cross-agent template: month_end_close_readiness."
+    source: Volume 8 Seed v2
+  - local_name: plan_monthly_management_briefing
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cross-agent template: monthly_management_briefing."
+    source: Volume 8 Seed v2
+  - local_name: plan_policy_lookup
+    kind: individual
+    parent: PlanTemplate
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Policy retrieval plan template.
+    source: Volume 8 Seed v2
+  - local_name: signal_settlement_forecast
+    kind: individual
+    parent: SignalType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Expected settlement forecast signal consumed by Liquidity.
+    source: Volume 8 Seed v2
+  - local_name: signal_scam_reported
+    kind: individual
+    parent: SignalType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Urgent P1 scam.reported signal emitted by Scam Intake.
+    source: Volume 8 Seed v2
+  - local_name: signal_liquidity_warning
+    kind: individual
+    parent: SignalType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Warning signal emitted when breach probability exceeds threshold.
+    source: Volume 8 Seed v2
+  - local_name: ambiguity_exceptions
+    kind: individual
+    parent: AmbiguitySet
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 'Disambiguates "exceptions": reconciliation break vs compliance exception vs fraud alert.'
+    source: Volume 8 Seed v2
+  - local_name: ambiguity_limit
+    kind: individual
+    parent: AmbiguitySet
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 'Disambiguates "limit": regulatory hard vs board vs internal buffer vs credit limit.'
+    source: Volume 8 Seed v2
+  - local_name: ambiguity_position
+    kind: individual
+    parent: AmbiguitySet
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 'Disambiguates "position": cash/nostro liquidity vs FX exposure vs credit position.'
+    source: Volume 8 Seed v2
+  - local_name: ambiguity_reference
+    kind: individual
+    parent: AmbiguitySet
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 'Disambiguates "reference": Switch RRN vs Core FT vs RTGS UETR vs policy ref.'
+    source: Volume 8 Seed v2
+  - local_name: intent_live_data
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'live_data' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: intent_document_policy
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'document_policy' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: intent_action_proposal
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'action_proposal' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: intent_scam_report
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'scam_report' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: intent_mixed
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'mixed' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: intent_clarify_needed
+    kind: enum_value
+    enum_group: intent_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closed intent class 'clarify_needed' reused from IFRR G3.
+    source: server/core/ifrr.ts
+  - local_name: L0
+    kind: enum_value
+    enum_group: autonomy_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Informational read-only response.
+    source: server/core/ifrr.ts
+  - local_name: L1
+    kind: enum_value
+    enum_group: autonomy_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Draft recommendation requiring human review.
+    source: server/core/ifrr.ts
+  - local_name: L2
+    kind: enum_value
+    enum_group: autonomy_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Queued proposal requiring maker-checker approval.
+    source: server/core/ifrr.ts
+  - local_name: L3
+    kind: enum_value
+    enum_group: autonomy_level
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Bounded reversible internal action (zero ledger writes).
+    source: server/core/ifrr.ts
+  - local_name: public
+    kind: enum_value
+    enum_group: classification
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Publicly distributable content.
+    source: server/core/ifrr.ts
+  - local_name: internal
+    kind: enum_value
+    enum_group: classification
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Internal bank staff access.
+    source: server/core/ifrr.ts
+  - local_name: confidential
+    kind: enum_value
+    enum_group: classification
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Confidential executive/risk content.
+    source: server/core/ifrr.ts
+  - local_name: restricted
+    kind: enum_value
+    enum_group: classification
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Restricted AML/security content.
+    source: server/core/ifrr.ts
+  - local_name: scope_read
+    kind: enum_value
+    enum_group: tool_scope
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Read-only data query or calculation tool scope.
+    source: Volume 8 Seed v2
+  - local_name: scope_propose
+    kind: enum_value
+    enum_group: tool_scope
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Human-gated proposal creation tool scope (never direct execution).
+    source: Volume 8 Seed v2
+  - local_name: routesTo
+    kind: object_property
+    domain: PlanTemplate
+    range: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links a plan template to participating pilot agents.
+    source: Volume 8 Seed v2
+  - local_name: inDomain
+    kind: object_property
+    domain: Agent
+    range: Domain
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assigns an agent to its primary banking intelligence domain.
+    source: Volume 8 Seed v2
+  - local_name: hasCapability
+    kind: object_property
+    domain: Agent
+    range: Capability
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Associates an agent with a capability.
+    source: Volume 8 Seed v2
+  - local_name: usesTool
+    kind: object_property
+    domain: Agent
+    range: Tool
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Declares tools invoked by an agent.
+    source: Volume 8 Seed v2
+  - local_name: readsDataProduct
+    kind: object_property
+    domain: Agent
+    range: DataProduct
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Declares governed data products accessed by an agent.
+    source: Volume 8 Seed v2
+  - local_name: publishesSignal
+    kind: object_property
+    domain: Agent
+    range: SignalType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Signal types emitted by an agent.
+    source: Volume 8 Seed v2
+  - local_name: consumesSignal
+    kind: object_property
+    domain: Agent
+    range: SignalType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Signal types consumed by an agent.
+    source: Volume 8 Seed v2
+  - local_name: handsOffTo
+    kind: object_property
+    domain: Agent
+    range: Handoff
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Cross-agent handoff via typed envelope.
+    source: Volume 8 Seed v2
+  - local_name: requiresPermission
+    kind: object_property
+    domain: Tool
+    range: Permission
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Permission required to call a tool.
+    source: Volume 8 Seed v2
+  - local_name: appliesToIntentPattern
+    kind: object_property
+    domain: PlanTemplate
+    range: Intent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Intent pattern selecting a plan template.
+    source: Volume 8 Seed v2
+  - local_name: hasStep
+    kind: object_property
+    domain: PlanTemplate
+    range: PlanStep
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Ordered step belonging to a plan template.
+    source: Volume 8 Seed v2
+  - local_name: invokesAgent
+    kind: object_property
+    domain: PlanStep
+    range: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Agent executed by a plan step.
+    source: Volume 8 Seed v2
+  - local_name: dependsOn
+    kind: object_property
+    domain: PlanStep
+    range: PlanStep
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Sequential dependency between steps.
+    source: Volume 8 Seed v2
+  - local_name: parallelWith
+    kind: object_property
+    domain: PlanStep
+    range: PlanStep
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Steps safe to execute in parallel.
+    source: Volume 8 Seed v2
+  - local_name: mustPropagateTo
+    kind: object_property
+    domain: Constraint
+    range: Agent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Constraint that must be echoed by the target agent.
+    source: Volume 8 Seed v2
+  - local_name: mayAccess
+    kind: object_property
+    domain: Role
+    range: DataProduct
+    status: active
+    valid_from: 2026-12-21
+    definition_en: RBAC permission connecting roles to data products.
+    source: Volume 8 Seed v2
+  - local_name: hasConstraint
+    kind: object_property
+    domain: Request
+    range: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Extracted constraints attached to a request.
+    source: Volume 8 Seed v2
+  - local_name: requiresPolicy
+    kind: object_property
+    domain: Proposal
+    range: ApprovalPolicy
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links a proposal to its mandatory maker-checker policy.
+    source: Volume 8 Seed v2
+  - local_name: carriesEnvelope
+    kind: object_property
+    domain: ExecutionRecord
+    range: Handoff
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Associates an execution trace with its typed G2 envelope.
+    source: Volume 8 Seed v2
+  - local_name: enforcesConstraint
+    kind: object_property
+    domain: Handoff
+    range: Constraint
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Binds mandatory echoed constraints onto a handoff.
+    source: Volume 8 Seed v2
+  - local_name: hasAutonomyCeiling
+    kind: object_property
+    domain: Agent
+    range: AutonomyLevel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Maximum permitted autonomy tier (never L4).
+    source: Volume 8 Seed v2
+  - local_name: autonomyLevel
+    kind: data_property
+    domain: Agent
+    range: integer
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Numeric autonomy ceiling 0..3.
+    source: Volume 8 Seed v2
+  - local_name: ontology_release_id
+    kind: data_property
+    domain: ExecutionRecord
+    range: string
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Immutable ontology release hash recorded per execution.
+    source: Volume 8 Seed v2
+  - local_name: costUnits
+    kind: data_property
+    domain: Tool
+    range: number
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Relative execution cost units for a tool.
+    source: Volume 8 Seed v2
+  - local_name: safeToRetry
+    kind: data_property
+    domain: Tool
+    range: boolean
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Whether retrying a tool call is idempotent and safe.
+    source: Volume 8 Seed v2
+  - local_name: timeoutSeconds
+    kind: data_property
+    domain: PlanStep
+    range: integer
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Per-step execution timeout.
+    source: Volume 8 Seed v2
+edges:
+  - subject: plan_liquidity_deterioration
+    predicate: routesTo
+    object: agent_liquidity_forecasting
+    provenance: engine.ts
+  - subject: plan_liquidity_deterioration
+    predicate: routesTo
+    object: agent_reconciliation
+    provenance: vol8-cross-pilot
+  - subject: plan_liquidity_deterioration
+    predicate: routesTo
+    object: agent_knowledge_retrieval
+    provenance: engine.ts
+  - subject: plan_npl_increase_analysis
+    predicate: routesTo
+    object: agent_credit_assessment
+    provenance: engine.ts
+  - subject: plan_npl_increase_analysis
+    predicate: routesTo
+    object: agent_knowledge_retrieval
+    provenance: engine.ts
+  - subject: plan_scam_surge_response
+    predicate: routesTo
+    object: agent_scam_intake
+    provenance: engine.ts
+  - subject: plan_month_end_close
+    predicate: routesTo
+    object: agent_reconciliation
+    provenance: engine.ts
+  - subject: plan_policy_lookup
+    predicate: routesTo
+    object: agent_knowledge_retrieval
+    provenance: engine.ts
+  - subject: agent_reconciliation
+    predicate: inDomain
+    object: domain_operations
+    provenance: registry
+  - subject: agent_scam_intake
+    predicate: inDomain
+    object: domain_scam_defense
+    provenance: registry
+  - subject: agent_credit_assessment
+    predicate: inDomain
+    object: domain_credit
+    provenance: registry
+  - subject: agent_liquidity_forecasting
+    predicate: inDomain
+    object: domain_treasury
+    provenance: registry
+  - subject: agent_knowledge_retrieval
+    predicate: inDomain
+    object: domain_knowledge
+    provenance: registry
+  - subject: agent_reconciliation
+    predicate: hasAutonomyCeiling
+    object: L3
+    provenance: policyEngine.ts
+  - subject: agent_scam_intake
+    predicate: hasAutonomyCeiling
+    object: L3
+    provenance: policyEngine.ts
+  - subject: agent_credit_assessment
+    predicate: hasAutonomyCeiling
+    object: L1
+    provenance: policyEngine.ts
+  - subject: agent_liquidity_forecasting
+    predicate: hasAutonomyCeiling
+    object: L2
+    provenance: policyEngine.ts
+  - subject: agent_knowledge_retrieval
+    predicate: hasAutonomyCeiling
+    object: L1
+    provenance: policyEngine.ts
+  - subject: agent_reconciliation
+    predicate: publishesSignal
+    object: signal_settlement_forecast
+    provenance: signalBus.ts
+  - subject: agent_liquidity_forecasting
+    predicate: consumesSignal
+    object: signal_settlement_forecast
+    provenance: signalBus.ts
+  - subject: agent_scam_intake
+    predicate: publishesSignal
+    object: signal_scam_reported
+    provenance: signalBus.ts
+  - subject: agent_liquidity_forecasting
+    predicate: publishesSignal
+    object: signal_liquidity_warning
+    provenance: signalBus.ts
+  - subject: Proposal
+    predicate: requiresPolicy
+    object: ApprovalPolicy
+    provenance: policyEngine.ts
+  - subject: ExecutionRecord
+    predicate: carriesEnvelope
+    object: HandoffEnvelope
+    provenance: ifrr.ts
+  - subject: HandoffEnvelope
+    predicate: enforcesConstraint
+    object: Constraint
+    provenance: ifrr.ts
+  - subject: Request
+    predicate: hasConstraint
+    object: TimeWindowConstraint
+    provenance: vol8-seed
+  - subject: Request
+    predicate: hasConstraint
+    object: ClassificationCeiling
+    provenance: vol8-seed
+  - subject: TimeWindowConstraint
+    predicate: mustPropagateTo
+    object: agent_liquidity_forecasting
+    provenance: vol8-seed
+  - subject: TimeWindowConstraint
+    predicate: mustPropagateTo
+    object: agent_reconciliation
+    provenance: vol8-seed

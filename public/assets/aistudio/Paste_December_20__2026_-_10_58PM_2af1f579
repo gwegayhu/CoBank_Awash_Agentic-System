@@ -1,0 +1,619 @@
+# AGENTIC BANK: IFRR SEMANTIC EVALUATION (Insights · Flags · Risks · Recommendations)
+
+## Scope and method (read first)
+- **What was evaluated:** the 78 agents and services specified in Volumes 0 to 4 (their missions, procedures, tools, schemas, guardrails and handoffs). **No running code, prompts or logs were provided**, so this is a **design-level semantic review**. "Insights" are strengths the design builds in that must be preserved and regression-tested; "Flags" are ambiguities and drift points visible in the specification language, schemas and handoffs; they are predictions to be confirmed by Phase 0 audit and eval runs, not observed failures.
+- **Re-run after Phase 0:** once the real prompts and traces exist, replace each Insights bullet with measured behaviour (intent accuracy, constraint retention, citation accuracy) from the eval harness in Volume 0 §11.
+- **Risk severity:** (H) financial loss, regulatory exposure or customer harm possible; (M) material operational or accuracy impact; (L) efficiency/quality.
+- **Cross-cutting fixes referenced by ID** (defined once, used throughout):
+  - **G1 Governed Banking Data Dictionary:** canonical definitions, units, state enums, synonyms (including Amharic/Oromo/Tigrinya/Somali terms), owner and version; injected into prompts by reference and enforced in schemas.
+  - **G2 Typed handoff envelope:** every inter-agent message carries `{task_id, constraints[], entities[], time_window, currency/units, data_as_of, evidence_ids[], open_questions[], confidence, classification}`; receivers must echo constraints back (constraint-echo check).
+  - **G3 Closed enums with reject-on-unknown** for all status, class, severity, typology and failure-code fields.
+  - **G4 Confidence and abstention thresholds** per agent, calibrated on golden sets; below threshold → `needs_human` or `partial`.
+  - **G5 Metadata pre-filters** on retrieval (tenant, department, classification, in-force date, language, document type) applied inside the query.
+  - **G6 Delegation guard:** max depth, max fan-out, per-chain budget, cycle detection by `(agent, task_hash)`.
+  - **G7 Context compaction:** schema-aware summarisation of tool outputs; evidence by reference, not by pasted payload.
+  - **G8 Multilingual normalisation layer:** language ID, script normalisation, transliteration variants of names, glossary mapping; per-language eval reporting.
+
+---
+
+## EXECUTIVE SUMMARY TABLE
+
+| # | Agent | Insights (semantic strength) | Flags (drift / ambiguity) | Risks (impact if unchecked) | Recommendations (guardrail) |
+|---|---|---|---|---|---|
+| 1.1 | Reconciliation | Per-pass score and rule version give provenance | "reference", "matched", "tolerance" mean different things per source | Wrong auto-match hides breaks (H) | G1 + state enum; per-pass precision gate |
+| 1.2 | Transaction Monitoring | Cause ranking tied to change events | Holiday or late data reads as outage | Alert fatigue; missed real outage (M) | Data-watermark lag check; hysteresis |
+| 1.3 | Exception Investigation | Cross-system timeline anchors root cause | Precedent match over-generalises across break classes | Wrong fix path repeated (M) | Class + source-pair filter on precedents |
+| 1.4 | Settlement Monitoring | Expected-vs-received framing | "expected", "scheduled", "contractual" timing blur | False lateness; wrong funding signal (M) | Typed calendar entities; holiday table |
+| 1.5 | Operational Reporting | Numbers only from named queries | Commentary may exceed computed deltas | Unsupported narrative reaches management (M) | Sentence-level claim linking |
+| 1.6 | Process Mining | Event-log model is explicit | Activity names differ across workflows | Wrong bottleneck, wrong ROI (L) | Activity ontology; case-ID validation |
+| 1.7 | Branch Operations | Peer grouping prevents unfair ranking | "productivity" can slide into staff ranking; tiny branches noisy | HR misuse; unfair branch actions (H) | Aggregate-only; min-sample; restricted insider case |
+| 1.8 | Payment Intelligence | Taxonomy normalisation across rails | Unmapped codes default to "customer_error"; timeout vs failed | Hidden double-debit/loss (H) | No default class; unknown-state SLA |
+| 2.1 | Financial Analysis | Driver decomposition with exact components | "variance" sign and basis (budget vs prior) ambiguous | Mis-attributed performance (M) | Variance basis enum; sign convention in G1 |
+| 2.2 | Profitability | Sensitivity table exposes allocation risk | FTP and allocation rules silently change meaning of "profit" | Wrong branch/product decisions (M) | Versioned allocation rules; print in output |
+| 2.3 | Budget Monitoring | Run-rate with intervals | Budget version (original/revised) lost between handoffs | False breach alerts (L) | Budget version in envelope |
+| 2.4 | Financial Forecasting | Backtested ensemble, intervals | Horizon and granularity mismatch with consumers | Strategic scenario built on wrong horizon (M) | Horizon/granularity in schema |
+| 2.5 | Financial Reporting | Every cell traced to query | Period close status not checked | Report on unclosed period (M) | Close-status gate |
+| 9.1 | Knowledge Retrieval | Permission filter inside query | Acronym ambiguity; superseded versions; language mismatch | Hallucinated or outdated policy (H) | G5; glossary; in-force check; abstain |
+| 9.2 | Document Analysis | Confidence per field | Units/scale and fiscal-year misread | Silent data corruption into credit (H) | Unit/period validators; human review below threshold |
+| 9.3 | Policy Assistant | Clause-level citations | "may" vs "must" nuance flattened | Wrong compliance advice (H) | Modal-verb extraction; label interpretation |
+| 9.4 | SOP Assistant | Step tracking with deviations | SOP version vs ticket date | Staff follow retired procedure (M) | Version-at-date lookup |
+| 4.1 | Fraud Detection | Contributions drive explanations | Explanation may drift from model features | Misleading investigators (M) | Explanation only from top-k contributions |
+| 4.2 | AML Monitoring | Scenario library plus below-the-line testing | "alert", "case", "SAR" conflated | Missed typologies or over-reporting (H) | Entity taxonomy; threshold change control |
+| 4.3 | SAR Investigation | Evidence-linked narrative | Narrative can imply legal conclusion | Regulatory exposure (H) | Neutral-language lint; human edit gate |
+| 4.4 | Customer Due Diligence | Document consistency checks | Name transliteration variants | False screening hits/misses (H) | G8 name normalisation; fuzzy review queue |
+| 4.5 | Fraud Network Analysis | Role scoring by graph pattern | Supernodes and old edges inflate links | Innocent merchants accused (H) | Degree caps; time decay; confidence per edge |
+| 4.6 | Fin. Crime Reporting | Verified-query metrics | Metric definitions vary by team | Board sees inconsistent KPIs (M) | G1 metric definitions |
+| 4.7 | Unified Case Manager | Single evidence trail | Case merge may fuse different people | Wrong customer linked (H) | Merge requires deterministic key or human |
+| 11.1 | Scam Intake | State classification by urgency | Customer states mixed ("sent" vs "about to send") | Late containment (H) | Urgency re-ask rule; G3 states |
+| 11.2 | Scam Intervention | Friction ladder with budget | Threshold changes without simulation | Friction on genuine customers or missed scams (H) | Simulation + approval for changes |
+| 11.3 | Pattern Intelligence | Indicator + semantic clustering | Merging distinct campaigns; benign promos as scams | Wrong blocklist entries (H) | Indicator approval; purity monitoring |
+| 11.4 | Mule Tracing | Flow-conservation allocation | Allocation rule (FIFO/proportional) changes "stolen share" | Freezing wrong accounts (H) | Stated method; innocent-party assessment |
+| 11.5 | ATO / SIM-Swap Guard | Multi-signal window | Missing telecom feed treated as "no SIM swap" | False negatives (H) | Tri-state signal: yes/no/unknown |
+| 11.6 | Safety Communication | Template-only messages | Audience rule drift; wrong language | Panic or ineffective warnings (M) | Template ID + language check; frequency caps |
+| 11.7 | Impersonation / Brand Abuse | Evidence packs | Parody/partner pages flagged | Wrongful takedown (M) | Human approval; partner allow-list |
+| 11.8 | Victim Support | Empathetic templated updates | Promises on recovery or refund | Legal/financial commitments (H) | Template-only; no outcome promises |
+| 11.9 | Customer Education | Exposure-based targeting | Content outdated vs live campaigns | Irrelevant or wrong advice (L) | Link content to campaign library |
+| 11.10 | Scam Learning | Net-benefit metric | Label poisoning; analyst disagreement | Model drift (H) | Label-quality checks; adjudication |
+| 11.11 | Scam Check Assistant | Graded verdicts incl. "cannot verify" | Users read "no match" as "safe" | Customer proceeds with a new scam (H) | Never output "safe"; registry-only confirm |
+| 11.12 | Verified Comms Registry | Signed, change-controlled registry | Stale or vendor-contacts missing | False "unofficial" or false "official" (H) | Expiry dates; vendor onboarding |
+| 11.13 | Staff Social-Eng. Guard | Compliance with verification steps | Prompt fatigue; blame culture | Bypass of controls (H) | Safe-refusal policy; prompt budget |
+| 11.14 | Agent Network Integrity | Outlet-behaviour baselines | Market-day peaks flagged | Legit agents suspended (M) | Peer/seasonal baselines; human review |
+| 11.15 | Corporate BEC Guard | Call-back to registered contact | Registered number itself compromised | Corporate loss (H) | Second registered contact for high value |
+| 5.1 | Customer 360 | Field-level lineage | Entity resolution merges similar names | Privacy breach; wrong decisions (H) | Deterministic keys first; review queue |
+| 5.2 | Segmentation | Explainable centroids | Segment labels drift between runs | Campaign targeting errors (L) | Stable IDs; drift monitor |
+| 5.3 | Churn | Calibrated probabilities | "churn" definition ambiguous | Wasted offers (L) | Definition in G1 |
+| 5.4 | Product Recommendation | Suitability filters | Consent/suitability lost between handoffs | Mis-selling; conduct breach (H) | Hard filter in tool, not prompt |
+| 5.5 | Customer Relationship | Brief plus safety section | RM notes unverified; "contact" channels confused | Impersonation exploits RM channels (H) | Registry-bound outreach; structured notes |
+| 5.6 | Customer Service Intelligence | Multilingual routing | Complaint vs fraud report vs inquiry blur | Scam reports mis-routed (H) | Intent enum; scam-cue override |
+| 6.1 | Credit Assessment | Validation before ratios | Spread mapping errors; unit mix | Wrong credit decision (H) | Mapping dictionary; footing gate |
+| 6.2 | FS Analysis | Quality-of-earnings flags | Benchmark peer set unclear | Misleading peer comparison (M) | Peer set metadata |
+| 6.3 | Credit Scoring | Reason codes | Score read as decision | Auto-decision pressure (H) | Output label "advisory"; no approve flag |
+| 6.4 | Loan Portfolio Monitoring | Behavioural early warning | DPD vs stage vs watchlist terms | Wrong staging (H) | Enum + definitions |
+| 6.5 | Collateral Analysis | Haircut rules | Valuation currency/date mix | Overstated coverage (H) | Valuation date/currency required |
+| 6.6 | Loan Recovery | Net-recovery options | Contact conduct rules lost | Customer harassment (H) | Template + conduct gate |
+| 6.7 | ECL Engine (service) | Reproducible parameters | Overlay weights silently changed | Provision misstatement (H) | Parameter set versioning/approval |
+| 3.1 | Enterprise Risk | Cross-domain KRIs | Indicator definition differences | False heatmap (H) | G1 KRI catalogue |
+| 3.2 | Credit Risk | Migration decomposition | Segment definitions differ from Credit | Inconsistent numbers (M) | Shared segment dimension |
+| 3.3 | Operational Risk | Incident-control linkage | Taxonomy mismatch | Missed repeat incidents (M) | Event-type taxonomy |
+| 3.4 | Liquidity Risk | Consumes forecast intervals | Limit vs internal buffer confusion | Wrong breach status (H) | Limit type enum |
+| 3.5 | Risk Forecasting | Reproducible scenarios | Scenario names reused with new params | Irreproducible results (M) | Immutable scenario versions |
+| 3.6 | Risk Reporting | Lineage per figure | Mixed as-of dates | Contradictory board pack (M) | As-of alignment check |
+| 3.7 | Limit Breach Playbook | Options with cost | Playbook version stale | Wrong escalation (H) | Version-at-date lookup |
+| 7.1 | Liquidity Forecasting | Interval forecasts, horizon ladder | Double counting maturing items | False comfort/alarm (H) | Cash-flow dedupe keys |
+| 7.2 | Treasury Analysis | Position pack variance | Value vs booking date | Wrong position (M) | Date type enum |
+| 7.3 | Cash Flow | Location-level demand models | Event effects missing | Cash-out or idle cash (M) | Event calendar feed |
+| 7.4 | FX Intelligence | Exposure by currency | Rate source and timestamp | Wrong NOP (H) | Rate source/time required |
+| 7.5 | ALM Intelligence | Gap/duration scenarios | Behavioural assumptions undocumented | Misleading sensitivity (M) | Assumptions table in output |
+| 7.6 | Nostro Optimiser | Cost vs failure trade-off | Cut-off times by correspondent | Failed settlement (H) | Cut-off calendar |
+| 8.1 | Regulatory Research | Official vs interpretation split | Section merge of the two | Interpretation treated as law (H) | Output schema separation |
+| 8.2 | Regulatory Change | Clause-level diff | Translation/version variants | Missed obligation (H) | Canonical version ID |
+| 8.3 | Compliance Monitoring | Continuous control testing | Control mapped to wrong obligation | False assurance (H) | Obligation-control link review |
+| 8.4 | Regulatory Reporting | Pre-submission validations | Form version mismatch | Wrong filing (H) | Form version gate |
+| 8.5 | Policy Comparison | Clause alignment | Semantic equivalence vs wording | Missed conflicts (M) | Entailment check + human review |
+| 8.6 | Audit Evidence | Chain of custody | Evidence period mismatch | Failed audit (M) | Period/sample metadata |
+| 10.1 | Executive Intelligence | What-changed-why linking | Cross-domain metric inconsistency | Wrong executive focus (H) | G1; as-of alignment |
+| 10.2 | Strategic Planning | KPI-initiative linkage | Targets edited without version | Plan tracking errors (L) | Target versioning |
+| 10.3 | Market Intelligence | Source/date retention | Fact/commentary blending | Decisions on opinion (M) | Fact/commentary tags |
+| 10.4 | Business Performance | Owner-linked scorecards | Targets vs budget vs forecast | Disputes on performance (M) | Target type enum |
+| 10.5 | Executive Reporting | Cross-section consistency | Copy-forward stale text | Board misinformed (H) | Regenerate from data only |
+| 10.6 | Decision Simulation | Explicit assumptions | Elasticities treated as facts | Over-confident decisions (H) | Ranges + assumption approval |
+| C.1 | Router / Orchestrator | Plan templates; permission check | Intent confusion (live data vs document); constraint loss | Wrong agent/data; leakage (H) | G2, G6, intent enum, clarify rule |
+
+---
+
+# AGENT-BY-AGENT DEEP DIVE
+
+## DOMAIN 1: OPERATIONS INTELLIGENCE
+
+### 1.1 Reconciliation Agent
+- **Insights:** Maps "match" to a concrete pass with score, fields matched and rule version, so intent ("explain this break") can be traced to evidence. Classifies breaks into a closed class set and builds cross-system timelines. Keeps the no-posting boundary explicit via `propose_journal`.
+- **Flags:** "reference" can mean EthSwitch RRN, T24 FT reference or narrative text; "matched", "proposed_match", "matched_auto" may be read interchangeably downstream; "tolerance" can be absolute or bps; `value_date` vs `booking_date` can be swapped during normalisation; rule-learning (step 11) may overfit to one analyst's habits.
+- **Risks:** A mis-normalised reference field yields confident false matches and hides real breaks (H); learned rules from biased resolutions silently shift tolerances (M); duplicate-file re-upload doubles breaks and wastes analyst time (M).
+- **Recommendations:** Add G1 entries per source field with type and unit; make `match_state` a G3 enum; store tolerance as `{kind, value, currency}`; gate auto-accept on measured per-pass false-match rate (≤ threshold on golden set); require ≥ N distinct resolvers and holdout validation before any rule proposal; file-hash idempotency.
+
+### 1.2 Transaction Monitoring Agent
+- **Insights:** Understands that anomalies need cause attribution, not just detection; pairs metric deviations with change events and decline-code concentration; hysteresis built into alerting.
+- **Flags:** "drop in volume" can result from delayed feeds rather than an outage; holiday/market-day seasonality; "duplicate" defined by time window may collide with legitimate retries.
+- **Risks:** Missed outage when watermark lag masks a real drop, or noisy alerts that train staff to ignore pages (M).
+- **Recommendations:** Include `data_as_of` and ingestion lag in every window; suppress anomalies when lag > threshold and emit `data_delay` instead; calendar feature table (CONFIG); retry-aware duplicate key including channel retry flag.
+
+### 1.3 Exception Investigation Agent
+- **Insights:** Treats the exception as a case needing timeline plus precedent; recommends a resolution path with owner and SLA; connects possible fraud via `fraud.suspected`.
+- **Flags:** Precedent retrieval may match on narrative similarity while ignoring break class and source pair; "customer impact" estimated without confirming the debit side; escalation thresholds may conflict with Reconciliation's priority scores.
+- **Risks:** Wrong resolution path applied repeatedly because "similar" cases were different (M); under-escalating customer-debited-no-credit cases (H).
+- **Recommendations:** Precedent filter on `{class, source_pair, channel}` before semantic ranking; show top-3 with similarity components; single priority function shared with 1.1 (one implementation, one version); mandatory customer-impact fields before closure.
+
+### 1.4 Settlement Monitoring Agent
+- **Insights:** Frames settlement as expected vs received with net position; connects output to Treasury via a signal.
+- **Flags:** "expected" may be scheme schedule, bank's historical pattern or contractual cut-off; partial files and re-sent files; holiday shifts across multiple jurisdictions.
+- **Risks:** False late alarms or, worse, missed shortfalls that feed wrong funding forecasts (M).
+- **Recommendations:** Typed `ExpectedSettlement{scheme, source_of_expectation, cutoff_tz}`; file completeness score; `treasury.settlement_forecast` signal carries confidence and assumptions.
+
+### 1.5 Operational Reporting Agent
+- **Insights:** Template + named queries + verifier is the right shape; narrative restricted to computed deltas.
+- **Flags:** LLM commentary may add causal claims ("due to the outage") not backed by evidence; period labels (day vs business day) drift.
+- **Risks:** Management acts on unsupported causes (M).
+- **Recommendations:** Require each commentary sentence to cite a delta claim ID; disallow causal words unless a cause claim with evidence exists; business-day definition in G1.
+
+### 1.6 Process Mining Agent
+- **Insights:** Frames work as event logs with case, activity, timestamp, resource.
+- **Flags:** Activities named differently per workflow; timestamps in different time zones; cost rate assumptions hidden.
+- **Risks:** Misranked bottlenecks lead to wasted automation spend (L).
+- **Recommendations:** Activity ontology mapping; timezone normalisation; assumptions block with cost rates and source.
+
+### 1.7 Branch Operations Agent
+- **Insights:** Peer-group normalisation shows fairness intent; separates aggregate control-health from individual insider cases; adds in-branch scam prompts with teller discretion.
+- **Flags:** "productivity"/"efficiency" are ambiguous and can be read as staff ranking; small branches have noisy KPIs; assisted-transaction prompts may be read as an accusation; override concentration is not necessarily misconduct.
+- **Risks:** HR misuse of branch analytics (H); unfair branch penalties due to peer misclassification (M); prompt fatigue reduces real interventions (M).
+- **Recommendations:** Define KPIs in G1 with explicit "no individual ranking"; minimum-sample rule with confidence bands; insider cases restricted classification and approver; prompt budget per teller-hour and sampled dismissal review; conflict-list exclusion enforced in the data tool.
+
+### 1.8 Payment Intelligence Agent
+- **Insights:** Funnel view (initiated → settled) identifies where value is lost; explicitly targets wrong-transfer-return, QR tampering and agent cash-out patterns.
+- **Flags:** Unmapped scheme codes defaulting to "customer_error" hides system faults; `timeout_unknown` can be treated as failure while funds actually moved; narrative classifier on code-mixed text; legitimate merchants resemble mules.
+- **Risks:** Double debits or lost funds unrecognised (H); wrongly flagged merchants or customers (M).
+- **Recommendations:** No default class (G3, reject unknown); unknown-state SLA with status enquiry tool; per-language classifier thresholds (G8); merchant allow-list with review; mapping table versioned and coverage reported.
+
+## DOMAIN 2: FINANCIAL INTELLIGENCE
+
+### 2.1 Financial Analysis Agent
+- **Insights:** Insists on driver decomposition with components summing to total variance.
+- **Flags:** "variance" baseline (budget, prior period, forecast) and sign; management vs statutory P&L lines; one-offs classification.
+- **Risks:** Wrong attribution of profit change to management (M).
+- **Recommendations:** `variance_basis` enum; sign convention in G1; one-off list from controller as data input.
+
+### 2.2 Profitability Agent
+- **Insights:** Sensitivity table shows ranking changes under alternate allocations.
+- **Flags:** FTP curve and allocation drivers change what "profit" means; customer vs account profitability grain.
+- **Risks:** Closing or favouring the wrong branch/product (M).
+- **Recommendations:** Print FTP and allocation version in every output; grain in schema; require owner approval for rule changes.
+
+### 2.3 Budget Monitoring Agent
+- **Insights:** Run-rate projection and notification templating.
+- **Flags:** Budget version (original, revised, reforecast) lost; seasonality baseline.
+- **Risks:** False breach alerts or missed ones (L).
+- **Recommendations:** `budget_version` in handoff; seasonality profile ID.
+
+### 2.4 Financial Forecasting Agent
+- **Insights:** Backtest-driven model choice with intervals.
+- **Flags:** Horizon/granularity differences with Treasury/Strategic consumers; exogenous driver availability.
+- **Risks:** Scenario built on a mis-specified horizon (M).
+- **Recommendations:** Horizon, granularity and drivers in output schema; consumers validate compatibility.
+
+### 2.5 Financial Reporting Agent
+- **Insights:** Every table cell references a query or calc.
+- **Flags:** Period may be open; restatements; rounding in narrative vs table.
+- **Risks:** Wrong report on unclosed data (M).
+- **Recommendations:** Period-close status gate; rounding policy in G1; narrative generated from table values only.
+
+## DOMAIN 9: KNOWLEDGE INTELLIGENCE
+
+### 9.1 Knowledge Retrieval Agent
+- **Insights:** Permission filtering inside the retrieval query, in-force version preference, abstention when evidence is weak, contradiction surfacing.
+- **Flags:** Acronyms (NBE, GL, LC, CAR) collide across documents; Amharic documents queried in English; superseded versions with similar text; "latest" interpreted without effective date.
+- **Risks:** Outdated or invented policy statement acted on (H); confidential chunk exposure via summarisation (H).
+- **Recommendations:** G5 pre-filters including `effective_date <= as_of < superseded_date`; glossary expansion table; language-aware retrieval and cross-lingual embedding eval; per-sentence citation; abstain threshold calibrated; leakage tests.
+
+### 9.2 Document Analysis Agent
+- **Insights:** Field-level confidence and page references; routing low-confidence fields to humans.
+- **Flags:** Units (thousands/millions), currency, fiscal year; scanned table misalignment; total rows vs line items.
+- **Risks:** Silent data corruption entering Credit and Financial agents (H).
+- **Recommendations:** Unit/period validators (footing, cross-statement checks); confidence threshold per field type; extraction versions stored; verifier recomputes totals.
+
+### 9.3 Policy Assistant Agent
+- **Insights:** Clause-level citations with effective date; refuses to extend beyond the text.
+- **Flags:** "shall/should/may" collapsed in paraphrase; exception clauses omitted; "policy" vs "procedure" vs "guideline" levels.
+- **Risks:** Staff misapply requirements (H).
+- **Recommendations:** Extract modality and conditions per clause (schema fields); always return exceptions; document-level enum; "non-binding interpretation" label.
+
+### 9.4 SOP Assistant Agent
+- **Insights:** Steps tracked against a case and deviations logged.
+- **Flags:** SOP version at ticket date; steps with implicit prerequisites.
+- **Risks:** Retired procedure followed (M).
+- **Recommendations:** Version-at-date lookup; precondition checks as structured fields.
+
+## DOMAIN 4: FRAUD AND FINANCIAL CRIME
+
+### 4.1 Fraud Detection Agent
+- **Insights:** Explanations from top contributions; analyst dispositions feed learning.
+- **Flags:** LLM paraphrase may add reasons not in the model's features; "fraud" vs "scam victim" disposition affects labels and treatment.
+- **Risks:** Investigators misled; label noise degrades models (M).
+- **Recommendations:** Template explanation from contributions only; disposition enum with definitions; label adjudication sample.
+
+### 4.2 AML Monitoring Agent
+- **Insights:** Typology scenarios and below-the-line testing show tuning discipline.
+- **Flags:** "alert", "case", "STR/SAR" used interchangeably; segment definitions for thresholds; overlap with fraud alerts.
+- **Risks:** Missed suspicious activity or inflated false positives; documentation gaps in tuning (H).
+- **Recommendations:** Entity taxonomy in G1; threshold change control (proposal → approval → effective date); deduplicate across fraud/AML via 4.7.
+
+### 4.3 Suspicious Activity Investigation Agent
+- **Insights:** Evidence-linked narrative with gaps list; human edits required.
+- **Flags:** Narrative wording can imply guilt or legal conclusion; omission of exculpatory facts.
+- **Risks:** Regulatory/legal exposure; biased investigations (H).
+- **Recommendations:** Neutral-language linter; section for contradicting evidence mandatory; investigator sign-off with change log.
+
+### 4.4 Customer Due Diligence Agent
+- **Insights:** Risk-based refresh triggers and document consistency checks.
+- **Flags:** Name transliteration (e.g., multiple Latin spellings of Amharic names), patronymic structures, partial IDs.
+- **Risks:** Missed true sanctions/PEP matches or excessive false hits (H).
+- **Recommendations:** G8 name normalisation and variant generation; match-score bands with human review; no auto-clear above threshold.
+
+### 4.5 Fraud Network Analysis Agent
+- **Insights:** Role-based entity scoring with evidence per edge.
+- **Flags:** Supernodes (utilities, big merchants) create spurious links; stale edges; shared devices in shops/cafés.
+- **Risks:** Innocent entities flagged or frozen (H).
+- **Recommendations:** Degree caps and exclusion lists; time-decay weights; confidence per edge; require ≥ 2 independent link types.
+
+### 4.6 Financial Crime Reporting Agent
+- **Insights:** Reports based on verified queries; human sign-off.
+- **Flags:** Metric definitions (alert vs case closure) vary.
+- **Risks:** Inconsistent board KPIs (M).
+- **Recommendations:** G1 metric catalogue; one query per metric.
+
+### 4.7 Unified Financial-Crime Case Manager
+- **Insights:** One case for fraud/AML/scam/sanctions prevents duplicate work.
+- **Flags:** Automatic merging may join distinct customers; conflict-of-interest handling.
+- **Risks:** Wrong person linked (H); staff access to own-family cases (H).
+- **Recommendations:** Merge only on deterministic keys or human confirmation; conflict list enforced in policy engine.
+
+## DOMAIN 11: CUSTOMER PROTECTION AND SCAM DEFENSE
+
+### 11.1 Scam Intake and Triage Agent
+- **Insights:** Recognises urgency states and routes priority-1 cases within seconds; collects structured evidence one question at a time; multilingual.
+- **Flags:** Customers describe tense ambiguously; code-mixed Amharic in Latin script; attacker may pose as a victim to force a freeze; free text can carry injection.
+- **Risks:** Late containment (H); malicious freezes (M); wrong-language replies erode trust (M).
+- **Recommendations:** State enum (G3) and re-ask rule when ambiguous between `moving_now` and `sent`; authenticated channel required before restrictions; G8; untrusted-block prompt structure.
+
+### 11.2 Real-Time Scam Intervention Agent
+- **Insights:** Graduated friction with daily friction budget; LLM kept out of payment path; outcome logging.
+- **Flags:** Threshold change proposals may not reflect segment differences; "legitimate" label depends on customer response only; reason codes vs customer-facing message mismatch.
+- **Risks:** Rising friction for genuine customers or lost scam interceptions (H).
+- **Recommendations:** Simulation on replayed history with segment breakdown; approval workflow; map reason codes to approved explanation templates.
+
+### 11.3 Social Engineering Pattern Intelligence Agent
+- **Insights:** Indicator and semantic clustering produce campaign-level view.
+- **Flags:** Multiple scripts merged into one campaign; legitimate promotions seen as scams; coordinated false reporting.
+- **Risks:** Wrong blocklist entries or missed emerging campaigns (H).
+- **Recommendations:** Indicator approval gate; cluster purity monitoring; reporter reputation weights; human review for blocklist additions.
+
+### 11.4 Mule and Fund-Flow Tracing Agent
+- **Insights:** Flow-conservation estimates; identifies best intervention point; includes possible-victim assessment.
+- **Flags:** FIFO vs proportional allocation changes "stolen share"; merchant collectors resemble mules; incomplete partner data.
+- **Risks:** Wrong accounts frozen (H); incomplete recovery estimates mislead (M).
+- **Recommendations:** Method stated in output; sensitivity across methods; innocent-party checklist; freeze proposal requires 2 independent signals.
+
+### 11.5 Account Takeover and SIM-Swap Guard Agent
+- **Insights:** Multi-signal correlation in a window.
+- **Flags:** Missing telecom data may be treated as negative; legitimate phone replacement; channel switching.
+- **Risks:** False negatives on real takeovers (H); excess step-up friction (M).
+- **Recommendations:** Tri-state `sim_change ∈ {yes,no,unknown}`; score reflects unknown; step-up preferred over restriction.
+
+### 11.6 Customer Safety Communication Agent
+- **Insights:** Template-only; frequency caps; measures outcomes.
+- **Flags:** Audience rules may overlap or include victims already contacted; language selection from stale profile.
+- **Risks:** Message fatigue or panic; inaccurate warnings (M).
+- **Recommendations:** Suppression lists; language from verified preference; template ID plus variables validator; pre-send simulation count.
+
+### 11.7 Impersonation and Brand Abuse Agent
+- **Insights:** Builds evidence packs; human approval before submission.
+- **Flags:** Partner/parody/fan pages; visual hash false positives.
+- **Risks:** Wrongful takedown requests (M).
+- **Recommendations:** Allow-list; confidence thresholds; legal review for edge classes.
+
+### 11.8 Victim Support and Recovery Agent
+- **Insights:** Plain-language updates; vulnerability detection leads to human contact.
+- **Flags:** Language may imply outcome ("we will refund"); recovery timelines vary by institution.
+- **Risks:** Unauthorised commitments (H).
+- **Recommendations:** Template-only with outcome-neutral language; status fields from case system; legal-approved wording.
+
+### 11.9 Customer Education and Resilience Agent
+- **Insights:** Personalised exposure profiles.
+- **Flags:** Content stale vs current campaigns; literacy and channel mismatch.
+- **Risks:** Low effectiveness (L).
+- **Recommendations:** Link education content to campaign library; comprehension testing by language.
+
+### 11.10 Scam Learning and Quality Agent
+- **Insights:** Net-benefit framing balances losses vs friction.
+- **Flags:** Labels depend on analyst disposition; selection bias (only intervened cases labelled).
+- **Risks:** Models learn from biased labels (H).
+- **Recommendations:** Counterfactual sampling; double-label audit; fairness slices.
+
+### 11.11 Scam Check Assistant
+- **Insights:** Graded verdicts with an explicit "cannot verify"; registry-based confirmation.
+- **Flags:** Customers interpret "no known match" as "safe"; new campaigns lack indicators; adversaries probe the tool.
+- **Risks:** Customer proceeds with a novel scam (H).
+- **Recommendations:** Never output "safe"; only `official_confirmed` from registry; rate limits; adversarial testing; response always includes safe next step.
+
+### 11.12 Verified Communications Registry Agent
+- **Insights:** Single source of truth with change control.
+- **Flags:** Vendors and collection agencies use unregistered channels; numbers change.
+- **Risks:** Legitimate contacts labelled unofficial or compromised entries trusted (H).
+- **Recommendations:** Expiry and review dates; vendor onboarding; signed entries and audit; monitoring of actual outbound traffic vs registry.
+
+### 11.13 Staff and Call-Centre Social-Engineering Guard Agent
+- **Insights:** Targets high-risk service requests and offers staff safe refusal scripts.
+- **Flags:** Prompt fatigue; blame culture; supervisors pressuring staff.
+- **Risks:** Control bypass and insider-assisted fraud (H).
+- **Recommendations:** Prompt budget; non-punitive reporting; aggregate-first analytics; escalate supervisor-override patterns to audit.
+
+### 11.14 Agent-Banking Network Integrity Agent
+- **Insights:** Outlet baselines with peer comparison.
+- **Flags:** Market days and seasonal peaks; missing geo data.
+- **Risks:** Suspension of legitimate agents (M).
+- **Recommendations:** Seasonal peer baselines; human review before any limit/suspension proposal.
+
+### 11.15 Corporate Payee-Change (BEC) Guard Agent
+- **Insights:** Call-back to registered contact rather than the request's number.
+- **Flags:** Registered contact may be compromised or outdated; urgency from real suppliers.
+- **Risks:** Corporate loss (H).
+- **Recommendations:** Second registered contact for high-value; cooling-off; invoice-history comparison; checker checklist.
+
+## DOMAIN 5: CUSTOMER INTELLIGENCE
+
+### 5.1 Customer 360 Agent
+- **Insights:** Field-level lineage and data-quality scores.
+- **Flags:** Entity resolution merges similar names; different customer IDs across systems.
+- **Risks:** Privacy breach; wrong decisions on merged profile (H).
+- **Recommendations:** Deterministic keys first; human review of probabilistic merges; unmerge capability; G8.
+
+### 5.2 Customer Segmentation Agent
+- **Insights:** Explainable cluster centroids.
+- **Flags:** Segment IDs change between runs; labels subjective.
+- **Risks:** Campaign/targeting inconsistencies (L).
+- **Recommendations:** Stable segment IDs; drift monitor; named versions.
+
+### 5.3 Customer Churn Agent
+- **Insights:** Expected-value framing of actions.
+- **Flags:** "Churn" definition ambiguity; customers in dispute included.
+- **Risks:** Wasted spend or tone-deaf outreach (L).
+- **Recommendations:** Definition in G1; exclusion rules in tool.
+
+### 5.4 Product Recommendation Agent
+- **Insights:** Suitability and consent hard filters.
+- **Flags:** Filters might live only in prompt; income proxies.
+- **Risks:** Mis-selling and conduct breach (H).
+- **Recommendations:** Implement filters in tools; log reasons; fairness review.
+
+### 5.5 Customer Relationship Agent
+- **Insights:** Safety section in every brief; registry-bound outreach; proactive safety touches at high-risk moments; corporate call-back checks.
+- **Flags:** RM free-text notes unverifiable; "contact" vs "verified contact" semantics; trusted-contact abuse; over-messaging.
+- **Risks:** RM channels exploited for impersonation (H); coerced trusted-contact (M); customer irritation (L).
+- **Recommendations:** Structured note fields; registry check at send; human review for trusted-contact overrides; frequency caps; message template validation.
+
+### 5.6 Customer Service Intelligence Agent
+- **Insights:** Multilingual classification and incident linkage; distress cues.
+- **Flags:** Complaint vs scam report vs inquiry boundaries; sarcasm/code-mix.
+- **Risks:** Scam reports routed as ordinary complaints (H).
+- **Recommendations:** Intent enum with scam-cue override to 11.1; per-language accuracy gates.
+
+## DOMAIN 6: CREDIT INTELLIGENCE
+
+### 6.1 Credit Assessment Agent
+- **Insights:** Validate-then-spread-then-ratio pipeline; policy exceptions listed by clause.
+- **Flags:** Spread mapping of ambiguous lines; units; related-party items; qualitative inputs by RM.
+- **Risks:** Wrong ratios lead to poor credit decisions (H).
+- **Recommendations:** Mapping dictionary with unmapped queue; footing and cross-statement gates; RM inputs in structured fields; verifier recomputes ratios.
+
+### 6.2 Financial Statement Analysis Agent
+- **Insights:** Quality-of-earnings flags.
+- **Flags:** Benchmark peer set definition.
+- **Risks:** Misleading comparisons (M).
+- **Recommendations:** Peer set metadata and date.
+
+### 6.3 Credit Scoring Agent
+- **Insights:** Reason codes and stability monitoring.
+- **Flags:** Score read as decision; PD vs score scale confusion.
+- **Risks:** De facto auto-decision (H).
+- **Recommendations:** Label "advisory"; no approve/reject fields; scale definitions in G1.
+
+### 6.4 Loan Portfolio Monitoring Agent
+- **Insights:** Behavioural early-warning beyond DPD.
+- **Flags:** DPD buckets vs stages vs watchlist tiers.
+- **Risks:** Wrong staging influences provisions (H).
+- **Recommendations:** Enums and definitions; rule versioning.
+
+### 6.5 Collateral Analysis Agent
+- **Insights:** Valuation age and enforceability checks.
+- **Flags:** Valuation currency/date; legal status terms.
+- **Risks:** Overstated coverage (H).
+- **Recommendations:** Require valuation date, currency, valuer ID; haircut table versioning.
+
+### 6.6 Loan Recovery Agent
+- **Insights:** Net-recovery option modelling.
+- **Flags:** Conduct rules lost in messaging.
+- **Risks:** Customer harassment complaints, reputational damage (H).
+- **Recommendations:** Template plus conduct gate; contact-frequency limits.
+
+### 6.7 ECL Engine (service)
+- **Insights:** Reproducible parameter sets.
+- **Flags:** Macro overlay weights.
+- **Risks:** Provision misstatement (H).
+- **Recommendations:** Versioned/approved parameter sets; run IDs referenced in reports.
+
+## DOMAIN 3: RISK INTELLIGENCE
+
+### 3.1 Enterprise Risk Agent
+- **Insights:** Cross-domain KRI fusion.
+- **Flags:** Indicators defined differently by source domains; composite weights.
+- **Risks:** Misleading heatmap (H).
+- **Recommendations:** KRI catalogue; show weights; as-of alignment.
+
+### 3.2 Credit Risk Agent
+- **Insights:** Migration decomposition.
+- **Flags:** Segment definitions differ from 6.x.
+- **Risks:** Inconsistent portfolio numbers (M).
+- **Recommendations:** Shared segment dimension table.
+
+### 3.3 Operational Risk Agent
+- **Insights:** Links incidents to controls.
+- **Flags:** Event-type taxonomy mismatch with Ops.
+- **Risks:** Missed repeats (M).
+- **Recommendations:** Common taxonomy; mapping tests.
+
+### 3.4 Liquidity Risk Agent
+- **Insights:** Uses forecast intervals for breach probability.
+- **Flags:** Regulatory limit vs internal buffer terms.
+- **Risks:** Wrong breach status (H).
+- **Recommendations:** `limit_type` enum; source/effective date per limit.
+
+### 3.5 Risk Forecasting Agent
+- **Insights:** Reverse stress testing with seeds.
+- **Flags:** Scenario names reused.
+- **Risks:** Irreproducible results (M).
+- **Recommendations:** Immutable scenario IDs.
+
+### 3.6 Risk Reporting Agent
+- **Insights:** Lineage per figure.
+- **Flags:** Mixed as-of dates across sources.
+- **Risks:** Contradictory board packs (M).
+- **Recommendations:** As-of alignment check; refuse mixing.
+
+### 3.7 Limit Breach Playbook Agent
+- **Insights:** Options with cost and owner.
+- **Flags:** Playbook version stale; breach vs near-breach semantics.
+- **Risks:** Wrong escalation path (H).
+- **Recommendations:** Version-at-date lookup; severity enum.
+
+## DOMAIN 7: TREASURY INTELLIGENCE
+
+### 7.1 Liquidity Forecasting Agent
+- **Insights:** Horizon ladder with intervals; options as recommendations.
+- **Flags:** Maturing items double counted across feeds; holiday calendar; one-off flows.
+- **Risks:** False comfort or alarm (H).
+- **Recommendations:** Cash-flow dedupe key; calendar governance; one-off flag input.
+
+### 7.2 Treasury Analysis Agent
+- **Insights:** Daily pack with variance explanation.
+- **Flags:** Value vs booking date; multi-currency conversion basis.
+- **Risks:** Wrong position (M).
+- **Recommendations:** Date type enum; rate source/time.
+
+### 7.3 Cash Flow Agent
+- **Insights:** Location-level models and optimisation.
+- **Flags:** Event effects (paydays, festivals).
+- **Risks:** ATM cash-outs or excess idle cash (M).
+- **Recommendations:** Event calendar feed; service-level targets.
+
+### 7.4 FX Intelligence Agent
+- **Insights:** NOP and VaR with documented method.
+- **Flags:** Rate source and timestamp; official vs parallel market terms.
+- **Risks:** Wrong exposure measurement (H).
+- **Recommendations:** Rate source/time required; label rate types.
+
+### 7.5 ALM Intelligence Agent
+- **Insights:** Gap and duration with scenarios.
+- **Flags:** Behavioural assumptions (non-maturity deposits) undocumented.
+- **Risks:** Misleading sensitivity (M).
+- **Recommendations:** Assumption table; sensitivity to assumptions.
+
+### 7.6 Nostro Optimiser Agent
+- **Insights:** Cost-versus-failure trade-off.
+- **Flags:** Correspondent cut-off times and time zones.
+- **Risks:** Failed settlements from under-funding (H).
+- **Recommendations:** Cut-off calendar; safety buffer parameter.
+
+## DOMAIN 8: REGULATORY AND COMPLIANCE
+
+### 8.1 Regulatory Research Agent
+- **Insights:** Separates official text from AI interpretation.
+- **Flags:** Merge of sections in the final answer; translations.
+- **Risks:** Interpretation treated as law (H).
+- **Recommendations:** Two output fields; UI separation; canonical document version.
+
+### 8.2 Regulatory Change Agent
+- **Insights:** Clause-level diff and impact mapping.
+- **Flags:** Different language versions; amendment vs replacement.
+- **Risks:** Missed obligations (H).
+- **Recommendations:** Version IDs and amendment type enum; human confirmation of mapping.
+
+### 8.3 Compliance Monitoring Agent
+- **Insights:** Continuous control tests.
+- **Flags:** Control mapped to wrong obligation; test passes on wrong data.
+- **Risks:** False assurance (H).
+- **Recommendations:** Review of obligation-control links; test data lineage.
+
+### 8.4 Regulatory Reporting Agent
+- **Insights:** Pre-submission validation rules.
+- **Flags:** Form version and definitions changes.
+- **Risks:** Incorrect filing (H).
+- **Recommendations:** Form version gate; dry-run vs prior period.
+
+### 8.5 Policy Comparison Agent
+- **Insights:** Clause alignment.
+- **Flags:** Wording differs but meaning same (and vice versa).
+- **Risks:** Missed conflicts (M).
+- **Recommendations:** Entailment check plus human review.
+
+### 8.6 Audit Evidence Agent
+- **Insights:** Chain of custody.
+- **Flags:** Evidence period; sampling method.
+- **Risks:** Failed audit (M).
+- **Recommendations:** Period/sample metadata; seed recording.
+
+## DOMAIN 10: STRATEGIC INTELLIGENCE
+
+### 10.1 Executive Intelligence Agent
+- **Insights:** Ranks issues by impact and traces causes across domains.
+- **Flags:** Different metric definitions and as-of dates across domains; severity scoring subjectivity.
+- **Risks:** Executives focus on the wrong issues (H).
+- **Recommendations:** G1 KPI catalogue; as-of alignment; show scoring weights; list stale domains.
+
+### 10.2 Strategic Planning Agent
+- **Insights:** KPI-initiative linking.
+- **Flags:** Targets edited without versioning.
+- **Risks:** Incorrect tracking (L).
+- **Recommendations:** Target versions.
+
+### 10.3 Market Intelligence Agent
+- **Insights:** Source and date stored.
+- **Flags:** Fact and commentary blend.
+- **Risks:** Decisions on opinion (M).
+- **Recommendations:** Tag as fact/commentary; source-quality tiers.
+
+### 10.4 Business Performance Agent
+- **Insights:** Owner-linked scorecards.
+- **Flags:** Target type (budget/forecast/stretch).
+- **Risks:** Disputes (M).
+- **Recommendations:** Target-type enum.
+
+### 10.5 Executive Reporting Agent
+- **Insights:** Cross-section consistency checks.
+- **Flags:** Copy-forward text from prior packs.
+- **Risks:** Board misinformed (H).
+- **Recommendations:** Regenerate from data; diff against prior pack with explicit change list.
+
+### 10.6 Decision Simulation Agent
+- **Insights:** Assumptions explicit.
+- **Flags:** Elasticities presented as facts.
+- **Risks:** Overconfident decisions (H).
+- **Recommendations:** Ranges; assumption approval; sensitivity.
+
+## ROUTER / ORCHESTRATOR
+
+### C.1 Intent and Domain Router
+- **Insights:** Classifies requests into live data, documents, external info, action initiation or mixed; uses plan templates; checks permissions per domain.
+- **Flags:** "Show me exceptions" could mean reconciliation, compliance or fraud; constraints (dates, branches) lost when delegating; delegation loops; token bloat from pasted payloads.
+- **Risks:** Wrong agent, leaked data, runaway cost (H).
+- **Recommendations:** G2 constraint echo; intent enum with clarification rule; G6; G7; per-request budget; router accuracy gate.
+
+---
+
+# CROSS-AGENT HANDOFF CHECK (semantic loss between agents)
+
+| Handoff | Semantic loss observed in the design | Fix |
+|---|---|---|
+| Reconciliation → Exception Investigation | Match state and rule version dropped; investigator re-derives context | Envelope includes `match_state`, `pass_id`, `rule_version`, timeline refs |
+| Reconciliation/Settlement → Treasury | "Expected settlement" confidence not carried; liquidity forecast treats as certain | `treasury.settlement_forecast` carries interval and assumptions; 7.1 must use interval |
+| Payment Intelligence → Scam agents | Pattern evidence (e.g., wrong-transfer return) reduced to a flag | Signal includes accounts, windows, evidence_ids |
+| Scam Intake → Intervention/Mule Tracing | Urgency state and customer language lost | G3 state + language in case header |
+| Pattern Intelligence → Decision service | Indicator confidence and approval status lost | Only `approved` indicators enter real-time rules |
+| Fraud / AML / Scam → Case Manager | Different alert vocabularies | Common case and typology taxonomy |
+| Document Analysis → Credit Assessment | Confidence and unit metadata dropped | Structured field objects with unit, period, confidence |
+| Credit/Portfolio → Risk → ECL | Segment and stage definitions differ | Shared dimension tables and enums |
+| Forecasting → Strategic/Treasury | Horizon, granularity, interval lost | Schema includes them; consumers validate |
+| Domain agents → Executive Intelligence | Mixed as-of dates and metric definitions | As-of alignment; G1 KPI catalogue |
+| Knowledge Retrieval → any agent | Effective date and document status lost when chunks are summarised | Citations carry version and effective date through to outputs |
+| Customer Relationship ↔ Scam agents | RM sees alert details they shouldn't; safety flags not reaching RM | Role-based projection of signals |
+| Router → child agents | Constraints (time window, branch, currency) dropped | Constraint-echo check (G2) |
+| Any agent → Customer Safety/Comms | Language preference and template eligibility lost | Verified preference and template ID in envelope |
+
+**Overall observation:** the largest semantic-loss risk is not any single agent but the **absence of a shared vocabulary** (G1/G3) and a **typed handoff envelope** (G2). Fix those two first; they address the root cause of the largest share of the flags above (a judgement from reading the specs, to be confirmed by the Phase 0 audit and eval runs).

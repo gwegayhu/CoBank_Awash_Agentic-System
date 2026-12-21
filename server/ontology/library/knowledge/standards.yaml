@@ -1,0 +1,38 @@
+namespace: knowledge
+standards:
+  - concept: Directive
+    standard: NBE
+    ref_id: NBE-Directive-Numbering-TBD
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify directive numbering & status with Compliance.
+  - concept: Language
+    standard: ISO639
+    ref_id: ISO-639-1
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: 5 supported languages.
+  - concept: Script
+    standard: ISO15924
+    ref_id: ISO-15924
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Ethiopic and Latin scripts.
+  - concept: DocumentVersion
+    standard: ISO8601
+    ref_id: ISO-8601
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: effectiveFrom and supersededOn date encoding.

@@ -1,0 +1,73 @@
+description: "Part 7 crosswalk: recon:Break -> liquidity:PendingSettlementItem (narrowMatch)."
+crosswalks:
+  - id: CW-RECON-LIQ-BREAK-PENDING
+    source_ns: recon
+    source_concept: Break
+    source_field: recon_break_pending
+    target_ns: liquidity
+    target_concept: PendingSettlementItem
+    target_field: pending_settlement_item
+    relation: narrowMatch
+    status: approved
+    approved_by: ALCO + Head of Recon (Seed)
+    approved_on: 2026-12-21
+    notes: Aggregate TimingDifference/MissingLeg by rail & valueDate; never treat unresolved break as settled.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        break_class: TimingDifference
+        value_date: 2026-12-22
+        amount_etb: 450000
+        confidence: 0.91
+        settled: false
+      expected:
+        value:
+          break_class: TimingDifference
+          value_date: 2026-12-22
+          amount_etb: 450000
+          confidence: 0.91
+          settled: false
+        source_ns: recon
+        crosswalk_id: CW-RECON-LIQ-BREAK-PENDING
+    unmapped_fixture:
+      field: internal_checker_comment
+      value: sensitive
+  - id: CW-RECON-ORCH-MATCH
+    source_ns: recon
+    source_concept: Match
+    source_field: recon_match_state
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: recon_match_state
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: prefix
+      prefix: "recon:"
+    test_fixture:
+      input: ProposedMatch
+      expected: recon:ProposedMatch
+  - id: CW-RECON-ORCH-SUMMARY
+    source_ns: recon
+    source_concept: ReconSummary
+    source_field: recon_summary
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: recon_summary
+    relation: closeMatch
+    status: approved
+    approved_by: Head of Recon (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        unmatched_count: 14
+      expected:
+        value:
+          unmatched_count: 14
+        source_ns: recon
+        crosswalk_id: CW-RECON-ORCH-SUMMARY

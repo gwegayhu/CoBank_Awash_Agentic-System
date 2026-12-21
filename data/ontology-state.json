@@ -1,0 +1,6344 @@
+{
+  "label_reviews": {},
+  "standard_verifications": {},
+  "crosswalk_approvals": {},
+  "usage_events": [
+    {
+      "event_id": "ONT-CBE9ACDC",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "AmbiguitySet",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.650Z"
+    },
+    {
+      "event_id": "ONT-FABA531B",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "PlanTemplate",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.650Z"
+    },
+    {
+      "event_id": "ONT-4790CC29",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Tool",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.651Z"
+    },
+    {
+      "event_id": "ONT-B512ED7D",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.652Z"
+    },
+    {
+      "event_id": "ONT-CAC5813D",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ChildResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.653Z"
+    },
+    {
+      "event_id": "ONT-79ADD720",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ConstraintEcho",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.654Z"
+    },
+    {
+      "event_id": "ONT-CA4C6309",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Conflict",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.655Z"
+    },
+    {
+      "event_id": "ONT-8136D5CE",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.656Z"
+    },
+    {
+      "event_id": "ONT-0766996A",
+      "execution_id": "WF-3BB976BE",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.657Z"
+    },
+    {
+      "event_id": "ONT-D48221A2",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Request",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.658Z"
+    },
+    {
+      "event_id": "ONT-01573EAC",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Permission",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.659Z"
+    },
+    {
+      "event_id": "ONT-1ACD494B",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.660Z"
+    },
+    {
+      "event_id": "ONT-8E5C057C",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Intent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.660Z"
+    },
+    {
+      "event_id": "ONT-971242E8",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.661Z"
+    },
+    {
+      "event_id": "ONT-3EE426D7",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "AmbiguitySet",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.662Z"
+    },
+    {
+      "event_id": "ONT-EEC9D0C1",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "PlanTemplate",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.663Z"
+    },
+    {
+      "event_id": "ONT-11D217DB",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Tool",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.664Z"
+    },
+    {
+      "event_id": "ONT-74E5906B",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.665Z"
+    },
+    {
+      "event_id": "ONT-5F4BBDD5",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ChildResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.666Z"
+    },
+    {
+      "event_id": "ONT-DBE5103D",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ConstraintEcho",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.666Z"
+    },
+    {
+      "event_id": "ONT-17F5AA28",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Conflict",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.667Z"
+    },
+    {
+      "event_id": "ONT-056CAFEE",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.668Z"
+    },
+    {
+      "event_id": "ONT-94D54689",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.669Z"
+    },
+    {
+      "event_id": "ONT-4AC19300",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ApprovalPolicy",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.670Z"
+    },
+    {
+      "event_id": "ONT-872C6EFD",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.671Z"
+    },
+    {
+      "event_id": "ONT-21AF91AD",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ExecutionRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.672Z"
+    },
+    {
+      "event_id": "ONT-2CA74460",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.673Z"
+    },
+    {
+      "event_id": "ONT-2D9CA0F7",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.674Z"
+    },
+    {
+      "event_id": "ONT-AD5ED3E0",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.675Z"
+    },
+    {
+      "event_id": "ONT-BA7662DF",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.676Z"
+    },
+    {
+      "event_id": "ONT-1C9A6F5E",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.677Z"
+    },
+    {
+      "event_id": "ONT-1814B4D1",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.678Z"
+    },
+    {
+      "event_id": "ONT-47D2DDF0",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.679Z"
+    },
+    {
+      "event_id": "ONT-50A7E506",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.680Z"
+    },
+    {
+      "event_id": "ONT-7FC8853E",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.680Z"
+    },
+    {
+      "event_id": "ONT-8651DE5E",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.681Z"
+    },
+    {
+      "event_id": "ONT-8F3170EC",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.682Z"
+    },
+    {
+      "event_id": "ONT-DFCAC816",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.683Z"
+    },
+    {
+      "event_id": "ONT-72BB765D",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.684Z"
+    },
+    {
+      "event_id": "ONT-CF270774",
+      "execution_id": "WF-9D238664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.684Z"
+    },
+    {
+      "event_id": "ONT-BED86598",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.689Z"
+    },
+    {
+      "event_id": "ONT-F1B14611",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.690Z"
+    },
+    {
+      "event_id": "ONT-4B49B131",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.691Z"
+    },
+    {
+      "event_id": "ONT-0F8776A9",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.691Z"
+    },
+    {
+      "event_id": "ONT-7A62F3AC",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.692Z"
+    },
+    {
+      "event_id": "ONT-D53B15D6",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.693Z"
+    },
+    {
+      "event_id": "ONT-EF02A9B5",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.694Z"
+    },
+    {
+      "event_id": "ONT-0100C702",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.695Z"
+    },
+    {
+      "event_id": "ONT-C192CF82",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.695Z"
+    },
+    {
+      "event_id": "ONT-458FA07D",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.696Z"
+    },
+    {
+      "event_id": "ONT-F315E653",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.697Z"
+    },
+    {
+      "event_id": "ONT-FFDB12BA",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.698Z"
+    },
+    {
+      "event_id": "ONT-160CB919",
+      "execution_id": "WF-F3BFDA37",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.699Z"
+    },
+    {
+      "event_id": "ONT-2570212D",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.700Z"
+    },
+    {
+      "event_id": "ONT-5D06B9C1",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.701Z"
+    },
+    {
+      "event_id": "ONT-70C2CF2D",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.702Z"
+    },
+    {
+      "event_id": "ONT-3D377994",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.703Z"
+    },
+    {
+      "event_id": "ONT-F5A10901",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.703Z"
+    },
+    {
+      "event_id": "ONT-9A73A689",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.704Z"
+    },
+    {
+      "event_id": "ONT-D978EEAD",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.705Z"
+    },
+    {
+      "event_id": "ONT-61359571",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.706Z"
+    },
+    {
+      "event_id": "ONT-C22ED56A",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.706Z"
+    },
+    {
+      "event_id": "ONT-9C8D5303",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.707Z"
+    },
+    {
+      "event_id": "ONT-1E70C8B2",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.708Z"
+    },
+    {
+      "event_id": "ONT-AC095408",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.709Z"
+    },
+    {
+      "event_id": "ONT-68691169",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.710Z"
+    },
+    {
+      "event_id": "ONT-F5C886F0",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.710Z"
+    },
+    {
+      "event_id": "ONT-2FCA5A8E",
+      "execution_id": "WF-136119D4",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.712Z"
+    },
+    {
+      "event_id": "ONT-87A0753B",
+      "execution_id": "WF-136119D4",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.713Z"
+    },
+    {
+      "event_id": "ONT-2EE35698",
+      "execution_id": "WF-136119D4",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.714Z"
+    },
+    {
+      "event_id": "ONT-87EF652A",
+      "execution_id": "WF-35CF0664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.716Z"
+    },
+    {
+      "event_id": "ONT-0C633536",
+      "execution_id": "WF-35CF0664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.717Z"
+    },
+    {
+      "event_id": "ONT-73F76003",
+      "execution_id": "WF-35CF0664",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.718Z"
+    },
+    {
+      "event_id": "ONT-58398B22",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.719Z"
+    },
+    {
+      "event_id": "ONT-44B9E49F",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.720Z"
+    },
+    {
+      "event_id": "ONT-6BAAE8A3",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.721Z"
+    },
+    {
+      "event_id": "ONT-EF42B72C",
+      "execution_id": "WF-51B6012E",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.723Z"
+    },
+    {
+      "event_id": "ONT-7DAB3F38",
+      "execution_id": "WF-51B6012E",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.723Z"
+    },
+    {
+      "event_id": "ONT-55367657",
+      "execution_id": "WF-51B6012E",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.724Z"
+    },
+    {
+      "event_id": "ONT-F971869E",
+      "execution_id": "WF-BFD0D35C",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.726Z"
+    },
+    {
+      "event_id": "ONT-5E36D28F",
+      "execution_id": "WF-BFD0D35C",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.727Z"
+    },
+    {
+      "event_id": "ONT-58FD8637",
+      "execution_id": "WF-BFD0D35C",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.728Z"
+    },
+    {
+      "event_id": "ONT-C1421663",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.730Z"
+    },
+    {
+      "event_id": "ONT-19A57CBB",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.730Z"
+    },
+    {
+      "event_id": "ONT-5FD34849",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.731Z"
+    },
+    {
+      "event_id": "ONT-AB2DD653",
+      "execution_id": "WF-2C72CE46",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.733Z"
+    },
+    {
+      "event_id": "ONT-A4A39B9D",
+      "execution_id": "WF-2C72CE46",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.734Z"
+    },
+    {
+      "event_id": "ONT-4097B1BF",
+      "execution_id": "WF-2C72CE46",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.734Z"
+    },
+    {
+      "event_id": "ONT-60079492",
+      "execution_id": "WF-1E8A4ADA",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.737Z"
+    },
+    {
+      "event_id": "ONT-B3F04A59",
+      "execution_id": "WF-1E8A4ADA",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.737Z"
+    },
+    {
+      "event_id": "ONT-CFD105CF",
+      "execution_id": "WF-1E8A4ADA",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.738Z"
+    },
+    {
+      "event_id": "ONT-2D9032DA",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.740Z"
+    },
+    {
+      "event_id": "ONT-9B5210F7",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.741Z"
+    },
+    {
+      "event_id": "ONT-C97CCF30",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.742Z"
+    },
+    {
+      "event_id": "ONT-09403613",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.743Z"
+    },
+    {
+      "event_id": "ONT-6DF69EFF",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.744Z"
+    },
+    {
+      "event_id": "ONT-E846C50D",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.745Z"
+    },
+    {
+      "event_id": "ONT-7E5CC337",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.746Z"
+    },
+    {
+      "event_id": "ONT-4AD30242",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.747Z"
+    },
+    {
+      "event_id": "ONT-DDCC5D2F",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.747Z"
+    },
+    {
+      "event_id": "ONT-390683BD",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.748Z"
+    },
+    {
+      "event_id": "ONT-867812B9",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.749Z"
+    },
+    {
+      "event_id": "ONT-1C8B9B56",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.750Z"
+    },
+    {
+      "event_id": "ONT-D8D3E6DD",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.751Z"
+    },
+    {
+      "event_id": "ONT-DE94E677",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.751Z"
+    },
+    {
+      "event_id": "ONT-36364300",
+      "execution_id": "WF-BA8379EB",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.752Z"
+    },
+    {
+      "event_id": "ONT-5CF40523",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.755Z"
+    },
+    {
+      "event_id": "ONT-973BC996",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.755Z"
+    },
+    {
+      "event_id": "ONT-1EA12B25",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.756Z"
+    },
+    {
+      "event_id": "ONT-970E35BF",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.757Z"
+    },
+    {
+      "event_id": "ONT-8D5AB7FA",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.758Z"
+    },
+    {
+      "event_id": "ONT-CC2644A7",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.759Z"
+    },
+    {
+      "event_id": "ONT-ABFE829F",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.760Z"
+    },
+    {
+      "event_id": "ONT-91D76787",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.760Z"
+    },
+    {
+      "event_id": "ONT-0062016D",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.761Z"
+    },
+    {
+      "event_id": "ONT-1C39672F",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.762Z"
+    },
+    {
+      "event_id": "ONT-0F0382D4",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.763Z"
+    },
+    {
+      "event_id": "ONT-AC0154A6",
+      "execution_id": "WF-444CA75D",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.764Z"
+    },
+    {
+      "event_id": "ONT-D9E8EFF1",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.765Z"
+    },
+    {
+      "event_id": "ONT-8DFF4536",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.766Z"
+    },
+    {
+      "event_id": "ONT-8E1BEB2B",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.767Z"
+    },
+    {
+      "event_id": "ONT-5990F140",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.767Z"
+    },
+    {
+      "event_id": "ONT-CE51AD43",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.770Z"
+    },
+    {
+      "event_id": "ONT-42F2F4D2",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.771Z"
+    },
+    {
+      "event_id": "ONT-349FCD2B",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.772Z"
+    },
+    {
+      "event_id": "ONT-B7BC9F24",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.773Z"
+    },
+    {
+      "event_id": "ONT-2A256134",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:47:07.774Z"
+    },
+    {
+      "event_id": "ONT-0A6C5317",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.775Z"
+    },
+    {
+      "event_id": "ONT-A42CA0C3",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:47:07.775Z"
+    },
+    {
+      "event_id": "ONT-AA19DE06",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:47:07.776Z"
+    },
+    {
+      "event_id": "ONT-5E71373B",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Application",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.823Z"
+    },
+    {
+      "event_id": "ONT-3C2BC700",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "DocumentRequirement",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.824Z"
+    },
+    {
+      "event_id": "ONT-4A688416",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ConfidenceScore",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.826Z"
+    },
+    {
+      "event_id": "ONT-DBCE935B",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ValidationCheck",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.826Z"
+    },
+    {
+      "event_id": "ONT-31D8DA82",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "SpreadingTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.827Z"
+    },
+    {
+      "event_id": "ONT-5B4A2748",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Ratio",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.828Z"
+    },
+    {
+      "event_id": "ONT-9A956961",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CashflowObservation",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.829Z"
+    },
+    {
+      "event_id": "ONT-DB5EDA25",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "PolicyRule",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.830Z"
+    },
+    {
+      "event_id": "ONT-C79C18DB",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "RiskRating",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.831Z"
+    },
+    {
+      "event_id": "ONT-456E1A9F",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "FacilityOption",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.832Z"
+    },
+    {
+      "event_id": "ONT-717B1E3D",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.833Z"
+    },
+    {
+      "event_id": "ONT-979C2DF3",
+      "execution_id": "WF-12CF8F43",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.834Z"
+    },
+    {
+      "event_id": "ONT-61F19092",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Application",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.835Z"
+    },
+    {
+      "event_id": "ONT-F50F2758",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "DocumentRequirement",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.836Z"
+    },
+    {
+      "event_id": "ONT-D9D3451F",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ConfidenceScore",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.837Z"
+    },
+    {
+      "event_id": "ONT-88B3E75D",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ValidationCheck",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.838Z"
+    },
+    {
+      "event_id": "ONT-091DEA8F",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "SpreadingTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.839Z"
+    },
+    {
+      "event_id": "ONT-C9B37481",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Ratio",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.840Z"
+    },
+    {
+      "event_id": "ONT-81CBFB17",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CashflowObservation",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.841Z"
+    },
+    {
+      "event_id": "ONT-9B2C571C",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "PolicyRule",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.841Z"
+    },
+    {
+      "event_id": "ONT-DF0C00D4",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "RiskRating",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.842Z"
+    },
+    {
+      "event_id": "ONT-53FD87BD",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "FacilityOption",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.843Z"
+    },
+    {
+      "event_id": "ONT-4520016A",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.844Z"
+    },
+    {
+      "event_id": "ONT-94FC5EF3",
+      "execution_id": "WF-5CE95B04",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.845Z"
+    },
+    {
+      "event_id": "ONT-B13480B7",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Application",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.846Z"
+    },
+    {
+      "event_id": "ONT-3AA30AF7",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "DocumentRequirement",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.847Z"
+    },
+    {
+      "event_id": "ONT-1EC05440",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ConfidenceScore",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.848Z"
+    },
+    {
+      "event_id": "ONT-CC929613",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "ValidationCheck",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.849Z"
+    },
+    {
+      "event_id": "ONT-97FF1B99",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "SpreadingTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.849Z"
+    },
+    {
+      "event_id": "ONT-CDB7AD83",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "Ratio",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.850Z"
+    },
+    {
+      "event_id": "ONT-3EBF7C39",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CashflowObservation",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.851Z"
+    },
+    {
+      "event_id": "ONT-330488E5",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "PolicyRule",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.852Z"
+    },
+    {
+      "event_id": "ONT-4D015EDF",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "RiskRating",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.853Z"
+    },
+    {
+      "event_id": "ONT-64FB995A",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "FacilityOption",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.854Z"
+    },
+    {
+      "event_id": "ONT-3F4A1350",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.854Z"
+    },
+    {
+      "event_id": "ONT-3E254C05",
+      "execution_id": "IDEM-TEST-credit.assess_application",
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "concept": "CreditMemo",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.855Z"
+    },
+    {
+      "event_id": "ONT-B20EFC02",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.857Z"
+    },
+    {
+      "event_id": "ONT-D2E626BA",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "ClassificationLevel",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.858Z"
+    },
+    {
+      "event_id": "ONT-A836039A",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AcronymExpansion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.859Z"
+    },
+    {
+      "event_id": "ONT-8724A734",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.859Z"
+    },
+    {
+      "event_id": "ONT-CE0D552A",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.860Z"
+    },
+    {
+      "event_id": "ONT-03D0261D",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.861Z"
+    },
+    {
+      "event_id": "ONT-45A0A722",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "DocumentVersion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.862Z"
+    },
+    {
+      "event_id": "ONT-95400546",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Conflict",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.863Z"
+    },
+    {
+      "event_id": "ONT-4D7A3CD2",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Answerability",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.864Z"
+    },
+    {
+      "event_id": "ONT-89521953",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerClaim",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.864Z"
+    },
+    {
+      "event_id": "ONT-799E81F8",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerWithCitations",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.865Z"
+    },
+    {
+      "event_id": "ONT-AC69FEB6",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerWithCitations",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.866Z"
+    },
+    {
+      "event_id": "ONT-132E6249",
+      "execution_id": "WF-281B821D",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "KnowledgeGap",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.867Z"
+    },
+    {
+      "event_id": "ONT-D2A79A85",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.868Z"
+    },
+    {
+      "event_id": "ONT-4BABAE25",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "ClassificationLevel",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.869Z"
+    },
+    {
+      "event_id": "ONT-49D662A4",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AcronymExpansion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.870Z"
+    },
+    {
+      "event_id": "ONT-67197386",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.871Z"
+    },
+    {
+      "event_id": "ONT-2A86A63C",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.872Z"
+    },
+    {
+      "event_id": "ONT-1E963E62",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.872Z"
+    },
+    {
+      "event_id": "ONT-A04C72FD",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "DocumentVersion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.873Z"
+    },
+    {
+      "event_id": "ONT-10E34216",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Conflict",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.874Z"
+    },
+    {
+      "event_id": "ONT-C0BB2EA8",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Answerability",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.875Z"
+    },
+    {
+      "event_id": "ONT-6F0C5506",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerClaim",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.876Z"
+    },
+    {
+      "event_id": "ONT-72F5A5D2",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerWithCitations",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.877Z"
+    },
+    {
+      "event_id": "ONT-6D1DF825",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "KnowledgeGap",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.877Z"
+    },
+    {
+      "event_id": "ONT-F4FCC597",
+      "execution_id": "WF-9F169440",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "KnowledgeGap",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.878Z"
+    },
+    {
+      "event_id": "ONT-31924642",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.879Z"
+    },
+    {
+      "event_id": "ONT-954B04BA",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "ClassificationLevel",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.880Z"
+    },
+    {
+      "event_id": "ONT-5CC6D8ED",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AcronymExpansion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.881Z"
+    },
+    {
+      "event_id": "ONT-0B28AAD8",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Query",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.882Z"
+    },
+    {
+      "event_id": "ONT-69217341",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.883Z"
+    },
+    {
+      "event_id": "ONT-E10F7757",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Chunk",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.884Z"
+    },
+    {
+      "event_id": "ONT-C37E9CF5",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "DocumentVersion",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.884Z"
+    },
+    {
+      "event_id": "ONT-3D7B371B",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Conflict",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.885Z"
+    },
+    {
+      "event_id": "ONT-74F88352",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "Answerability",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.888Z"
+    },
+    {
+      "event_id": "ONT-04144F44",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerClaim",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.889Z"
+    },
+    {
+      "event_id": "ONT-8406CF0E",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerWithCitations",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.890Z"
+    },
+    {
+      "event_id": "ONT-28367051",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "AnswerWithCitations",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.891Z"
+    },
+    {
+      "event_id": "ONT-413A8B52",
+      "execution_id": "IDEM-TEST-knowledge.answer_query",
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "concept": "KnowledgeGap",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.892Z"
+    },
+    {
+      "event_id": "ONT-A12371A6",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.894Z"
+    },
+    {
+      "event_id": "ONT-9515062A",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "FeedStatus",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.894Z"
+    },
+    {
+      "event_id": "ONT-CDA56D10",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Position",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.895Z"
+    },
+    {
+      "event_id": "ONT-A2E6671E",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CashFlowKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.896Z"
+    },
+    {
+      "event_id": "ONT-4B873358",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CalendarEvent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.897Z"
+    },
+    {
+      "event_id": "ONT-F78493D1",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.898Z"
+    },
+    {
+      "event_id": "ONT-87C7808E",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "BacktestResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.899Z"
+    },
+    {
+      "event_id": "ONT-3E0F6FB8",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.899Z"
+    },
+    {
+      "event_id": "ONT-7D93D0F2",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "GapLadder",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.900Z"
+    },
+    {
+      "event_id": "ONT-6A47E85A",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "StressResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.901Z"
+    },
+    {
+      "event_id": "ONT-970111C3",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Limit",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.902Z"
+    },
+    {
+      "event_id": "ONT-78F26925",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "SurvivalHorizon",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.903Z"
+    },
+    {
+      "event_id": "ONT-3234C587",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.904Z"
+    },
+    {
+      "event_id": "ONT-D450EDE0",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.904Z"
+    },
+    {
+      "event_id": "ONT-18CE0691",
+      "execution_id": "WF-D79D0A4E",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.905Z"
+    },
+    {
+      "event_id": "ONT-962ED7F2",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.907Z"
+    },
+    {
+      "event_id": "ONT-290B3B06",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "FeedStatus",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.908Z"
+    },
+    {
+      "event_id": "ONT-B4159A34",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Position",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.908Z"
+    },
+    {
+      "event_id": "ONT-C3A7CD24",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CashFlowKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.909Z"
+    },
+    {
+      "event_id": "ONT-07D7CF7D",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CalendarEvent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.910Z"
+    },
+    {
+      "event_id": "ONT-C2015943",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.911Z"
+    },
+    {
+      "event_id": "ONT-21B3FB95",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "BacktestResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.912Z"
+    },
+    {
+      "event_id": "ONT-5B2B3639",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.913Z"
+    },
+    {
+      "event_id": "ONT-F9AE433F",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "GapLadder",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.914Z"
+    },
+    {
+      "event_id": "ONT-B47F3392",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "StressResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.914Z"
+    },
+    {
+      "event_id": "ONT-256AFA5A",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Limit",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.915Z"
+    },
+    {
+      "event_id": "ONT-100D5704",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "SurvivalHorizon",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.916Z"
+    },
+    {
+      "event_id": "ONT-588E181F",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.917Z"
+    },
+    {
+      "event_id": "ONT-C059A524",
+      "execution_id": "WF-DBDA8E82",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.918Z"
+    },
+    {
+      "event_id": "ONT-5D8AC4E9",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.919Z"
+    },
+    {
+      "event_id": "ONT-092C0A98",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "FeedStatus",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.920Z"
+    },
+    {
+      "event_id": "ONT-8784E1C4",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Position",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.921Z"
+    },
+    {
+      "event_id": "ONT-9DB60F0A",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CashFlowKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.922Z"
+    },
+    {
+      "event_id": "ONT-7FEA8A68",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "CalendarEvent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.923Z"
+    },
+    {
+      "event_id": "ONT-F438A752",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastRun",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.924Z"
+    },
+    {
+      "event_id": "ONT-AB948629",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "BacktestResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.925Z"
+    },
+    {
+      "event_id": "ONT-E264DFC0",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.926Z"
+    },
+    {
+      "event_id": "ONT-1BB6118C",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "GapLadder",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.927Z"
+    },
+    {
+      "event_id": "ONT-0AEEE7DD",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "StressResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.928Z"
+    },
+    {
+      "event_id": "ONT-E199F830",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "Limit",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.928Z"
+    },
+    {
+      "event_id": "ONT-BB4D31A3",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "SurvivalHorizon",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.929Z"
+    },
+    {
+      "event_id": "ONT-2D982EC9",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.930Z"
+    },
+    {
+      "event_id": "ONT-1DBE4EB9",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "PredictionInterval",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.931Z"
+    },
+    {
+      "event_id": "ONT-2E697D20",
+      "execution_id": "IDEM-TEST-liquidity.forecast_cycle",
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "concept": "ForecastSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.932Z"
+    },
+    {
+      "event_id": "ONT-6981BE5D",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Request",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.934Z"
+    },
+    {
+      "event_id": "ONT-C2E99D55",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Permission",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.935Z"
+    },
+    {
+      "event_id": "ONT-6F0CC6F6",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.936Z"
+    },
+    {
+      "event_id": "ONT-51DD809E",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Intent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.937Z"
+    },
+    {
+      "event_id": "ONT-3E2FB14D",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.938Z"
+    },
+    {
+      "event_id": "ONT-4F327C14",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "AmbiguitySet",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.939Z"
+    },
+    {
+      "event_id": "ONT-49C84AAA",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "PlanTemplate",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.940Z"
+    },
+    {
+      "event_id": "ONT-E98A4D03",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Tool",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.941Z"
+    },
+    {
+      "event_id": "ONT-C8BCE9E8",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.942Z"
+    },
+    {
+      "event_id": "ONT-44AAC581",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ChildResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.943Z"
+    },
+    {
+      "event_id": "ONT-BA65D2A2",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ExecutionRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.943Z"
+    },
+    {
+      "event_id": "ONT-98483C3A",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.944Z"
+    },
+    {
+      "event_id": "ONT-3ADF6C99",
+      "execution_id": "WF-DBA97158",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ExecutionRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.945Z"
+    },
+    {
+      "event_id": "ONT-00D35DBA",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Request",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.947Z"
+    },
+    {
+      "event_id": "ONT-9B572907",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Permission",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.948Z"
+    },
+    {
+      "event_id": "ONT-2D8249D5",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.949Z"
+    },
+    {
+      "event_id": "ONT-31E37724",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Intent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.949Z"
+    },
+    {
+      "event_id": "ONT-92D4E3F8",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.950Z"
+    },
+    {
+      "event_id": "ONT-B9A27558",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "AmbiguitySet",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.951Z"
+    },
+    {
+      "event_id": "ONT-58A02AF3",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "PlanTemplate",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.952Z"
+    },
+    {
+      "event_id": "ONT-134DDEE9",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Tool",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.953Z"
+    },
+    {
+      "event_id": "ONT-CC4D9182",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.954Z"
+    },
+    {
+      "event_id": "ONT-2BDB2801",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ChildResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.955Z"
+    },
+    {
+      "event_id": "ONT-F80867A0",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ConstraintEcho",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.956Z"
+    },
+    {
+      "event_id": "ONT-CD9A548D",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Conflict",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.957Z"
+    },
+    {
+      "event_id": "ONT-41EEAC2D",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.958Z"
+    },
+    {
+      "event_id": "ONT-ADA5DB03",
+      "execution_id": "WF-30EAB80D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.959Z"
+    },
+    {
+      "event_id": "ONT-89A26AFB",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Request",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.960Z"
+    },
+    {
+      "event_id": "ONT-E08C3EE7",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Permission",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.961Z"
+    },
+    {
+      "event_id": "ONT-ECD7D926",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.962Z"
+    },
+    {
+      "event_id": "ONT-5A4CB799",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Intent",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.963Z"
+    },
+    {
+      "event_id": "ONT-45997FF4",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.964Z"
+    },
+    {
+      "event_id": "ONT-482B8B13",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "AmbiguitySet",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.965Z"
+    },
+    {
+      "event_id": "ONT-96407A3B",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "PlanTemplate",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.966Z"
+    },
+    {
+      "event_id": "ONT-37EEA999",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Tool",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.967Z"
+    },
+    {
+      "event_id": "ONT-B7F19DCE",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.968Z"
+    },
+    {
+      "event_id": "ONT-DFEDCED8",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ChildResult",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.969Z"
+    },
+    {
+      "event_id": "ONT-4E2A156F",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ConstraintEcho",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.970Z"
+    },
+    {
+      "event_id": "ONT-7A2F2C98",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Conflict",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.971Z"
+    },
+    {
+      "event_id": "ONT-758C94A2",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.972Z"
+    },
+    {
+      "event_id": "ONT-8B0DC0C9",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Constraint",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.973Z"
+    },
+    {
+      "event_id": "ONT-93E77346",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ApprovalPolicy",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.974Z"
+    },
+    {
+      "event_id": "ONT-053A33CA",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "Artifact",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.975Z"
+    },
+    {
+      "event_id": "ONT-8F367E86",
+      "execution_id": "IDEM-TEST-orch.handle_request",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "ExecutionRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.976Z"
+    },
+    {
+      "event_id": "ONT-892EEC52",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.977Z"
+    },
+    {
+      "event_id": "ONT-92D91B1F",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.978Z"
+    },
+    {
+      "event_id": "ONT-25A623EB",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.981Z"
+    },
+    {
+      "event_id": "ONT-3F624FD2",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.982Z"
+    },
+    {
+      "event_id": "ONT-01E27684",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.983Z"
+    },
+    {
+      "event_id": "ONT-418FA390",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.984Z"
+    },
+    {
+      "event_id": "ONT-D940CB4A",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.985Z"
+    },
+    {
+      "event_id": "ONT-F16710E4",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.986Z"
+    },
+    {
+      "event_id": "ONT-7AB05FF5",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.987Z"
+    },
+    {
+      "event_id": "ONT-40D1FAB1",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.988Z"
+    },
+    {
+      "event_id": "ONT-55533F2E",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:32.989Z"
+    },
+    {
+      "event_id": "ONT-18559228",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.990Z"
+    },
+    {
+      "event_id": "ONT-40C35419",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:32.991Z"
+    },
+    {
+      "event_id": "ONT-4AF79856",
+      "execution_id": "WF-44B63DDD",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.991Z"
+    },
+    {
+      "event_id": "ONT-805BDA01",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.993Z"
+    },
+    {
+      "event_id": "ONT-851A56BA",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.994Z"
+    },
+    {
+      "event_id": "ONT-9E5BAB17",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.995Z"
+    },
+    {
+      "event_id": "ONT-4A08B946",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.996Z"
+    },
+    {
+      "event_id": "ONT-7C87F10E",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.997Z"
+    },
+    {
+      "event_id": "ONT-40A9B2E2",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.998Z"
+    },
+    {
+      "event_id": "ONT-75342785",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:32.999Z"
+    },
+    {
+      "event_id": "ONT-B7FA9A84",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.000Z"
+    },
+    {
+      "event_id": "ONT-78009E90",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.000Z"
+    },
+    {
+      "event_id": "ONT-AC946220",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.001Z"
+    },
+    {
+      "event_id": "ONT-5BE3F9E0",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.002Z"
+    },
+    {
+      "event_id": "ONT-B9311B6F",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.003Z"
+    },
+    {
+      "event_id": "ONT-BE642F57",
+      "execution_id": "WF-1CF6B15F",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.004Z"
+    },
+    {
+      "event_id": "ONT-B0CB89C5",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.006Z"
+    },
+    {
+      "event_id": "ONT-64014AE5",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "NormalisedRecord",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.006Z"
+    },
+    {
+      "event_id": "ONT-93A101A6",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "DuplicatePosting",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.007Z"
+    },
+    {
+      "event_id": "ONT-84F6DD63",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "BlockingKey",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.011Z"
+    },
+    {
+      "event_id": "ONT-DC702547",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "MatchPass",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.012Z"
+    },
+    {
+      "event_id": "ONT-B0B44A21",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AutoMatched",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.013Z"
+    },
+    {
+      "event_id": "ONT-470FB5B2",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Break",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.014Z"
+    },
+    {
+      "event_id": "ONT-2153CA9C",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Timeline",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.015Z"
+    },
+    {
+      "event_id": "ONT-15767574",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Exception",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.015Z"
+    },
+    {
+      "event_id": "ONT-5D7E2AAB",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.016Z"
+    },
+    {
+      "event_id": "ONT-EF6A26F6",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ProposedJournal",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.017Z"
+    },
+    {
+      "event_id": "ONT-E9287EA6",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ReconSummary",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.018Z"
+    },
+    {
+      "event_id": "ONT-96B5CA53",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "ControlTotal",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.019Z"
+    },
+    {
+      "event_id": "ONT-82AF0267",
+      "execution_id": "IDEM-TEST-recon.run_batch",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.020Z"
+    },
+    {
+      "event_id": "ONT-4C9C9CEC",
+      "execution_id": "WF-4000B9E6",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.022Z"
+    },
+    {
+      "event_id": "ONT-55250AA5",
+      "execution_id": "WF-4000B9E6",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.023Z"
+    },
+    {
+      "event_id": "ONT-C21602ED",
+      "execution_id": "WF-4000B9E6",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.024Z"
+    },
+    {
+      "event_id": "ONT-55FD7058",
+      "execution_id": "WF-C492DE08",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.026Z"
+    },
+    {
+      "event_id": "ONT-69BE7D49",
+      "execution_id": "WF-C492DE08",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.027Z"
+    },
+    {
+      "event_id": "ONT-23E15BA6",
+      "execution_id": "WF-C492DE08",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.028Z"
+    },
+    {
+      "event_id": "ONT-AC0B7DB2",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.030Z"
+    },
+    {
+      "event_id": "ONT-1D51EE59",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.031Z"
+    },
+    {
+      "event_id": "ONT-8488A210",
+      "execution_id": "IDEM-TEST-recon.cluster_root_causes",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RootCauseCluster",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.032Z"
+    },
+    {
+      "event_id": "ONT-7FABD783",
+      "execution_id": "WF-C0C7339B",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.034Z"
+    },
+    {
+      "event_id": "ONT-15AD5351",
+      "execution_id": "WF-C0C7339B",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.035Z"
+    },
+    {
+      "event_id": "ONT-AC060B18",
+      "execution_id": "WF-C0C7339B",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.035Z"
+    },
+    {
+      "event_id": "ONT-C1E47C47",
+      "execution_id": "WF-09A37E89",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.038Z"
+    },
+    {
+      "event_id": "ONT-F6444A47",
+      "execution_id": "WF-09A37E89",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.039Z"
+    },
+    {
+      "event_id": "ONT-01E8E357",
+      "execution_id": "WF-09A37E89",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.040Z"
+    },
+    {
+      "event_id": "ONT-4B25BE5C",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.042Z"
+    },
+    {
+      "event_id": "ONT-9BB9089D",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.043Z"
+    },
+    {
+      "event_id": "ONT-8C3EF725",
+      "execution_id": "IDEM-TEST-recon.learn_rules",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.043Z"
+    },
+    {
+      "event_id": "ONT-06437188",
+      "execution_id": "WF-5460D323",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.045Z"
+    },
+    {
+      "event_id": "ONT-681C77F5",
+      "execution_id": "WF-5460D323",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.046Z"
+    },
+    {
+      "event_id": "ONT-230E3A39",
+      "execution_id": "WF-5460D323",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.047Z"
+    },
+    {
+      "event_id": "ONT-183C35E6",
+      "execution_id": "WF-DD6569D0",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.052Z"
+    },
+    {
+      "event_id": "ONT-344EC489",
+      "execution_id": "WF-DD6569D0",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.053Z"
+    },
+    {
+      "event_id": "ONT-17DE2CD3",
+      "execution_id": "WF-DD6569D0",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.054Z"
+    },
+    {
+      "event_id": "ONT-0482F6AE",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.056Z"
+    },
+    {
+      "event_id": "ONT-B8988498",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.057Z"
+    },
+    {
+      "event_id": "ONT-34D7E80E",
+      "execution_id": "IDEM-TEST-recon.predict_at_risk",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "AgedUnmatchedItem",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.059Z"
+    },
+    {
+      "event_id": "ONT-93E3E43D",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.062Z"
+    },
+    {
+      "event_id": "ONT-23173B6D",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.062Z"
+    },
+    {
+      "event_id": "ONT-1A4C2EC7",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.063Z"
+    },
+    {
+      "event_id": "ONT-100080B1",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.064Z"
+    },
+    {
+      "event_id": "ONT-0D6DC362",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.065Z"
+    },
+    {
+      "event_id": "ONT-1DCE6CCE",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.066Z"
+    },
+    {
+      "event_id": "ONT-E820A604",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.067Z"
+    },
+    {
+      "event_id": "ONT-E86C35FB",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.068Z"
+    },
+    {
+      "event_id": "ONT-E268A806",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.069Z"
+    },
+    {
+      "event_id": "ONT-BAD6F119",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.069Z"
+    },
+    {
+      "event_id": "ONT-FCF4CE65",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.070Z"
+    },
+    {
+      "event_id": "ONT-D9F849DB",
+      "execution_id": "WF-7A773887",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.071Z"
+    },
+    {
+      "event_id": "ONT-0E5C6627",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.076Z"
+    },
+    {
+      "event_id": "ONT-21A4F6F0",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.077Z"
+    },
+    {
+      "event_id": "ONT-DCD3A7FC",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.078Z"
+    },
+    {
+      "event_id": "ONT-8FDEB5F6",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.079Z"
+    },
+    {
+      "event_id": "ONT-674EB978",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.081Z"
+    },
+    {
+      "event_id": "ONT-095EF98A",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.082Z"
+    },
+    {
+      "event_id": "ONT-C8EF25CF",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.083Z"
+    },
+    {
+      "event_id": "ONT-5B7E42BA",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.084Z"
+    },
+    {
+      "event_id": "ONT-0FEFDD21",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.085Z"
+    },
+    {
+      "event_id": "ONT-2F82C821",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.085Z"
+    },
+    {
+      "event_id": "ONT-5BC24AA8",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.086Z"
+    },
+    {
+      "event_id": "ONT-2D72D359",
+      "execution_id": "WF-F0A75171",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.087Z"
+    },
+    {
+      "event_id": "ONT-1B378A3E",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.089Z"
+    },
+    {
+      "event_id": "ONT-EB81047E",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportText",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.090Z"
+    },
+    {
+      "event_id": "ONT-DB176C91",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Language",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.091Z"
+    },
+    {
+      "event_id": "ONT-FDA9A520",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ReportState",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.092Z"
+    },
+    {
+      "event_id": "ONT-970DBFDF",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.093Z"
+    },
+    {
+      "event_id": "ONT-015E7A3B",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "EvidenceItem",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.094Z"
+    },
+    {
+      "event_id": "ONT-75FE6858",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Indicator",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.094Z"
+    },
+    {
+      "event_id": "ONT-097E1A5F",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Campaign",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.096Z"
+    },
+    {
+      "event_id": "ONT-1458E335",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ContainmentAction",
+      "use_type": "route",
+      "at": "2026-12-21T07:48:33.097Z"
+    },
+    {
+      "event_id": "ONT-C9842DF2",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ApprovedTemplate",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.098Z"
+    },
+    {
+      "event_id": "ONT-514800F5",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "Handoff",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:48:33.099Z"
+    },
+    {
+      "event_id": "ONT-E47CF3C6",
+      "execution_id": "IDEM-TEST-scamintake.handle_report",
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "concept": "ScamReport",
+      "use_type": "validate",
+      "at": "2026-12-21T07:48:33.100Z"
+    },
+    {
+      "event_id": "ONT-7249494D",
+      "execution_id": "WF-F1C88A00",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "Resolution",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:49:18.033Z"
+    },
+    {
+      "event_id": "ONT-44BB0631",
+      "execution_id": "WF-F1C88A00",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "glossary",
+      "at": "2026-12-21T07:49:18.034Z"
+    },
+    {
+      "event_id": "ONT-4D045E4A",
+      "execution_id": "WF-F1C88A00",
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "concept": "RuleChangeRequest",
+      "use_type": "validate",
+      "at": "2026-12-21T07:49:18.035Z"
+    }
+  ],
+  "unresolved_terms": [
+    {
+      "ns": "orch",
+      "term": "xyz_unknown_term_999",
+      "lang": "en",
+      "at": "2026-12-21T07:18:31.522Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:18:31.528Z"
+    },
+    {
+      "ns": "orch",
+      "term": "xyz_unknown_term_999",
+      "lang": "en",
+      "at": "2026-12-21T07:18:50.900Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:18:50.907Z"
+    },
+    {
+      "ns": "orch",
+      "term": "xyz_unknown_term_999",
+      "lang": "en",
+      "at": "2026-12-21T07:20:53.855Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:20:53.864Z"
+    },
+    {
+      "ns": "credit",
+      "term": "related party disclosure",
+      "lang": "en",
+      "at": "2026-12-21T07:46:13.973Z"
+    },
+    {
+      "ns": "credit",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.018Z"
+    },
+    {
+      "ns": "credit",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.019Z"
+    },
+    {
+      "ns": "credit",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.020Z"
+    },
+    {
+      "ns": "credit",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.021Z"
+    },
+    {
+      "ns": "credit",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.022Z"
+    },
+    {
+      "ns": "credit",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.023Z"
+    },
+    {
+      "ns": "credit",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.024Z"
+    },
+    {
+      "ns": "credit",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.025Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.056Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.057Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.058Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.059Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.060Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.060Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.061Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.104Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.105Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.106Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.107Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.108Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.109Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.110Z"
+    },
+    {
+      "ns": "orch",
+      "term": "user prompt",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.115Z"
+    },
+    {
+      "ns": "orch",
+      "term": "maker checker policy",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.118Z"
+    },
+    {
+      "ns": "orch",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.188Z"
+    },
+    {
+      "ns": "orch",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.190Z"
+    },
+    {
+      "ns": "orch",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.192Z"
+    },
+    {
+      "ns": "orch",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.193Z"
+    },
+    {
+      "ns": "orch",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.195Z"
+    },
+    {
+      "ns": "orch",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.196Z"
+    },
+    {
+      "ns": "orch",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.197Z"
+    },
+    {
+      "ns": "orch",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.198Z"
+    },
+    {
+      "ns": "recon",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.248Z"
+    },
+    {
+      "ns": "recon",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.249Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.251Z"
+    },
+    {
+      "ns": "recon",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.252Z"
+    },
+    {
+      "ns": "recon",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.253Z"
+    },
+    {
+      "ns": "recon",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.254Z"
+    },
+    {
+      "ns": "recon",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.255Z"
+    },
+    {
+      "ns": "recon",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.255Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.297Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.298Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.299Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.301Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.302Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.303Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:46:14.304Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:46:14.314Z"
+    },
+    {
+      "ns": "credit",
+      "term": "related party disclosure",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.131Z"
+    },
+    {
+      "ns": "credit",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.175Z"
+    },
+    {
+      "ns": "credit",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.177Z"
+    },
+    {
+      "ns": "credit",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.179Z"
+    },
+    {
+      "ns": "credit",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.180Z"
+    },
+    {
+      "ns": "credit",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.182Z"
+    },
+    {
+      "ns": "credit",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.183Z"
+    },
+    {
+      "ns": "credit",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.185Z"
+    },
+    {
+      "ns": "credit",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.186Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.224Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.225Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.227Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.228Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.229Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.230Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.231Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.274Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.275Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.277Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.279Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.280Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.282Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.284Z"
+    },
+    {
+      "ns": "orch",
+      "term": "user prompt",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.293Z"
+    },
+    {
+      "ns": "orch",
+      "term": "maker checker policy",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.297Z"
+    },
+    {
+      "ns": "orch",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.366Z"
+    },
+    {
+      "ns": "orch",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.368Z"
+    },
+    {
+      "ns": "orch",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.370Z"
+    },
+    {
+      "ns": "orch",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.371Z"
+    },
+    {
+      "ns": "orch",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.373Z"
+    },
+    {
+      "ns": "orch",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.375Z"
+    },
+    {
+      "ns": "orch",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.378Z"
+    },
+    {
+      "ns": "orch",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.380Z"
+    },
+    {
+      "ns": "recon",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.438Z"
+    },
+    {
+      "ns": "recon",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.440Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.441Z"
+    },
+    {
+      "ns": "recon",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.443Z"
+    },
+    {
+      "ns": "recon",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.444Z"
+    },
+    {
+      "ns": "recon",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.446Z"
+    },
+    {
+      "ns": "recon",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.447Z"
+    },
+    {
+      "ns": "recon",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.449Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.496Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.497Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.499Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.501Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.502Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.504Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:47:07.505Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:47:07.524Z"
+    },
+    {
+      "ns": "credit",
+      "term": "related party disclosure",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.380Z"
+    },
+    {
+      "ns": "credit",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.427Z"
+    },
+    {
+      "ns": "credit",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.429Z"
+    },
+    {
+      "ns": "credit",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.431Z"
+    },
+    {
+      "ns": "credit",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.432Z"
+    },
+    {
+      "ns": "credit",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.439Z"
+    },
+    {
+      "ns": "credit",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.443Z"
+    },
+    {
+      "ns": "credit",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.445Z"
+    },
+    {
+      "ns": "credit",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.447Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.494Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.496Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.497Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.498Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.500Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.501Z"
+    },
+    {
+      "ns": "knowledge",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.502Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.552Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.554Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.555Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.557Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.558Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.561Z"
+    },
+    {
+      "ns": "liquidity",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.562Z"
+    },
+    {
+      "ns": "orch",
+      "term": "user prompt",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.572Z"
+    },
+    {
+      "ns": "orch",
+      "term": "maker checker policy",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.575Z"
+    },
+    {
+      "ns": "orch",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.652Z"
+    },
+    {
+      "ns": "orch",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.654Z"
+    },
+    {
+      "ns": "orch",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.656Z"
+    },
+    {
+      "ns": "orch",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.658Z"
+    },
+    {
+      "ns": "orch",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.663Z"
+    },
+    {
+      "ns": "orch",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.664Z"
+    },
+    {
+      "ns": "orch",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.666Z"
+    },
+    {
+      "ns": "orch",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.668Z"
+    },
+    {
+      "ns": "recon",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.723Z"
+    },
+    {
+      "ns": "recon",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.725Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.726Z"
+    },
+    {
+      "ns": "recon",
+      "term": "mars branch crypto mining quota",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.728Z"
+    },
+    {
+      "ns": "recon",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.729Z"
+    },
+    {
+      "ns": "recon",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.731Z"
+    },
+    {
+      "ns": "recon",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.732Z"
+    },
+    {
+      "ns": "recon",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.734Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "quantum warp ledger derivative 999",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.790Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "orbital satellite mortgage swap",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.791Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "zzz_nonexistent_banking_term_42",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.793Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "subspace forex teleportation fee",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.795Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "unknown legacy protocol xy77",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.796Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "not a valid financial concept zzz",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.798Z"
+    },
+    {
+      "ns": "scamintake",
+      "term": "lorem ipsum banking widget",
+      "lang": "en",
+      "at": "2026-12-21T07:48:32.799Z"
+    },
+    {
+      "ns": "recon",
+      "term": "zzz_never_exists_9988",
+      "lang": "auto",
+      "at": "2026-12-21T07:48:32.819Z"
+    }
+  ],
+  "validation_violations": [
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.113Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.113Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.113Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.113Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C08",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.113Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.199Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.199Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.199Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.200Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.201Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.201Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.202Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.257Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.257Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.258Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.258Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.258Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:46:14.259Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.115Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.116Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.116Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.117Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.117Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.117Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.118Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.118Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.118Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.118Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.118Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.119Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.119Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.120Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.188Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.188Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.188Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.189Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.189Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.190Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.190Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.191Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.191Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.232Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.232Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.233Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.233Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.233Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.233Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.234Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.234Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.234Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.235Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.235Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.235Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.236Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.236Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.236Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.236Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.236Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.285Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.285Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.286Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.286Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.287Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.287Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.288Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.289Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.289Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C08",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.289Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.290Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.291Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.291Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.292Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C08",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.292Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.386Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.386Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.386Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.387Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.387Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.387Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.388Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.388Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.388Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.388Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.388Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.389Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.389Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.390Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.390Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.390Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.391Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.391Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.391Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.450Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.452Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.452Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.453Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.454Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:47:07.455Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.364Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.364Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.365Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.366Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.366Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.366Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.367Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.367Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.367Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.367Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.367Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.368Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.368Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.369Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.369Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.369Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.370Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.370Z"
+    },
+    {
+      "ns": "credit",
+      "constraint_id": "CREDIT-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.370Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.448Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.449Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.449Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.450Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.450Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.451Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.451Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.451Z"
+    },
+    {
+      "ns": "knowledge",
+      "constraint_id": "KNOW-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.451Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.504Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.504Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.505Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.505Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.505Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.505Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.506Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.506Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.506Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.507Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.508Z"
+    },
+    {
+      "ns": "liquidity",
+      "constraint_id": "LIQ-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.508Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.564Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.564Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.565Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.565Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.566Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.566Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.567Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.568Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.568Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C08",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.568Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.568Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.569Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.569Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.570Z"
+    },
+    {
+      "ns": "orch",
+      "constraint_id": "ORCH-C08",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.570Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.669Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.669Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.669Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.670Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.670Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.670Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.671Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.671Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.671Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.672Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.672Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.673Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.673Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.674Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.674Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.674Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.675Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.675Z"
+    },
+    {
+      "ns": "recon",
+      "constraint_id": "RECON-C07",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.675Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C01",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.735Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C02",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.744Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C03",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.745Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C04",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.746Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C05",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.747Z"
+    },
+    {
+      "ns": "scamintake",
+      "constraint_id": "SCAM-C06",
+      "severity": "block",
+      "at": "2026-12-21T07:48:32.748Z"
+    }
+  ],
+  "crosswalk_failures": [
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:18:31.527Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:18:50.906Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:20:53.863Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_col",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_col to liquidity.",
+      "at": "2026-12-21T07:20:53.934Z"
+    },
+    {
+      "src_ns": "credit",
+      "dst_ns": "orch",
+      "field": "credit_policy_verdict",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'approved' missing from CW-CREDIT-ORCH-VERDICT mapping.",
+      "at": "2026-12-21T07:46:14.305Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "clause_modality",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'UnknownModality' missing from CW-KNOW-CREDIT-MODALITY mapping.",
+      "at": "2026-12-21T07:46:14.305Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "draft_author_note",
+      "reason": "UNMAPPED_FIELD: No crosswalk from knowledge.draft_author_note to credit.",
+      "at": "2026-12-21T07:46:14.306Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to recon.",
+      "at": "2026-12-21T07:46:14.306Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to recon.",
+      "at": "2026-12-21T07:46:14.307Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to recon.",
+      "at": "2026-12-21T07:46:14.308Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to scamintake.",
+      "at": "2026-12-21T07:46:14.308Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to scamintake.",
+      "at": "2026-12-21T07:46:14.308Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to scamintake.",
+      "at": "2026-12-21T07:46:14.309Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to credit.",
+      "at": "2026-12-21T07:46:14.309Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to credit.",
+      "at": "2026-12-21T07:46:14.309Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to credit.",
+      "at": "2026-12-21T07:46:14.310Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to liquidity.",
+      "at": "2026-12-21T07:46:14.310Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to liquidity.",
+      "at": "2026-12-21T07:46:14.310Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to liquidity.",
+      "at": "2026-12-21T07:46:14.311Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to knowledge.",
+      "at": "2026-12-21T07:46:14.311Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to knowledge.",
+      "at": "2026-12-21T07:46:14.311Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to knowledge.",
+      "at": "2026-12-21T07:46:14.312Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "internal_checker_comment",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.internal_checker_comment to liquidity.",
+      "at": "2026-12-21T07:46:14.312Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:46:14.312Z"
+    },
+    {
+      "src_ns": "credit",
+      "dst_ns": "orch",
+      "field": "credit_policy_verdict",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'approved' missing from CW-CREDIT-ORCH-VERDICT mapping.",
+      "at": "2026-12-21T07:47:07.507Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "clause_modality",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'UnknownModality' missing from CW-KNOW-CREDIT-MODALITY mapping.",
+      "at": "2026-12-21T07:47:07.508Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "draft_author_note",
+      "reason": "UNMAPPED_FIELD: No crosswalk from knowledge.draft_author_note to credit.",
+      "at": "2026-12-21T07:47:07.509Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to recon.",
+      "at": "2026-12-21T07:47:07.510Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to recon.",
+      "at": "2026-12-21T07:47:07.511Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to recon.",
+      "at": "2026-12-21T07:47:07.511Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to scamintake.",
+      "at": "2026-12-21T07:47:07.512Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to scamintake.",
+      "at": "2026-12-21T07:47:07.513Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to scamintake.",
+      "at": "2026-12-21T07:47:07.514Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to credit.",
+      "at": "2026-12-21T07:47:07.515Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to credit.",
+      "at": "2026-12-21T07:47:07.516Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to credit.",
+      "at": "2026-12-21T07:47:07.516Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to liquidity.",
+      "at": "2026-12-21T07:47:07.517Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to liquidity.",
+      "at": "2026-12-21T07:47:07.518Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to liquidity.",
+      "at": "2026-12-21T07:47:07.519Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to knowledge.",
+      "at": "2026-12-21T07:47:07.519Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to knowledge.",
+      "at": "2026-12-21T07:47:07.520Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to knowledge.",
+      "at": "2026-12-21T07:47:07.521Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "internal_checker_comment",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.internal_checker_comment to liquidity.",
+      "at": "2026-12-21T07:47:07.522Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:47:07.523Z"
+    },
+    {
+      "src_ns": "credit",
+      "dst_ns": "orch",
+      "field": "credit_policy_verdict",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'approved' missing from CW-CREDIT-ORCH-VERDICT mapping.",
+      "at": "2026-12-21T07:48:32.801Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "clause_modality",
+      "reason": "TRANSFORM_ENUM_UNMAPPED: 'UnknownModality' missing from CW-KNOW-CREDIT-MODALITY mapping.",
+      "at": "2026-12-21T07:48:32.802Z"
+    },
+    {
+      "src_ns": "knowledge",
+      "dst_ns": "credit",
+      "field": "draft_author_note",
+      "reason": "UNMAPPED_FIELD: No crosswalk from knowledge.draft_author_note to credit.",
+      "at": "2026-12-21T07:48:32.803Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to recon.",
+      "at": "2026-12-21T07:48:32.804Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to recon.",
+      "at": "2026-12-21T07:48:32.805Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "recon",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to recon.",
+      "at": "2026-12-21T07:48:32.806Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to scamintake.",
+      "at": "2026-12-21T07:48:32.807Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to scamintake.",
+      "at": "2026-12-21T07:48:32.808Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "scamintake",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to scamintake.",
+      "at": "2026-12-21T07:48:32.809Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to credit.",
+      "at": "2026-12-21T07:48:32.809Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to credit.",
+      "at": "2026-12-21T07:48:32.810Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "credit",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to credit.",
+      "at": "2026-12-21T07:48:32.811Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to liquidity.",
+      "at": "2026-12-21T07:48:32.812Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to liquidity.",
+      "at": "2026-12-21T07:48:32.813Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "liquidity",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to liquidity.",
+      "at": "2026-12-21T07:48:32.813Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "internal_router_score",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.internal_router_score to knowledge.",
+      "at": "2026-12-21T07:48:32.814Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "raw_session_secret",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.raw_session_secret to knowledge.",
+      "at": "2026-12-21T07:48:32.815Z"
+    },
+    {
+      "src_ns": "orch",
+      "dst_ns": "knowledge",
+      "field": "hidden_role_override",
+      "reason": "UNMAPPED_FIELD: No crosswalk from orch.hidden_role_override to knowledge.",
+      "at": "2026-12-21T07:48:32.816Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "internal_checker_comment",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.internal_checker_comment to liquidity.",
+      "at": "2026-12-21T07:48:32.817Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_internal_field",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_internal_field to liquidity.",
+      "at": "2026-12-21T07:48:32.817Z"
+    },
+    {
+      "src_ns": "recon",
+      "dst_ns": "liquidity",
+      "field": "secret_col",
+      "reason": "UNMAPPED_FIELD: No crosswalk from recon.secret_col to liquidity.",
+      "at": "2026-12-21T07:49:17.878Z"
+    }
+  ],
+  "release_history": [
+    {
+      "release_id": "scamintake@2-169c79e4",
+      "ns": "scamintake",
+      "version": 2,
+      "content_hash": "169c79e41e54b853",
+      "released_at": "2026-12-21T07:46:12.580Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 85,
+      "edge_count": 10,
+      "constraint_count": 6,
+      "change_note": "Loaded scamintake v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "recon@2-a867960d",
+      "ns": "recon",
+      "version": 2,
+      "content_hash": "a867960da3c0440d",
+      "released_at": "2026-12-21T07:46:12.555Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 89,
+      "edge_count": 11,
+      "constraint_count": 7,
+      "change_note": "Loaded recon v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "version": 2,
+      "content_hash": "779aa3639e68c239",
+      "released_at": "2026-12-21T07:46:12.531Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 122,
+      "edge_count": 29,
+      "constraint_count": 8,
+      "change_note": "Loaded orch v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "liquidity@2-5bd4ff99",
+      "ns": "liquidity",
+      "version": 2,
+      "content_hash": "5bd4ff99b2f7060b",
+      "released_at": "2026-12-21T07:46:12.473Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 64,
+      "edge_count": 9,
+      "constraint_count": 6,
+      "change_note": "Loaded liquidity v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "knowledge@2-0a06217e",
+      "ns": "knowledge",
+      "version": 2,
+      "content_hash": "0a06217e07dfd181",
+      "released_at": "2026-12-21T07:46:12.438Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 58,
+      "edge_count": 12,
+      "constraint_count": 5,
+      "change_note": "Loaded knowledge v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "credit@2-8209d8e9",
+      "ns": "credit",
+      "version": 2,
+      "content_hash": "8209d8e954c69b28",
+      "released_at": "2026-12-21T07:46:12.411Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 81,
+      "edge_count": 13,
+      "constraint_count": 7,
+      "change_note": "Loaded credit v2 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "scamintake@1-3923ddd4",
+      "ns": "scamintake",
+      "version": 1,
+      "content_hash": "3923ddd4f9e29c48",
+      "released_at": "2026-12-21T07:18:50.801Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 26,
+      "edge_count": 4,
+      "constraint_count": 5,
+      "change_note": "Loaded scamintake v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "scamintake@1-4e5f8ffe",
+      "ns": "scamintake",
+      "version": 1,
+      "content_hash": "4e5f8ffea921b1b0",
+      "released_at": "2026-12-21T07:18:31.426Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 26,
+      "edge_count": 4,
+      "constraint_count": 5,
+      "change_note": "Loaded scamintake v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "recon@1-488d382d",
+      "ns": "recon",
+      "version": 1,
+      "content_hash": "488d382d56f7e427",
+      "released_at": "2026-12-21T07:18:31.417Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 35,
+      "edge_count": 4,
+      "constraint_count": 4,
+      "change_note": "Loaded recon v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "orch@1-898b470f",
+      "ns": "orch",
+      "version": 1,
+      "content_hash": "898b470fea5ca9d5",
+      "released_at": "2026-12-21T07:18:31.404Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 60,
+      "edge_count": 21,
+      "constraint_count": 4,
+      "change_note": "Loaded orch v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "liquidity@1-72b7cca2",
+      "ns": "liquidity",
+      "version": 1,
+      "content_hash": "72b7cca2686afc6c",
+      "released_at": "2026-12-21T07:18:31.381Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 13,
+      "edge_count": 3,
+      "constraint_count": 2,
+      "change_note": "Loaded liquidity v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "knowledge@1-6822d627",
+      "ns": "knowledge",
+      "version": 1,
+      "content_hash": "6822d6275f8323b9",
+      "released_at": "2026-12-21T07:18:31.370Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 16,
+      "edge_count": 3,
+      "constraint_count": 3,
+      "change_note": "Loaded knowledge v1 from repository YAML single source of truth."
+    },
+    {
+      "release_id": "credit@1-5cbac29a",
+      "ns": "credit",
+      "version": 1,
+      "content_hash": "5cbac29ad9fbd5ef",
+      "released_at": "2026-12-21T07:18:31.351Z",
+      "approved_by": "YAML Release Loader (PROPOSED)",
+      "concept_count": 19,
+      "edge_count": 4,
+      "constraint_count": 3,
+      "change_note": "Loaded credit v1 from repository YAML single source of truth."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+namespace: recon
+constraints:
+  - id: RECON-C01
+    concept: Tolerance
+    kind: dependency
+    severity: block
+    message_key: recon.tolerance_currency
+    description: Absolute Tolerance must declare currency.
+    spec:
+      when_field: tolerance_kind
+      when_values:
+        - Absolute
+      require_field: currency
+    violating_fixture:
+      tolerance_kind: Absolute
+      value: 5
+  - id: RECON-C02
+    concept: Match
+    kind: state_transition
+    severity: block
+    message_key: recon.match_no_posted
+    description: Match state is exclusive; NO transition to any Posted state is permitted.
+    spec:
+      allowed:
+        ProposedMatch:
+          - ConfirmedMatch
+          - RejectedMatch
+        AutoMatched:
+          - RejectedMatch
+        ConfirmedMatch: []
+        RejectedMatch: []
+      terminals:
+        - ConfirmedMatch
+        - RejectedMatch
+    violating_fixture:
+      from_state: ProposedMatch
+      to_state: Posted
+  - id: RECON-C03
+    concept: ProposedJournal
+    kind: cross_field
+    severity: block
+    message_key: recon.journal_balanced
+    description: ProposedJournal must balance debits and credits.
+    spec:
+      rule: balanced_journal
+      tolerance: 0.01
+    violating_fixture:
+      debits: 1000
+      credits: 950
+      requires_approval: true
+  - id: RECON-C04
+    concept: ProposedJournal
+    kind: requires_evidence
+    severity: block
+    message_key: recon.journal_evidence
+    description: ProposedJournal must attach evidence IDs.
+    spec:
+      field: evidence_ids
+    violating_fixture:
+      evidence_ids: []
+  - id: RECON-C05
+    concept: Break
+    kind: cardinality
+    severity: block
+    message_key: recon.break_record_ref
+    description: A Break must reference at least 1 SourceRecord.
+    spec:
+      field: record_refs
+      min: 1
+    violating_fixture:
+      record_refs: []
+  - id: RECON-C06
+    concept: ReferenceType
+    kind: cross_field
+    severity: block
+    message_key: recon.ref_type_mismatch
+    description: Comparing references across incompatible ReferenceTypes (e.g. SwitchRRN vs NarrativeText) is blocked.
+    spec:
+      rule: different_reference_types_blocked
+    violating_fixture:
+      left_ref_type: SwitchRRN
+      right_ref_type: NarrativeText
+  - id: RECON-C07
+    concept: RuleChangeRequest
+    kind: range_order
+    severity: block
+    message_key: recon.rule_min_resolvers
+    description: RuleChangeRequest requires at least configured distinct resolvers (ordered >= threshold).
+    spec:
+      ordered_fields:
+        - min_resolvers_required
+        - distinct_resolvers
+    violating_fixture:
+      min_resolvers_required: 3
+      distinct_resolvers: 1

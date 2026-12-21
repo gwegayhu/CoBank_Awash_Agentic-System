@@ -1,0 +1,88 @@
+namespace: credit
+constraints:
+  - id: CREDIT-C01
+    concept: FinancialStatement
+    kind: cross_field
+    severity: block
+    message_key: credit.single_unit_currency
+    description: All line items in a FinancialStatement must share one Unit and Currency.
+    spec:
+      rule: single_unit_currency
+    violating_fixture:
+      line_items:
+        - unit: Thousands
+          currency: ETB
+        - unit: Millions
+          currency: ETB
+  - id: CREDIT-C02
+    concept: BalanceEquationCheck
+    kind: cross_field
+    severity: block
+    message_key: credit.balance_equation
+    description: Balance sheet must satisfy Assets = Liabilities + Equity within tolerance.
+    spec:
+      rule: balance_equation
+      tolerance: 0.01
+    violating_fixture:
+      assets: 1000
+      liabilities: 600
+      equity: 300
+  - id: CREDIT-C03
+    concept: CreditMemo
+    kind: requires_evidence
+    severity: block
+    message_key: credit.memo_evidence
+    description: Every CreditMemo claim must carry >= 1 evidence ID.
+    spec:
+      field: evidence_ids
+    violating_fixture:
+      evidence_ids: []
+  - id: CREDIT-C04
+    concept: RiskRating
+    kind: negative
+    severity: block
+    message_key: credit.no_approve_decline
+    description: Credit agent output is ADVISORY ONLY — Approved/Declined decisions are prohibited.
+    spec:
+      field: decision
+      forbidden_patterns:
+        - ^(approved|declined|rejected)$
+    violating_fixture:
+      decision: approved
+  - id: CREDIT-C05
+    concept: Collateral
+    kind: requires_evidence
+    severity: block
+    message_key: credit.collateral_valuation
+    description: Collateral requires valuationDate.
+    spec:
+      field: valuation_date
+    violating_fixture:
+      valuation_date: ""
+  - id: CREDIT-C06
+    concept: RelatedPartyTransaction
+    kind: dependency
+    severity: block
+    message_key: credit.related_party_disclosed
+    description: Detected RelatedPartyTransaction MUST be disclosed in CreditMemo.
+    spec:
+      when_field: related_party_detected
+      when_values:
+        - true
+      require_field: related_party_disclosed
+      require_values:
+        - true
+    violating_fixture:
+      related_party_detected: true
+      related_party_disclosed: false
+  - id: CREDIT-C07
+    concept: PolicyClause
+    kind: enum
+    severity: block
+    message_key: credit.modality_closed
+    description: PolicyClause modality must be in {Must, Should, May, MustNot}.
+    spec:
+      field: modality
+      enum_group: clause_modality
+    violating_fixture:
+      modality: Probably

@@ -1,0 +1,80 @@
+flowchart TD
+  %% Generated from workflow.yaml (recon.run_batch v2, ontology: recon@2)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  ingest_validate["Ingest & Control Totals"]
+  class ingest_validate tool
+  normalise["Normalise Decimal & DateType"]
+  class normalise rule
+  dedupe_within_source["Dedupe Within Source"]
+  class dedupe_within_source rule
+  block_candidates["Block Candidate Pairs"]
+  class block_candidates rule
+  match_pass_loop["Match Passes P1..P7"]
+  class match_pass_loop rule
+  auto_accept_policy["Auto-Accept Policy Gate"]
+  class auto_accept_policy rule
+  classify_unmatched["Classify Unmatched Breaks"]
+  class classify_unmatched rule
+  explain_breaks(["✦ Explain Breaks (LLM)"])
+  class explain_breaks llm
+  template_explanations["Template Explanations (Fallback)"]
+  class template_explanations rule
+  create_exceptions["Create Exceptions & SLA"]
+  class create_exceptions tool
+  propose_journals["Propose Balanced Journals"]
+  class propose_journals tool
+  proposals_exist{"Proposals Exist Router"}
+  class proposals_exist router
+  human_gate_maker_checker[["👤 Maker-Checker (recon_checker)"]]
+  class human_gate_maker_checker human_gate
+  report["Compose Batch Report"]
+  class report rule
+  verify[("✓ Verify Sums, Counts & Ontology")]
+  class verify verifier
+  repair["Repair Once"]
+  class repair rule
+  publish_signals_audit["Publish Signals & Audit"]
+  class publish_signals_audit tool
+
+  report_ready((("report_ready")))
+  class report_ready terminal
+  quarantined((("quarantined")))
+  class quarantined terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  ingest_validate -.->|"bad control totals"| quarantined
+  ingest_validate -->|"state.control_totals_ok"| normalise
+  normalise --> dedupe_within_source
+  dedupe_within_source --> block_candidates
+  block_candidates --> match_pass_loop
+  match_pass_loop -->|"next pass"| match_pass_loop
+  match_pass_loop -->|"not state.pass_remaining"| auto_accept_policy
+  auto_accept_policy --> classify_unmatched
+  classify_unmatched -->|"state.llm_ok"| explain_breaks
+  classify_unmatched -.->|"llm unavailable"| template_explanations
+  explain_breaks --> create_exceptions
+  template_explanations --> create_exceptions
+  create_exceptions --> propose_journals
+  propose_journals --> proposals_exist
+  proposals_exist -->|"yes"| human_gate_maker_checker
+  proposals_exist -->|"no"| report
+  human_gate_maker_checker --> report
+  report --> verify
+  verify -->|"fail once"| repair
+  repair --> verify
+  verify -.->|"fail again"| needs_human
+  verify -->|"pass"| publish_signals_audit
+  publish_signals_audit --> report_ready
+  explain_breaks -.->|"on_error"| template_explanations

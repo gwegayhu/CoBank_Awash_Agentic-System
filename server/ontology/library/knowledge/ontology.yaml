@@ -1,0 +1,491 @@
+meta:
+  prefix: knowledge
+  agent_id: knowledge_retrieval
+  title: Knowledge Retrieval Ontology (Domain 9)
+  base_iri: https://agenticbank.alta.et/ont/knowledge#
+  owner: Compliance & Knowledge Office
+  technical_owner: Search & RAG Engineering
+  status: active
+  version: 2
+  description: "Volume 8 knowledge ontology: DocumentVersion lifecycle, Clause modality, SourceAuthority
+    separation, in-query AccessPolicy, abstention."
+concepts:
+  - local_name: Document
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Governed knowledge artefact stored in a KnowledgeSpace.
+    source: Volume 8 Seed v2
+  - local_name: Policy
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Board/executive policy implementing a regulatory directive.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Procedure
+        note: Policy sets binding rules; Procedure (SOP) defines operational steps.
+      - concept: Directive
+        note: Directive is external regulator law; Policy is internal bank governance.
+  - local_name: Procedure
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Standard operating procedure (SOP) implementing a Policy.
+    source: Volume 8 Seed v2
+  - local_name: Directive
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: External regulatory directive (e.g. NBE directive, verify numbering).
+    source: Volume 8 Seed v2
+  - local_name: Circular
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Regulatory or executive circular amendment.
+    source: Volume 8 Seed v2
+  - local_name: Contract
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Legal agreement or vendor contract.
+    source: Volume 8 Seed v2
+  - local_name: Report
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Published audit or management report.
+    source: Volume 8 Seed v2
+  - local_name: Form
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Approved operational form or template.
+    source: Volume 8 Seed v2
+  - local_name: DocumentVersion
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Immutable version carrying status, effectiveFrom, supersededOn.
+    source: Volume 8 Seed v2
+  - local_name: Draft
+    kind: enum_value
+    enum_group: version_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Unpublished working draft.
+    source: Volume 8 Seed v2
+  - local_name: InForce
+    kind: enum_value
+    enum_group: version_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Active authoritative version at asOf.
+    source: Volume 8 Seed v2
+  - local_name: Superseded
+    kind: enum_value
+    enum_group: version_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Replaced by newer version; historical only.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Withdrawn
+        note: Superseded is replaced by a newer version; Withdrawn is revoked.
+  - local_name: Withdrawn
+    kind: enum_value
+    enum_group: version_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Formally revoked without replacement.
+    source: Volume 8 Seed v2
+  - local_name: Clause
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Individual normative clause expressing modality.
+    source: Volume 8 Seed v2
+  - local_name: Obligation
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mandatory requirement (maps to credit:Must).
+    source: Volume 8 Seed v2
+  - local_name: Prohibition
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Forbidden condition (maps to credit:MustNot).
+    source: Volume 8 Seed v2
+  - local_name: Permission
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Permitted option (maps to credit:May).
+    source: Volume 8 Seed v2
+  - local_name: Recommendation
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Advisory guidance (maps to credit:Should).
+    source: Volume 8 Seed v2
+  - local_name: Section
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Structural section inside a DocumentVersion.
+    source: Volume 8 Seed v2
+  - local_name: Chunk
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Indexed passage belonging to a Section.
+    source: Volume 8 Seed v2
+  - local_name: KnowledgeSpace
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Access-controlled repository space.
+    source: Volume 8 Seed v2
+  - local_name: AccessPolicy
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Filter rule applied INSIDE hybrid retrieval queries (never post-filter).
+    source: Volume 8 Seed v2
+  - local_name: ClassificationLevel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Document classification tier.
+    source: Volume 8 Seed v2
+  - local_name: Department
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Owning or consuming bank department.
+    source: Volume 8 Seed v2
+  - local_name: Owner
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Named document owner accountable for reviews.
+    source: Volume 8 Seed v2
+  - local_name: Language
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 639 document/query language.
+    source: Volume 8 Seed v2
+  - local_name: Script
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 15924 script (Ethi / Latn) with Ethiopic variant normalization.
+    source: Volume 8 Seed v2
+  - local_name: Term
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Controlled banking glossary term.
+    source: Volume 8 Seed v2
+  - local_name: AcronymExpansion
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Disambiguated expansion of acronyms (LCR, RRN, UETR, NPL, DSCR).
+    source: Volume 8 Seed v2
+  - local_name: AmbiguitySet
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Acronyms or terms with multiple competing domain expansions.
+    source: Volume 8 Seed v2
+  - local_name: Query
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rewritten multilingual search query.
+    source: Volume 8 Seed v2
+  - local_name: AnswerClaim
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Single factual sentence supported by >= 1 Citation.
+    source: Volume 8 Seed v2
+  - local_name: Citation
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Resolvable chunk citation with version and page reference.
+    source: Volume 8 Seed v2
+  - local_name: Conflict
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Detected contradiction between two in-force clauses.
+    source: Volume 8 Seed v2
+  - local_name: ReviewStatus
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Document review currency status.
+    source: Volume 8 Seed v2
+  - local_name: SourceAuthority
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Separates OfficialRegulatory from AIInterpretation (never merged).
+    source: Volume 8 Seed v2
+  - local_name: OfficialRegulatory
+    kind: enum_value
+    enum_group: source_authority
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Binding official law/directive text.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: AIInterpretation
+        note: Official text and AI interpretation must ALWAYS be presented separately.
+  - local_name: InternalPolicy
+    kind: enum_value
+    enum_group: source_authority
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Approved internal bank policy.
+    source: Volume 8 Seed v2
+  - local_name: InternalProcedure
+    kind: enum_value
+    enum_group: source_authority
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Approved SOP text.
+    source: Volume 8 Seed v2
+  - local_name: ExternalReference
+    kind: enum_value
+    enum_group: source_authority
+    status: active
+    valid_from: 2026-12-21
+    definition_en: External standard or benchmark.
+    source: Volume 8 Seed v2
+  - local_name: AIInterpretation
+    kind: enum_value
+    enum_group: source_authority
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Model-generated summary or interpretation (never merged with official text).
+    source: Volume 8 Seed v2
+  - local_name: Answerability
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Evidence score gate determining answer vs abstain.
+    source: Volume 8 Seed v2
+  - local_name: AnswerWithCitations
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Verified cited answer payload exported to callers.
+    source: Volume 8 Seed v2
+  - local_name: DocumentVersionRef
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Version pointer referencing effectiveFrom and status.
+    source: Volume 8 Seed v2
+  - local_name: KnowledgeGap
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Recorded abstention topic feeding knowledge curation.
+    source: Volume 8 Seed v2
+  - local_name: versionOf
+    kind: object_property
+    domain: DocumentVersion
+    range: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links version to parent document.
+    source: Volume 8 Seed v2
+  - local_name: supersedes
+    kind: object_property
+    domain: DocumentVersion
+    range: DocumentVersion
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Replaces prior version.
+    source: Volume 8 Seed v2
+  - local_name: amends
+    kind: object_property
+    domain: DocumentVersion
+    range: DocumentVersion
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Amends specific clauses of prior version.
+    source: Volume 8 Seed v2
+  - local_name: implements
+    kind: object_property
+    domain: Policy
+    range: Directive
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Policy satisfying regulatory directive.
+    source: Volume 8 Seed v2
+  - local_name: implementsPolicy
+    kind: object_property
+    domain: Procedure
+    range: Policy
+    status: active
+    valid_from: 2026-12-21
+    definition_en: SOP operationalizing policy.
+    source: Volume 8 Seed v2
+  - local_name: partOf
+    kind: object_property
+    domain: Chunk
+    range: Section
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Chunk inside section.
+    source: Volume 8 Seed v2
+  - local_name: expresses
+    kind: object_property
+    domain: Chunk
+    range: Clause
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Chunk expressing normative clause.
+    source: Volume 8 Seed v2
+  - local_name: supportedBy
+    kind: object_property
+    domain: AnswerClaim
+    range: Chunk
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Claim grounded in chunk.
+    source: Volume 8 Seed v2
+  - local_name: between
+    kind: object_property
+    domain: Conflict
+    range: Clause
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Two clauses in contradiction.
+    source: Volume 8 Seed v2
+  - local_name: inSpace
+    kind: object_property
+    domain: Document
+    range: KnowledgeSpace
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Repository space membership.
+    source: Volume 8 Seed v2
+  - local_name: governedBy
+    kind: object_property
+    domain: KnowledgeSpace
+    range: AccessPolicy
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Retrieval access policy.
+    source: Volume 8 Seed v2
+  - local_name: expandsTo
+    kind: object_property
+    domain: Term
+    range: AcronymExpansion
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Acronym expansion link.
+    source: Volume 8 Seed v2
+  - local_name: ambiguousWith
+    kind: object_property
+    domain: Term
+    range: Term
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Competing sense link.
+    source: Volume 8 Seed v2
+edges:
+  - subject: DocumentVersion
+    predicate: versionOf
+    object: Document
+    provenance: vol8-seed
+  - subject: DocumentVersion
+    predicate: supersedes
+    object: DocumentVersion
+    provenance: vol8-seed
+  - subject: DocumentVersion
+    predicate: amends
+    object: DocumentVersion
+    provenance: vol8-seed
+  - subject: Policy
+    predicate: implements
+    object: Directive
+    provenance: vol8-seed
+  - subject: Procedure
+    predicate: implementsPolicy
+    object: Policy
+    provenance: vol8-seed
+  - subject: Chunk
+    predicate: partOf
+    object: Section
+    provenance: vol8-seed
+  - subject: Chunk
+    predicate: expresses
+    object: Clause
+    provenance: vol8-seed
+  - subject: AnswerClaim
+    predicate: supportedBy
+    object: Chunk
+    provenance: vol8-seed
+  - subject: Conflict
+    predicate: between
+    object: Clause
+    provenance: vol8-seed
+  - subject: Document
+    predicate: inSpace
+    object: KnowledgeSpace
+    provenance: vol8-seed
+  - subject: KnowledgeSpace
+    predicate: governedBy
+    object: AccessPolicy
+    provenance: vol8-seed
+  - subject: Term
+    predicate: expandsTo
+    object: AcronymExpansion
+    provenance: vol8-seed

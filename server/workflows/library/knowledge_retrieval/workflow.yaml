@@ -1,0 +1,307 @@
+workflow_id: knowledge.answer_query
+agent_id: knowledge_retrieval
+title: Knowledge Retrieval With Abstention (Volume 8)
+version: 2
+ontology_release_ref: knowledge@2
+state_schema: contracts.KnowledgeState
+state_keys:
+  - query
+  - scope
+  - expanded
+  - chunks
+  - answerable
+  - answer
+  - verified
+  - repair_count
+budgets:
+  max_steps: 40
+  max_seconds: 60
+  max_tokens: 16000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: receive_query
+nodes:
+  - id: receive_query
+    label: Receive Query
+    type: tool
+    reads:
+      - query
+    writes:
+      - query
+    ontology:
+      concepts_in:
+        - knowledge:Query
+      concepts_out:
+        - knowledge:Query
+    timeout_s: 30
+  - id: resolve_access_scope
+    label: Resolve Access Scope (Pre-Filter)
+    type: rule
+    reads:
+      - query
+    writes:
+      - scope
+    ontology:
+      concepts_in:
+        - knowledge:AccessPolicy
+      concepts_out:
+        - knowledge:ClassificationLevel
+    timeout_s: 30
+  - id: language_glossary_expansion
+    label: Language & Glossary Expansion
+    type: rule
+    reads:
+      - query
+    writes:
+      - expanded
+    ontology:
+      concepts_in:
+        - knowledge:Term
+      concepts_out:
+        - knowledge:AcronymExpansion
+    timeout_s: 30
+  - id: query_rewrite
+    label: Multi-Query Rewrite
+    type: llm
+    reads:
+      - expanded
+    writes:
+      - expanded
+    ontology:
+      concepts_in:
+        - knowledge:Query
+      concepts_out:
+        - knowledge:Query
+    timeout_s: 30
+  - id: hybrid_retrieval_fanout
+    label: Hybrid Retrieval (Filters In Query)
+    type: fanout
+    reads:
+      - expanded
+      - scope
+    writes:
+      - chunks
+    ontology:
+      concepts_in:
+        - knowledge:Chunk
+      concepts_out:
+        - knowledge:Chunk
+        - knowledge:DocumentVersion
+    timeout_s: 30
+  - id: rerank
+    label: Cross-Encoder Rerank
+    type: tool
+    reads:
+      - chunks
+    writes:
+      - chunks
+    ontology:
+      concepts_in:
+        - knowledge:Chunk
+      concepts_out:
+        - knowledge:Chunk
+    timeout_s: 30
+  - id: version_in_force_filter
+    label: Version InForce Filter
+    type: rule
+    reads:
+      - chunks
+    writes:
+      - chunks
+    ontology:
+      concepts_in:
+        - knowledge:DocumentVersion
+      concepts_out:
+        - knowledge:DocumentVersion
+    timeout_s: 30
+  - id: contradiction_check
+    label: Pairwise Contradiction Check
+    type: llm
+    reads:
+      - chunks
+    writes:
+      - answerable
+    ontology:
+      concepts_in:
+        - knowledge:Conflict
+      concepts_out:
+        - knowledge:Conflict
+    timeout_s: 30
+  - id: answerable_gate
+    label: Answerability Gate
+    type: router
+    reads:
+      - answerable
+    writes:
+      - answerable
+    ontology:
+      concepts_in:
+        - knowledge:Answerability
+      concepts_out:
+        - knowledge:Answerability
+    timeout_s: 30
+  - id: abstain_with_guidance
+    label: Abstain With Guidance
+    type: rule
+    reads:
+      - query
+    writes:
+      - answer
+    ontology:
+      concepts_in:
+        - knowledge:KnowledgeGap
+      concepts_out:
+        - knowledge:KnowledgeGap
+    timeout_s: 30
+  - id: generate_cited_answer
+    label: Generate Cited Answer
+    type: llm
+    reads:
+      - chunks
+    writes:
+      - answer
+    ontology:
+      concepts_in:
+        - knowledge:AnswerClaim
+      concepts_out:
+        - knowledge:AnswerClaim
+        - knowledge:Citation
+    timeout_s: 30
+  - id: verify_citations_and_permissions
+    label: Verify Citations & Permissions
+    type: verifier
+    reads:
+      - answer
+      - scope
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - knowledge:Citation
+      concepts_out:
+        - knowledge:AnswerWithCitations
+    timeout_s: 30
+  - id: repair
+    label: Repair Once
+    type: rule
+    reads:
+      - verified
+      - repair_count
+    writes:
+      - answer
+      - repair_count
+    ontology:
+      concepts_in:
+        - knowledge:AnswerClaim
+      concepts_out:
+        - knowledge:AnswerClaim
+    timeout_s: 30
+  - id: respond
+    label: Respond With Citations
+    type: tool
+    reads:
+      - answer
+    writes:
+      - answer
+    ontology:
+      concepts_in:
+        - knowledge:AnswerWithCitations
+      concepts_out:
+        - knowledge:AnswerWithCitations
+    timeout_s: 30
+  - id: capture_feedback_gap
+    label: Capture Knowledge Gap
+    type: tool
+    reads:
+      - answer
+    writes:
+      - answer
+    ontology:
+      concepts_in:
+        - knowledge:KnowledgeGap
+      concepts_out:
+        - knowledge:KnowledgeGap
+    timeout_s: 30
+edges:
+  - from: receive_query
+    to: resolve_access_scope
+    kind: normal
+  - from: resolve_access_scope
+    to: language_glossary_expansion
+    kind: normal
+  - from: language_glossary_expansion
+    to: query_rewrite
+    kind: normal
+  - from: query_rewrite
+    to: hybrid_retrieval_fanout
+    kind: normal
+  - from: hybrid_retrieval_fanout
+    to: rerank
+    kind: normal
+  - from: rerank
+    to: version_in_force_filter
+    kind: normal
+  - from: version_in_force_filter
+    to: contradiction_check
+    kind: normal
+  - from: contradiction_check
+    to: answerable_gate
+    kind: normal
+  - from: answerable_gate
+    to: abstain_with_guidance
+    kind: normal
+    when: not state.answerable
+    label: no
+  - from: answerable_gate
+    to: generate_cited_answer
+    kind: normal
+    when: state.answerable
+    label: yes
+  - from: generate_cited_answer
+    to: verify_citations_and_permissions
+    kind: normal
+  - from: verify_citations_and_permissions
+    to: repair
+    kind: loop
+    when: not state.verified and state.repair_count < 1
+    label: fail once
+  - from: repair
+    to: verify_citations_and_permissions
+    kind: loop
+  - from: verify_citations_and_permissions
+    to: abstain_with_guidance
+    kind: error
+    when: not state.verified and state.repair_count >= 1
+    label: fail again
+  - from: verify_citations_and_permissions
+    to: respond
+    kind: normal
+    when: state.verified
+    label: pass
+  - from: abstain_with_guidance
+    to: capture_feedback_gap
+    kind: normal
+  - from: respond
+    to: capture_feedback_gap
+    kind: normal
+  - from: capture_feedback_gap
+    to: answered_or_abstained
+    kind: normal
+interrupts: []
+terminals:
+  - answered_or_abstained
+guards:
+  max_loops:
+    repair: 2
+    verify_citations_and_permissions: 3
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

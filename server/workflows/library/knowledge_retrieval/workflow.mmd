@@ -1,0 +1,66 @@
+flowchart TD
+  %% Generated from workflow.yaml (knowledge.answer_query v2, ontology: knowledge@2)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  receive_query["Receive Query"]
+  class receive_query tool
+  resolve_access_scope["Resolve Access Scope (Pre-Filter)"]
+  class resolve_access_scope rule
+  language_glossary_expansion["Language & Glossary Expansion"]
+  class language_glossary_expansion rule
+  query_rewrite(["✦ Multi-Query Rewrite"])
+  class query_rewrite llm
+  hybrid_retrieval_fanout[/"Hybrid Retrieval (Filters In Query)"/]
+  class hybrid_retrieval_fanout fanout
+  rerank["Cross-Encoder Rerank"]
+  class rerank tool
+  version_in_force_filter["Version InForce Filter"]
+  class version_in_force_filter rule
+  contradiction_check(["✦ Pairwise Contradiction Check"])
+  class contradiction_check llm
+  answerable_gate{"Answerability Gate"}
+  class answerable_gate router
+  abstain_with_guidance["Abstain With Guidance"]
+  class abstain_with_guidance rule
+  generate_cited_answer(["✦ Generate Cited Answer"])
+  class generate_cited_answer llm
+  verify_citations_and_permissions[("✓ Verify Citations & Permissions")]
+  class verify_citations_and_permissions verifier
+  repair["Repair Once"]
+  class repair rule
+  respond["Respond With Citations"]
+  class respond tool
+  capture_feedback_gap["Capture Knowledge Gap"]
+  class capture_feedback_gap tool
+
+  answered_or_abstained((("answered_or_abstained")))
+  class answered_or_abstained terminal
+
+  receive_query --> resolve_access_scope
+  resolve_access_scope --> language_glossary_expansion
+  language_glossary_expansion --> query_rewrite
+  query_rewrite --> hybrid_retrieval_fanout
+  hybrid_retrieval_fanout --> rerank
+  rerank --> version_in_force_filter
+  version_in_force_filter --> contradiction_check
+  contradiction_check --> answerable_gate
+  answerable_gate -->|"no"| abstain_with_guidance
+  answerable_gate -->|"yes"| generate_cited_answer
+  generate_cited_answer --> verify_citations_and_permissions
+  verify_citations_and_permissions -->|"fail once"| repair
+  repair --> verify_citations_and_permissions
+  verify_citations_and_permissions -.->|"fail again"| abstain_with_guidance
+  verify_citations_and_permissions -->|"pass"| respond
+  abstain_with_guidance --> capture_feedback_gap
+  respond --> capture_feedback_gap
+  capture_feedback_gap --> answered_or_abstained

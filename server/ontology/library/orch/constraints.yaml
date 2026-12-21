@@ -1,0 +1,102 @@
+namespace: orch
+constraints:
+  - id: ORCH-C01
+    concept: Agent
+    kind: range_order
+    severity: block
+    message_key: orch.autonomy_max_l3
+    description: Every Agent autonomyLevel must be <= 3 (L4 is structurally prohibited).
+    spec:
+      field: autonomy_level
+      max: 3
+    violating_fixture:
+      agent_id: agent-rogue
+      autonomy_level: 4
+  - id: ORCH-C02
+    concept: Tool
+    kind: negative
+    severity: block
+    message_key: orch.no_direct_execute
+    description: No tool may use action.execute_* scope; only read or propose tools permitted.
+    spec:
+      field: tool_name
+      forbidden_patterns:
+        - ^action\.execute_.*
+    violating_fixture:
+      tool_name: action.execute_wire_transfer
+  - id: ORCH-C03
+    concept: Tool
+    kind: enum
+    severity: block
+    message_key: orch.tool_scope_closed
+    description: Tool.scope must be strictly in {scope_read, scope_propose}.
+    spec:
+      field: tool_scope
+      enum_group: tool_scope
+    violating_fixture:
+      tool_scope: scope_execute
+  - id: ORCH-C04
+    concept: HandoffEnvelope
+    kind: requires_evidence
+    severity: block
+    message_key: orch.handoff_requires_constraints
+    description: HandoffEnvelope must declare echoed_constraints.
+    spec:
+      field: echoed_constraints
+    violating_fixture:
+      echoed_constraints: []
+  - id: ORCH-C05
+    concept: ActionInitiation
+    kind: dependency
+    severity: block
+    message_key: orch.action_requires_human_gate
+    description: Every ActionInitiation intent must route to a plan containing a human_gate terminal.
+    spec:
+      when_field: intent
+      when_values:
+        - ActionInitiation
+        - intent_action_proposal
+      require_field: has_human_gate
+      require_values:
+        - true
+    violating_fixture:
+      intent: ActionInitiation
+      has_human_gate: false
+  - id: ORCH-C06
+    concept: ConstraintEcho
+    kind: cross_field
+    severity: block
+    message_key: orch.constraint_echo_complete
+    description: All constraints extracted from the request must appear in each child ConstraintEcho.
+    spec:
+      rule: constraint_echo_subset
+    violating_fixture:
+      request_constraints:
+        - time_window
+        - classification_ceiling
+      echoed_constraints:
+        - time_window
+  - id: ORCH-C07
+    concept: ClassificationCeiling
+    kind: range_order
+    severity: block
+    message_key: orch.classification_ceiling
+    description: Child classification level must not exceed requesting user clearance tier (0..3).
+    spec:
+      ordered_fields:
+        - child_classification_tier
+        - user_clearance_tier
+    violating_fixture:
+      child_classification_tier: 3
+      user_clearance_tier: 1
+  - id: ORCH-C08
+    concept: Intent
+    kind: enum
+    severity: block
+    message_key: orch.intent_closed
+    description: Classified intent must belong to closed IFRR intent_class enum.
+    spec:
+      field: intent
+      enum_group: intent_class
+    violating_fixture:
+      intent: freeform_unknown_intent

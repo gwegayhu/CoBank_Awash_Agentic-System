@@ -1,0 +1,657 @@
+meta:
+  prefix: credit
+  agent_id: credit_assessment
+  title: Credit Assessment Ontology (Domain 6)
+  base_iri: https://agenticbank.alta.et/ont/credit#
+  owner: Chief Credit Officer
+  technical_owner: Credit Risk Engineering
+  status: active
+  version: 2
+  description: "Volume 8 credit ontology: advisory-only (no Approve/Decline), spreading, 5 validation checks,
+    PolicyClause modality, DSCR/ICR disambiguation."
+concepts:
+  - local_name: Application
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Submitted credit application package for advisory assessment.
+    source: Volume 8 Seed v2
+  - local_name: Applicant
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Borrower entity applying for credit.
+    source: Volume 8 Seed v2
+  - local_name: IndividualApplicant
+    kind: class
+    parent: Applicant
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Retail/individual applicant.
+    source: Volume 8 Seed v2
+  - local_name: CorporateApplicant
+    kind: class
+    parent: Applicant
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Corporate/SME applicant.
+    source: Volume 8 Seed v2
+  - local_name: GroupMember
+    kind: class
+    parent: Applicant
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Connected group borrowing entity.
+    source: Volume 8 Seed v2
+  - local_name: Facility
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Requested credit facility (align to bank product catalogue).
+    source: Volume 8 Seed v2
+  - local_name: TermLoan
+    kind: individual
+    parent: Facility
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Facility type: TermLoan."
+    source: Volume 8 Seed v2
+  - local_name: Overdraft
+    kind: individual
+    parent: Facility
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Facility type: Overdraft."
+    source: Volume 8 Seed v2
+  - local_name: TradeFinance
+    kind: individual
+    parent: Facility
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Facility type: TradeFinance."
+    source: Volume 8 Seed v2
+  - local_name: WorkingCapitalLine
+    kind: individual
+    parent: Facility
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Facility type: WorkingCapitalLine."
+    source: Volume 8 Seed v2
+  - local_name: FinancialStatement
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Parsed financial statement from audited or management accounts.
+    source: Volume 8 Seed v2
+  - local_name: BalanceSheet
+    kind: class
+    parent: FinancialStatement
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assets, liabilities, and equity statement.
+    source: Volume 8 Seed v2
+  - local_name: IncomeStatement
+    kind: class
+    parent: FinancialStatement
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Revenue, cost, and profit statement.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: CashflowObservation
+        note: Statement revenue is accrual-based; bank turnover is cash credits.
+  - local_name: CashFlowStatement
+    kind: class
+    parent: FinancialStatement
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Operating, investing, and financing cash flows.
+    source: Volume 8 Seed v2
+  - local_name: StatementPeriod
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Accounting period carrying fiscalYearBasis (Gregorian/Ethiopian).
+    source: Volume 8 Seed v2
+  - local_name: LineItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Raw extracted line item from a financial statement.
+    source: Volume 8 Seed v2
+  - local_name: MappedLineItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Line item mapped into a standard spreading template.
+    source: Volume 8 Seed v2
+  - local_name: SpreadingTemplate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Standardized financial spreading dictionary.
+    source: Volume 8 Seed v2
+  - local_name: Unit
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Scale unit for monetary figures (Units, Thousands, Millions).
+    source: Volume 8 Seed v2
+  - local_name: Units
+    kind: enum_value
+    enum_group: scale_unit
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Exact monetary units.
+    source: Volume 8 Seed v2
+  - local_name: Thousands
+    kind: enum_value
+    enum_group: scale_unit
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Figures expressed in thousands.
+    source: Volume 8 Seed v2
+  - local_name: Millions
+    kind: enum_value
+    enum_group: scale_unit
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Figures expressed in millions.
+    source: Volume 8 Seed v2
+  - local_name: Currency
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ISO 4217 currency code.
+    source: Volume 8 Seed v2
+  - local_name: ValidationCheck
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Deterministic accounting quality check.
+    source: Volume 8 Seed v2
+  - local_name: FootingCheck
+    kind: class
+    parent: ValidationCheck
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Sum of sub-items equals reported total.
+    source: Volume 8 Seed v2
+  - local_name: BalanceEquationCheck
+    kind: class
+    parent: ValidationCheck
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assets equals Liabilities + Equity within tolerance.
+    source: Volume 8 Seed v2
+  - local_name: PeriodContinuityCheck
+    kind: class
+    parent: ValidationCheck
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Opening balance equals prior closing balance.
+    source: Volume 8 Seed v2
+  - local_name: RetainedEarningsRollforwardCheck
+    kind: class
+    parent: ValidationCheck
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Retained earnings reconcile across periods.
+    source: Volume 8 Seed v2
+  - local_name: CashFlowToBalanceCashCheck
+    kind: class
+    parent: ValidationCheck
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Net cash flow reconciles to balance sheet cash delta.
+    source: Volume 8 Seed v2
+  - local_name: Ratio
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Calculated financial ratio with explicit formula and inputs.
+    source: Volume 8 Seed v2
+  - local_name: LiquidityRatio
+    kind: class
+    parent: Ratio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Current/quick ratio.
+    source: Volume 8 Seed v2
+  - local_name: LeverageRatio
+    kind: class
+    parent: Ratio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Debt-to-equity / gearing.
+    source: Volume 8 Seed v2
+  - local_name: CoverageRatio
+    kind: class
+    parent: Ratio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: DSCR and ICR coverage ratios.
+    source: Volume 8 Seed v2
+  - local_name: ProfitabilityRatio
+    kind: class
+    parent: Ratio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: EBITDA / net margin / ROE.
+    source: Volume 8 Seed v2
+  - local_name: EfficiencyRatio
+    kind: class
+    parent: Ratio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Working capital turnover days.
+    source: Volume 8 Seed v2
+  - local_name: DSCR
+    kind: individual
+    parent: CoverageRatio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Debt Service Coverage Ratio (cash flow vs principal+interest).
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: ICR
+        note: DSCR covers principal + interest; ICR covers interest expense only.
+  - local_name: ICR
+    kind: individual
+    parent: CoverageRatio
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Interest Coverage Ratio (EBIT vs interest expense only).
+    source: Volume 8 Seed v2
+  - local_name: Document
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Supporting document in an application pack.
+    source: Volume 8 Seed v2
+  - local_name: BankStatementDoc
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Bank account statement evidence.
+    source: Volume 8 Seed v2
+  - local_name: TaxCertificate
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Tax clearance/TIN certificate (confirm fields with credit team).
+    source: Volume 8 Seed v2
+  - local_name: TradeLicence
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Commercial trade licence document.
+    source: Volume 8 Seed v2
+  - local_name: AuditedAccounts
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Externally audited financial statements.
+    source: Volume 8 Seed v2
+  - local_name: CollateralDoc
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Collateral title/valuation document.
+    source: Volume 8 Seed v2
+  - local_name: IdentityDoc
+    kind: class
+    parent: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Applicant identity/KYC document.
+    source: Volume 8 Seed v2
+  - local_name: DocumentRequirement
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Checklist requirement per facility product.
+    source: Volume 8 Seed v2
+  - local_name: ConfidenceScore
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Per-field OCR/extraction confidence score.
+    source: Volume 8 Seed v2
+  - local_name: PolicyClause
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Credit policy clause carrying modality (Must/Should/May/MustNot) and version.
+    source: Volume 8 Seed v2
+  - local_name: Must
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mandatory credit policy obligation (from knowledge Obligation).
+    source: Volume 8 Seed v2
+  - local_name: Should
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Credit policy recommendation (from knowledge Recommendation).
+    source: Volume 8 Seed v2
+  - local_name: May
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Permitted credit policy option (from knowledge Permission).
+    source: Volume 8 Seed v2
+  - local_name: MustNot
+    kind: enum_value
+    enum_group: clause_modality
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Prohibited credit policy condition (from knowledge Prohibition).
+    source: Volume 8 Seed v2
+  - local_name: PolicyRule
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Executable rule derived from a PolicyClause.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Deviation
+        note: PolicyRule defines the threshold; Deviation records an observed breach.
+  - local_name: Deviation
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Documented variance against a PolicyRule requiring delegated escalation.
+    source: Volume 8 Seed v2
+  - local_name: Collateral
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Security pledged against a facility (requires valuationDate, currency, valuer).
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Guarantor
+        note: Collateral is pledged property/assets; Guarantor is a third-party obligation.
+  - local_name: Guarantor
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Third party guaranteeing repayment.
+    source: Volume 8 Seed v2
+  - local_name: StressScenario
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Adverse macro/cash-flow scenario testing DSCR and LTV.
+    source: Volume 8 Seed v2
+  - local_name: RiskRating
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ADVISORY-only internal credit risk rating (never approves or declines).
+    source: Volume 8 Seed v2
+  - local_name: CreditMemo
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Drafted advisory credit memorandum; terminal is memo_ready.
+    source: Volume 8 Seed v2
+  - local_name: MemoSection
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Evidence-linked section of a CreditMemo.
+    source: Volume 8 Seed v2
+  - local_name: DelegationAuthority
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Approval matrix tier receiving memo_ready output.
+    source: Volume 8 Seed v2
+  - local_name: RelatedPartyTransaction
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Transaction with connected/related party requiring disclosure.
+    source: Volume 8 Seed v2
+  - local_name: CashflowObservation
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Bank statement credit turnover and counterparty analytics.
+    source: Volume 8 Seed v2
+  - local_name: FacilityOption
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Alternative structured option with computed DSCR/LTV.
+    source: Volume 8 Seed v2
+  - local_name: ExposureSummary
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Aggregated borrower/group exposure summary.
+    source: Volume 8 Seed v2
+  - local_name: RatioSet
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Set of computed ratios attached to CreditMemo.
+    source: Volume 8 Seed v2
+  - local_name: clause_pass
+    kind: enum_value
+    enum_group: clause_verdict
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Policy clause passed.
+    source: Volume 8 Seed v2
+  - local_name: clause_exception
+    kind: enum_value
+    enum_group: clause_verdict
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Policy clause requires exception approval.
+    source: Volume 8 Seed v2
+  - local_name: clause_fail
+    kind: enum_value
+    enum_group: clause_verdict
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Policy clause failed.
+    source: Volume 8 Seed v2
+  - local_name: forApplicant
+    kind: object_property
+    domain: Application
+    range: Applicant
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Applicant owning the application.
+    source: Volume 8 Seed v2
+  - local_name: requests
+    kind: object_property
+    domain: Application
+    range: Facility
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Requested credit facility.
+    source: Volume 8 Seed v2
+  - local_name: hasDocument
+    kind: object_property
+    domain: Application
+    range: Document
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Document supplied in pack.
+    source: Volume 8 Seed v2
+  - local_name: yieldsStatement
+    kind: object_property
+    domain: Document
+    range: FinancialStatement
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Statement extracted from document.
+    source: Volume 8 Seed v2
+  - local_name: hasPeriod
+    kind: object_property
+    domain: FinancialStatement
+    range: StatementPeriod
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Accounting period metadata.
+    source: Volume 8 Seed v2
+  - local_name: hasLineItem
+    kind: object_property
+    domain: FinancialStatement
+    range: LineItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Raw line item.
+    source: Volume 8 Seed v2
+  - local_name: mappedTo
+    kind: object_property
+    domain: LineItem
+    range: MappedLineItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Normalized line item mapping.
+    source: Volume 8 Seed v2
+  - local_name: computedFrom
+    kind: object_property
+    domain: Ratio
+    range: MappedLineItem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Ratio input lineage.
+    source: Volume 8 Seed v2
+  - local_name: derivedFrom
+    kind: object_property
+    domain: PolicyRule
+    range: PolicyClause
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Clause source of rule.
+    source: Volume 8 Seed v2
+  - local_name: violates
+    kind: object_property
+    domain: Deviation
+    range: PolicyRule
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rule breached by deviation.
+    source: Volume 8 Seed v2
+  - local_name: cites
+    kind: object_property
+    domain: CreditMemo
+    range: PolicyClause
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Clause cited with version and effective date.
+    source: Volume 8 Seed v2
+  - local_name: includes
+    kind: object_property
+    domain: CreditMemo
+    range: MemoSection
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Structured memo section.
+    source: Volume 8 Seed v2
+  - local_name: securedBy
+    kind: object_property
+    domain: Facility
+    range: Collateral
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Collateral securing facility.
+    source: Volume 8 Seed v2
+edges:
+  - subject: Application
+    predicate: forApplicant
+    object: Applicant
+    provenance: vol8-seed
+  - subject: Application
+    predicate: requests
+    object: Facility
+    provenance: vol8-seed
+  - subject: Application
+    predicate: hasDocument
+    object: Document
+    provenance: vol8-seed
+  - subject: Document
+    predicate: yieldsStatement
+    object: FinancialStatement
+    provenance: vol8-seed
+  - subject: FinancialStatement
+    predicate: hasPeriod
+    object: StatementPeriod
+    provenance: vol8-seed
+  - subject: FinancialStatement
+    predicate: hasLineItem
+    object: LineItem
+    provenance: vol8-seed
+  - subject: LineItem
+    predicate: mappedTo
+    object: MappedLineItem
+    provenance: vol8-seed
+  - subject: Ratio
+    predicate: computedFrom
+    object: MappedLineItem
+    provenance: vol8-seed
+  - subject: PolicyRule
+    predicate: derivedFrom
+    object: PolicyClause
+    provenance: vol8-seed
+  - subject: Deviation
+    predicate: violates
+    object: PolicyRule
+    provenance: vol8-seed
+  - subject: CreditMemo
+    predicate: cites
+    object: PolicyClause
+    provenance: vol8-seed
+  - subject: CreditMemo
+    predicate: includes
+    object: MemoSection
+    provenance: vol8-seed
+  - subject: Facility
+    predicate: securedBy
+    object: Collateral
+    provenance: vol8-seed

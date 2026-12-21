@@ -1,0 +1,314 @@
+namespace: recon
+examples:
+  - phrase: timing lag break
+    lang: en
+    expected_concept: TimingDifference
+  - phrase: in transit lag
+    lang: en
+    expected_concept: TimingDifference
+  - phrase: double debit
+    lang: en
+    expected_concept: DuplicatePosting
+  - phrase: RRN reference
+    lang: en
+    expected_concept: SwitchRRN
+  - phrase: FT ref
+    lang: en
+    expected_concept: CoreTransactionRef
+  - phrase: amount variance
+    lang: en
+    expected_concept: AmountMismatch
+  - phrase: scheme fee difference
+    lang: en
+    expected_concept: FeeDifference
+  - phrase: adjustment journal
+    lang: en
+    expected_concept: ProposedJournal
+  - phrase: unmatched item ageing
+    lang: en
+    expected_concept: AgeingBucket
+  - phrase: የማስታረቅ ልዩነት
+    lang: am
+    expected_concept: Break
+  - phrase: የጊዜ ልዩነት
+    lang: am
+    expected_concept: TimingDifference
+  - phrase: ድግግሞሽ ምዝገባ
+    lang: am
+    expected_concept: DuplicatePosting
+  - phrase: የገንዘብ መጠን ልዩነት
+    lang: am
+    expected_concept: AmountMismatch
+  - phrase: የክፍያ ልዩነት
+    lang: am
+    expected_concept: FeeDifference
+  - phrase: የቀረበ ጆርናል
+    lang: am
+    expected_concept: ProposedJournal
+  - phrase: Garaagarummaa walsimsiisuu
+    lang: om
+    expected_concept: Break
+  - phrase: Garaagarummaa yeroo
+    lang: om
+    expected_concept: TimingDifference
+  - phrase: Galmee irra deebi'ame
+    lang: om
+    expected_concept: DuplicatePosting
+  - phrase: ፍልልይ ምስምማዕ
+    lang: ti
+    expected_concept: Break
+  - phrase: Farqiga dib-u-heshiisiinta
+    lang: so
+    expected_concept: Break
+  - phrase: Reconciliation Profile
+    lang: en
+    expected_concept: ReconciliationProfile
+  - phrase: Source System
+    lang: en
+    expected_concept: SourceSystem
+  - phrase: Core Banking
+    lang: en
+    expected_concept: CoreBanking
+  - phrase: Switch
+    lang: en
+    expected_concept: Switch
+  - phrase: Wallet Provider
+    lang: en
+    expected_concept: WalletProvider
+  - phrase: RTGS
+    lang: en
+    expected_concept: RTGS
+  - phrase: Nostro Statement
+    lang: en
+    expected_concept: NostroStatement
+  - phrase: ATMPOSSettlement
+    lang: en
+    expected_concept: ATMPOSSettlement
+  - phrase: General Ledger
+    lang: en
+    expected_concept: GeneralLedger
+  - phrase: Source Record
+    lang: en
+    expected_concept: SourceRecord
+  - phrase: Ledger Entry
+    lang: en
+    expected_concept: LedgerEntry
+  - phrase: Switch Record
+    lang: en
+    expected_concept: SwitchRecord
+  - phrase: Wallet Record
+    lang: en
+    expected_concept: WalletRecord
+  - phrase: Settlement Record
+    lang: en
+    expected_concept: SettlementRecord
+  - phrase: Statement Line
+    lang: en
+    expected_concept: StatementLine
+  - phrase: Batch
+    lang: en
+    expected_concept: Batch
+  - phrase: Control Total
+    lang: en
+    expected_concept: ControlTotal
+  - phrase: Normalised Record
+    lang: en
+    expected_concept: NormalisedRecord
+  - phrase: Blocking Key
+    lang: en
+    expected_concept: BlockingKey
+  - phrase: Match Pass
+    lang: en
+    expected_concept: MatchPass
+  - phrase: Exact Pass
+    lang: en
+    expected_concept: ExactPass
+  - phrase: Reference Fuzzy Pass
+    lang: en
+    expected_concept: ReferenceFuzzyPass
+  - phrase: Tolerance Based Pass
+    lang: en
+    expected_concept: ToleranceBasedPass
+  - phrase: Fee Adjusted Pass
+    lang: en
+    expected_concept: FeeAdjustedPass
+  - phrase: One To Many Pass
+    lang: en
+    expected_concept: OneToManyPass
+  - phrase: Many To One Pass
+    lang: en
+    expected_concept: ManyToOnePass
+  - phrase: Many To Many Pass
+    lang: en
+    expected_concept: ManyToManyPass
+  - phrase: Reversal Pair Pass
+    lang: en
+    expected_concept: ReversalPairPass
+  - phrase: Match Group
+    lang: en
+    expected_concept: MatchGroup
+  - phrase: Match
+    lang: en
+    expected_concept: Match
+  - phrase: Proposed Match
+    lang: en
+    expected_concept: ProposedMatch
+  - phrase: Auto Matched
+    lang: en
+    expected_concept: AutoMatched
+  - phrase: Confirmed Match
+    lang: en
+    expected_concept: ConfirmedMatch
+  - phrase: Rejected Match
+    lang: en
+    expected_concept: RejectedMatch
+  - phrase: Break
+    lang: en
+    expected_concept: Break
+  - phrase: Timing Difference
+    lang: en
+    expected_concept: TimingDifference
+  - phrase: Missing Leg Left
+    lang: en
+    expected_concept: MissingLegLeft
+  - phrase: Missing Leg Right
+    lang: en
+    expected_concept: MissingLegRight
+  - phrase: Amount Mismatch
+    lang: en
+    expected_concept: AmountMismatch
+  - phrase: Fee Difference
+    lang: en
+    expected_concept: FeeDifference
+  - phrase: Duplicate Posting
+    lang: en
+    expected_concept: DuplicatePosting
+  - phrase: Reversal Pending
+    lang: en
+    expected_concept: ReversalPending
+  - phrase: Wrong Reference
+    lang: en
+    expected_concept: WrongReference
+  - phrase: Currency Mismatch
+    lang: en
+    expected_concept: CurrencyMismatch
+  - phrase: Cutoff Difference
+    lang: en
+    expected_concept: CutoffDifference
+  - phrase: Suspected System Failure
+    lang: en
+    expected_concept: SuspectedSystemFailure
+  - phrase: Unknown Break
+    lang: en
+    expected_concept: UnknownBreak
+  - phrase: Exception
+    lang: en
+    expected_concept: Exception
+  - phrase: Resolution
+    lang: en
+    expected_concept: Resolution
+  - phrase: Proposed Journal
+    lang: en
+    expected_concept: ProposedJournal
+  - phrase: Tolerance
+    lang: en
+    expected_concept: Tolerance
+  - phrase: Absolute
+    lang: en
+    expected_concept: Absolute
+  - phrase: Basis Points
+    lang: en
+    expected_concept: BasisPoints
+  - phrase: Reference Type
+    lang: en
+    expected_concept: ReferenceType
+  - phrase: Switch RRN
+    lang: en
+    expected_concept: SwitchRRN
+  - phrase: Core Transaction Ref
+    lang: en
+    expected_concept: CoreTransactionRef
+  - phrase: Wallet Transaction Id
+    lang: en
+    expected_concept: WalletTransactionId
+  - phrase: Narrative Text
+    lang: en
+    expected_concept: NarrativeText
+  - phrase: Date Type
+    lang: en
+    expected_concept: DateType
+  - phrase: Value Date
+    lang: en
+    expected_concept: ValueDate
+  - phrase: Booking Date
+    lang: en
+    expected_concept: BookingDate
+  - phrase: Settlement Date
+    lang: en
+    expected_concept: SettlementDate
+  - phrase: Source Timestamp
+    lang: en
+    expected_concept: SourceTimestamp
+  - phrase: Debit
+    lang: en
+    expected_concept: Debit
+  - phrase: Credit
+    lang: en
+    expected_concept: Credit
+  - phrase: Ageing Bucket
+    lang: en
+    expected_concept: AgeingBucket
+  - phrase: Root Cause Cluster
+    lang: en
+    expected_concept: RootCauseCluster
+  - phrase: Systemic Issue
+    lang: en
+    expected_concept: SystemicIssue
+  - phrase: Rule Change Request
+    lang: en
+    expected_concept: RuleChangeRequest
+  - phrase: SLA
+    lang: en
+    expected_concept: SLA
+  - phrase: Timeline
+    lang: en
+    expected_concept: Timeline
+  - phrase: Aged Unmatched Item
+    lang: en
+    expected_concept: AgedUnmatchedItem
+  - phrase: Recon Summary
+    lang: en
+    expected_concept: ReconSummary
+  - phrase: Team
+    lang: en
+    expected_concept: Team
+  - phrase: in-transit lag
+    lang: en
+    expected_concept: TimingDifference
+  - phrase: scheme fee diff
+    lang: en
+    expected_concept: FeeDifference
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

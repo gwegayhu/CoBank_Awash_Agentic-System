@@ -1,0 +1,314 @@
+namespace: knowledge
+examples:
+  - phrase: standard operating procedure
+    lang: en
+    expected_concept: Procedure
+  - phrase: SOP
+    lang: en
+    expected_concept: Procedure
+  - phrase: source citation
+    lang: en
+    expected_concept: Citation
+  - phrase: regulatory directive
+    lang: en
+    expected_concept: Directive
+  - phrase: superseded document version
+    lang: en
+    expected_concept: Superseded
+  - phrase: acronym expansion
+    lang: en
+    expected_concept: AcronymExpansion
+  - phrase: knowledge gap abstention
+    lang: en
+    expected_concept: KnowledgeGap
+  - phrase: ሰነድ
+    lang: am
+    expected_concept: Document
+  - phrase: ፖሊሲ
+    lang: am
+    expected_concept: Policy
+  - phrase: አሰራር መመሪያ
+    lang: am
+    expected_concept: Procedure
+  - phrase: መመሪያ / ድንጋጌ
+    lang: am
+    expected_concept: Directive
+  - phrase: ዋቢ / ማጣቀሻ
+    lang: am
+    expected_concept: Citation
+  - phrase: Imaammata
+    lang: om
+    expected_concept: Policy
+  - phrase: Wabii
+    lang: om
+    expected_concept: Citation
+  - phrase: ፖሊሲ
+    lang: ti
+    expected_concept: Policy
+  - phrase: Siyaasad
+    lang: so
+    expected_concept: Policy
+  - phrase: Document
+    lang: en
+    expected_concept: Document
+  - phrase: Policy
+    lang: en
+    expected_concept: Policy
+  - phrase: Procedure
+    lang: en
+    expected_concept: Procedure
+  - phrase: Directive
+    lang: en
+    expected_concept: Directive
+  - phrase: Circular
+    lang: en
+    expected_concept: Circular
+  - phrase: Contract
+    lang: en
+    expected_concept: Contract
+  - phrase: Report
+    lang: en
+    expected_concept: Report
+  - phrase: Form
+    lang: en
+    expected_concept: Form
+  - phrase: Document Version
+    lang: en
+    expected_concept: DocumentVersion
+  - phrase: Draft
+    lang: en
+    expected_concept: Draft
+  - phrase: In Force
+    lang: en
+    expected_concept: InForce
+  - phrase: Superseded
+    lang: en
+    expected_concept: Superseded
+  - phrase: Withdrawn
+    lang: en
+    expected_concept: Withdrawn
+  - phrase: Clause
+    lang: en
+    expected_concept: Clause
+  - phrase: Obligation
+    lang: en
+    expected_concept: Obligation
+  - phrase: Prohibition
+    lang: en
+    expected_concept: Prohibition
+  - phrase: Permission
+    lang: en
+    expected_concept: Permission
+  - phrase: Recommendation
+    lang: en
+    expected_concept: Recommendation
+  - phrase: Section
+    lang: en
+    expected_concept: Section
+  - phrase: Chunk
+    lang: en
+    expected_concept: Chunk
+  - phrase: Knowledge Space
+    lang: en
+    expected_concept: KnowledgeSpace
+  - phrase: Access Policy
+    lang: en
+    expected_concept: AccessPolicy
+  - phrase: Classification Level
+    lang: en
+    expected_concept: ClassificationLevel
+  - phrase: Department
+    lang: en
+    expected_concept: Department
+  - phrase: Owner
+    lang: en
+    expected_concept: Owner
+  - phrase: Language
+    lang: en
+    expected_concept: Language
+  - phrase: Script
+    lang: en
+    expected_concept: Script
+  - phrase: Term
+    lang: en
+    expected_concept: Term
+  - phrase: Ambiguity Set
+    lang: en
+    expected_concept: AmbiguitySet
+  - phrase: Query
+    lang: en
+    expected_concept: Query
+  - phrase: Answer Claim
+    lang: en
+    expected_concept: AnswerClaim
+  - phrase: Citation
+    lang: en
+    expected_concept: Citation
+  - phrase: Conflict
+    lang: en
+    expected_concept: Conflict
+  - phrase: Review Status
+    lang: en
+    expected_concept: ReviewStatus
+  - phrase: Source Authority
+    lang: en
+    expected_concept: SourceAuthority
+  - phrase: Official Regulatory
+    lang: en
+    expected_concept: OfficialRegulatory
+  - phrase: Internal Policy
+    lang: en
+    expected_concept: InternalPolicy
+  - phrase: Internal Procedure
+    lang: en
+    expected_concept: InternalProcedure
+  - phrase: External Reference
+    lang: en
+    expected_concept: ExternalReference
+  - phrase: AIInterpretation
+    lang: en
+    expected_concept: AIInterpretation
+  - phrase: Answerability
+    lang: en
+    expected_concept: Answerability
+  - phrase: Answer With Citations
+    lang: en
+    expected_concept: AnswerWithCitations
+  - phrase: Document Version Ref
+    lang: en
+    expected_concept: DocumentVersionRef
+  - phrase: Knowledge Gap
+    lang: en
+    expected_concept: KnowledgeGap
+  - phrase: unanswered gap
+    lang: en
+    expected_concept: KnowledgeGap
+  - phrase: what is document
+    lang: en
+    expected_concept: Document
+  - phrase: what is policy
+    lang: en
+    expected_concept: Policy
+  - phrase: what is procedure
+    lang: en
+    expected_concept: Procedure
+  - phrase: what is directive
+    lang: en
+    expected_concept: Directive
+  - phrase: what is circular
+    lang: en
+    expected_concept: Circular
+  - phrase: what is contract
+    lang: en
+    expected_concept: Contract
+  - phrase: what is report
+    lang: en
+    expected_concept: Report
+  - phrase: what is document version
+    lang: en
+    expected_concept: DocumentVersion
+  - phrase: what is in force
+    lang: en
+    expected_concept: InForce
+  - phrase: what is superseded
+    lang: en
+    expected_concept: Superseded
+  - phrase: what is withdrawn
+    lang: en
+    expected_concept: Withdrawn
+  - phrase: what is clause
+    lang: en
+    expected_concept: Clause
+  - phrase: what is obligation
+    lang: en
+    expected_concept: Obligation
+  - phrase: what is prohibition
+    lang: en
+    expected_concept: Prohibition
+  - phrase: what is permission
+    lang: en
+    expected_concept: Permission
+  - phrase: what is recommendation
+    lang: en
+    expected_concept: Recommendation
+  - phrase: what is section
+    lang: en
+    expected_concept: Section
+  - phrase: what is knowledge space
+    lang: en
+    expected_concept: KnowledgeSpace
+  - phrase: what is access policy
+    lang: en
+    expected_concept: AccessPolicy
+  - phrase: what is classification level
+    lang: en
+    expected_concept: ClassificationLevel
+  - phrase: what is department
+    lang: en
+    expected_concept: Department
+  - phrase: what is language
+    lang: en
+    expected_concept: Language
+  - phrase: what is script
+    lang: en
+    expected_concept: Script
+  - phrase: what is acronym expansion
+    lang: en
+    expected_concept: AcronymExpansion
+  - phrase: what is ambiguity set
+    lang: en
+    expected_concept: AmbiguitySet
+  - phrase: what is answer claim
+    lang: en
+    expected_concept: AnswerClaim
+  - phrase: what is citation
+    lang: en
+    expected_concept: Citation
+  - phrase: what is conflict
+    lang: en
+    expected_concept: Conflict
+  - phrase: what is review status
+    lang: en
+    expected_concept: ReviewStatus
+  - phrase: what is source authority
+    lang: en
+    expected_concept: SourceAuthority
+  - phrase: what is official regulatory
+    lang: en
+    expected_concept: OfficialRegulatory
+  - phrase: what is internal policy
+    lang: en
+    expected_concept: InternalPolicy
+  - phrase: what is internal procedure
+    lang: en
+    expected_concept: InternalProcedure
+  - phrase: what is external reference
+    lang: en
+    expected_concept: ExternalReference
+  - phrase: what is aiinterpretation
+    lang: en
+    expected_concept: AIInterpretation
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

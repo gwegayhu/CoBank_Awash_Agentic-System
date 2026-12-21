@@ -1,0 +1,381 @@
+workflow_id: liquidity.forecast_cycle
+agent_id: liquidity_forecasting
+title: Liquidity Forecasting Cycle (Volume 8)
+version: 2
+ontology_release_ref: liquidity@2
+state_schema: contracts.LiquidityState
+state_keys:
+  - feed_stale
+  - inputs
+  - flows
+  - forecast
+  - intervals
+  - ladder
+  - stress
+  - prob_above_threshold
+  - options
+  - report
+  - verified
+  - repair_count
+budgets:
+  max_steps: 50
+  max_seconds: 120
+  max_tokens: 18000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: trigger_schedule_or_signal
+nodes:
+  - id: trigger_schedule_or_signal
+    label: Trigger (Schedule or Signal)
+    type: rule
+    reads: []
+    writes:
+      - feed_stale
+    ontology:
+      concepts_in:
+        - liquidity:ForecastRun
+      concepts_out:
+        - liquidity:ForecastRun
+    timeout_s: 30
+  - id: check_feed_freshness
+    label: Check Feed Freshness (Tri-State)
+    type: rule
+    reads:
+      - feed_stale
+    writes:
+      - feed_stale
+    ontology:
+      concepts_in:
+        - liquidity:FeedStatus
+      concepts_out:
+        - liquidity:FeedStatus
+    timeout_s: 30
+  - id: degraded_deterministic_path
+    label: Degraded Deterministic Path
+    type: rule
+    reads:
+      - feed_stale
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - liquidity:FeedStatus
+      concepts_out:
+        - liquidity:ForecastSummary
+    timeout_s: 30
+  - id: gather_inputs_fanout
+    label: Gather Inputs Fan-Out
+    type: fanout
+    reads:
+      - feed_stale
+    writes:
+      - inputs
+    ontology:
+      concepts_in:
+        - liquidity:Position
+      concepts_out:
+        - liquidity:Position
+        - liquidity:CashFlow
+    timeout_s: 30
+  - id: dedupe_cash_flows
+    label: Dedupe Cash Flows
+    type: rule
+    reads:
+      - inputs
+    writes:
+      - flows
+    ontology:
+      concepts_in:
+        - liquidity:CashFlow
+      concepts_out:
+        - liquidity:CashFlowKey
+    timeout_s: 30
+  - id: calendar_features
+    label: Gregorian & Ethiopian Calendar
+    type: rule
+    reads:
+      - flows
+    writes:
+      - flows
+    ontology:
+      concepts_in:
+        - liquidity:CalendarEvent
+      concepts_out:
+        - liquidity:CalendarEvent
+    timeout_s: 30
+  - id: model_ensemble_fanout
+    label: Model Ensemble (ETS/ARIMA/GBDT)
+    type: fanout
+    reads:
+      - flows
+    writes:
+      - forecast
+    ontology:
+      concepts_in:
+        - liquidity:ForecastModel
+      concepts_out:
+        - liquidity:ForecastRun
+    timeout_s: 30
+  - id: backtest_select_ensemble
+    label: Backtest & Select Ensemble
+    type: rule
+    reads:
+      - forecast
+    writes:
+      - forecast
+    ontology:
+      concepts_in:
+        - liquidity:ForecastRun
+      concepts_out:
+        - liquidity:BacktestResult
+    timeout_s: 30
+  - id: prediction_intervals
+    label: Compute P10 / P50 / P90
+    type: rule
+    reads:
+      - forecast
+    writes:
+      - intervals
+    ontology:
+      concepts_in:
+        - liquidity:BacktestResult
+      concepts_out:
+        - liquidity:PredictionInterval
+    timeout_s: 30
+  - id: gap_ladder
+    label: Compute Gap Ladder (calc.*)
+    type: tool
+    reads:
+      - intervals
+    writes:
+      - ladder
+    ontology:
+      concepts_in:
+        - liquidity:PredictionInterval
+      concepts_out:
+        - liquidity:GapLadder
+    timeout_s: 30
+    tool: calc.liquidity_gap_ladder
+  - id: stress_scenarios_fanout
+    label: Stress Scenarios Fan-Out
+    type: fanout
+    reads:
+      - ladder
+    writes:
+      - stress
+    ontology:
+      concepts_in:
+        - liquidity:Scenario
+      concepts_out:
+        - liquidity:StressResult
+    timeout_s: 30
+  - id: limit_comparison
+    label: Typed Limit Comparison
+    type: rule
+    reads:
+      - stress
+    writes:
+      - stress
+    ontology:
+      concepts_in:
+        - liquidity:Limit
+      concepts_out:
+        - liquidity:Limit
+    timeout_s: 30
+  - id: breach_probability
+    label: Breach Probability Check
+    type: router
+    reads:
+      - stress
+    writes:
+      - prob_above_threshold
+    ontology:
+      concepts_in:
+        - liquidity:StressResult
+      concepts_out:
+        - liquidity:SurvivalHorizon
+    timeout_s: 30
+  - id: generate_options_with_cost
+    label: Generate Mitigation Options
+    type: llm
+    reads:
+      - stress
+    writes:
+      - options
+    ontology:
+      concepts_in:
+        - liquidity:StressResult
+      concepts_out:
+        - liquidity:MitigationOption
+    timeout_s: 30
+  - id: publish_liquidity_warning_signal
+    label: Publish liquidity.warning
+    type: tool
+    reads:
+      - options
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - liquidity:MitigationOption
+      concepts_out:
+        - liquidity:WarningSignal
+    timeout_s: 30
+  - id: compose_report
+    label: Compose Forecast Report
+    type: rule
+    reads:
+      - options
+      - stress
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - liquidity:GapLadder
+      concepts_out:
+        - liquidity:ForecastSummary
+    timeout_s: 30
+  - id: verify
+    label: Verify Ordering & Ontology
+    type: verifier
+    reads:
+      - report
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - liquidity:ForecastSummary
+      concepts_out:
+        - liquidity:PredictionInterval
+    timeout_s: 30
+  - id: repair
+    label: Repair Once
+    type: rule
+    reads:
+      - verified
+      - repair_count
+    writes:
+      - report
+      - repair_count
+    ontology:
+      concepts_in:
+        - liquidity:ForecastSummary
+      concepts_out:
+        - liquidity:ForecastSummary
+    timeout_s: 30
+  - id: publish_audit
+    label: Publish Audit & Forecast
+    type: tool
+    reads:
+      - report
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - liquidity:ForecastSummary
+      concepts_out:
+        - liquidity:ForecastSummary
+    timeout_s: 30
+edges:
+  - from: trigger_schedule_or_signal
+    to: check_feed_freshness
+    kind: normal
+  - from: check_feed_freshness
+    to: degraded_deterministic_path
+    kind: error
+    when: state.feed_stale
+    label: stale critical feed
+  - from: check_feed_freshness
+    to: gather_inputs_fanout
+    kind: normal
+    when: not state.feed_stale
+    label: ok
+  - from: gather_inputs_fanout
+    to: dedupe_cash_flows
+    kind: normal
+  - from: dedupe_cash_flows
+    to: calendar_features
+    kind: normal
+  - from: calendar_features
+    to: model_ensemble_fanout
+    kind: normal
+  - from: model_ensemble_fanout
+    to: backtest_select_ensemble
+    kind: normal
+  - from: backtest_select_ensemble
+    to: prediction_intervals
+    kind: normal
+  - from: prediction_intervals
+    to: gap_ladder
+    kind: normal
+  - from: gap_ladder
+    to: stress_scenarios_fanout
+    kind: normal
+  - from: stress_scenarios_fanout
+    to: limit_comparison
+    kind: normal
+  - from: limit_comparison
+    to: breach_probability
+    kind: normal
+  - from: breach_probability
+    to: generate_options_with_cost
+    kind: normal
+    when: state.prob_above_threshold
+    label: yes
+  - from: breach_probability
+    to: compose_report
+    kind: normal
+    when: not state.prob_above_threshold
+    label: no
+  - from: generate_options_with_cost
+    to: publish_liquidity_warning_signal
+    kind: normal
+  - from: publish_liquidity_warning_signal
+    to: compose_report
+    kind: normal
+  - from: degraded_deterministic_path
+    to: compose_report
+    kind: normal
+  - from: compose_report
+    to: verify
+    kind: normal
+  - from: verify
+    to: repair
+    kind: loop
+    when: not state.verified and state.repair_count < 1
+    label: fail once
+  - from: repair
+    to: verify
+    kind: loop
+  - from: verify
+    to: needs_human
+    kind: error
+    when: not state.verified and state.repair_count >= 1
+    label: fail again
+  - from: verify
+    to: publish_audit
+    kind: normal
+    when: state.verified
+    label: pass
+  - from: publish_audit
+    to: forecast_published
+    kind: normal
+interrupts: []
+terminals:
+  - forecast_published
+  - needs_human
+guards:
+  max_loops:
+    repair: 2
+    verify: 3
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

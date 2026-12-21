@@ -1,0 +1,1034 @@
+namespace: orch
+labels:
+  - concept: Request
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Session
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Session
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Language
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Language
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Entity
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Entity
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ExecutionRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Execution Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Budget
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Budget
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Intent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Intent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LiveDataQuery
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Live Data Query
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DocumentQuery
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document Query
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ExternalInfoQuery
+    lang: en
+    script: Latn
+    label_type: pref
+    text: External Info Query
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ActionInitiation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Action Initiation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MixedRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mixed Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReportRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: InvestigationRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Investigation Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Domain
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Agent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Capability
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Capability
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Tool
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tool
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DataProduct
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Data Product
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Role
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Role
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Permission
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Permission
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ClassificationLevel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Classification Level
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Classification
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Classification
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Constraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TimeWindowConstraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Time Window Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ScopeConstraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Scope Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CurrencyConstraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Currency Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AsOfConstraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: As Of Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ClassificationCeiling
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Classification Ceiling
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LanguageConstraint
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Language Constraint
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ConstraintEcho
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Constraint Echo
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Handoff
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Handoff
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: HandoffEnvelope
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Handoff Envelope
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: HandoffField
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Handoff Field
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ChildResult
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Child Result
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Conflict
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Conflict
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AmbiguitySet
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ambiguity Set
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PlanTemplate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Plan Template
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PlanStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Plan Step
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Signal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Signal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SignalType
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Signal Type
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Artifact
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Artifact
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Briefing
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Briefing
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Memo
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Memo
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Case
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Case
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Proposal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Proposal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Report
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ApprovalPolicy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Approval Policy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AutonomyLevel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Autonomy Level
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: EscalationRule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Escalation Rule
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CalendarDate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Calendar Date
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_operations
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain operations
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_financial
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain financial
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_risk
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain risk
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_financial_crime
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain financial crime
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_customer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain customer
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_credit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain credit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_treasury
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain treasury
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_compliance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain compliance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_knowledge
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain knowledge
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_strategic
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain strategic
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_scam_defense
+    lang: en
+    script: Latn
+    label_type: pref
+    text: domain scam defense
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_reconciliation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: agent reconciliation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_scam_intake
+    lang: en
+    script: Latn
+    label_type: pref
+    text: agent scam intake
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_credit_assessment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: agent credit assessment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_liquidity_forecasting
+    lang: en
+    script: Latn
+    label_type: pref
+    text: agent liquidity forecasting
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_knowledge_retrieval
+    lang: en
+    script: Latn
+    label_type: pref
+    text: agent knowledge retrieval
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_liquidity_deterioration
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan liquidity deterioration
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_npl_increase_analysis
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan npl increase analysis
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_scam_surge_response
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan scam surge response
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_month_end_close
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan month end close
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_monthly_management_briefing
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan monthly management briefing
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: plan_policy_lookup
+    lang: en
+    script: Latn
+    label_type: pref
+    text: plan policy lookup
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: signal_settlement_forecast
+    lang: en
+    script: Latn
+    label_type: pref
+    text: signal settlement forecast
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: signal_scam_reported
+    lang: en
+    script: Latn
+    label_type: pref
+    text: signal scam reported
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: signal_liquidity_warning
+    lang: en
+    script: Latn
+    label_type: pref
+    text: signal liquidity warning
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ambiguity_exceptions
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ambiguity exceptions
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ambiguity_limit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ambiguity limit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ambiguity_position
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ambiguity position
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ambiguity_reference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ambiguity reference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_live_data
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent live data
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_document_policy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent document policy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_action_proposal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent action proposal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_scam_report
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent scam report
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_mixed
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent mixed
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: intent_clarify_needed
+    lang: en
+    script: Latn
+    label_type: pref
+    text: intent clarify needed
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: L0
+    lang: en
+    script: Latn
+    label_type: pref
+    text: L0
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: L1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: L1
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: L2
+    lang: en
+    script: Latn
+    label_type: pref
+    text: L2
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: L3
+    lang: en
+    script: Latn
+    label_type: pref
+    text: L3
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: public
+    lang: en
+    script: Latn
+    label_type: pref
+    text: public
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: internal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: internal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: confidential
+    lang: en
+    script: Latn
+    label_type: pref
+    text: confidential
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: restricted
+    lang: en
+    script: Latn
+    label_type: pref
+    text: restricted
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: scope_read
+    lang: en
+    script: Latn
+    label_type: pref
+    text: scope read
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: scope_propose
+    lang: en
+    script: Latn
+    label_type: pref
+    text: scope propose
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Request
+    lang: en
+    script: Latn
+    label_type: alt
+    text: user query
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Request
+    lang: en
+    script: Latn
+    label_type: alt
+    text: inbound prompt
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PlanTemplate
+    lang: en
+    script: Latn
+    label_type: alt
+    text: workflow template
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PlanTemplate
+    lang: en
+    script: Latn
+    label_type: alt
+    text: execution plan
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: HandoffEnvelope
+    lang: en
+    script: Latn
+    label_type: alt
+    text: handoff envelope
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ConstraintEcho
+    lang: en
+    script: Latn
+    label_type: alt
+    text: constraint acknowledgement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AmbiguitySet
+    lang: en
+    script: Latn
+    label_type: alt
+    text: ambiguous term group
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ambiguity_exceptions
+    lang: en
+    script: Latn
+    label_type: alt
+    text: exceptions ambiguity
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_treasury
+    lang: en
+    script: Latn
+    label_type: alt
+    text: treasury domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_operations
+    lang: en
+    script: Latn
+    label_type: alt
+    text: operations domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_scam_defense
+    lang: en
+    script: Latn
+    label_type: alt
+    text: scam defense domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_credit
+    lang: en
+    script: Latn
+    label_type: alt
+    text: credit domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: domain_knowledge
+    lang: en
+    script: Latn
+    label_type: alt
+    text: knowledge domain
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_reconciliation
+    lang: en
+    script: Latn
+    label_type: alt
+    text: recon agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_liquidity_forecasting
+    lang: en
+    script: Latn
+    label_type: alt
+    text: liquidity agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_scam_intake
+    lang: en
+    script: Latn
+    label_type: alt
+    text: scam intake agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_credit_assessment
+    lang: en
+    script: Latn
+    label_type: alt
+    text: credit agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: agent_knowledge_retrieval
+    lang: en
+    script: Latn
+    label_type: alt
+    text: knowledge agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Request
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ጥያቄ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Intent
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ዓላማ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Proposal
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የድርጊት ሀሳብ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ApprovalPolicy
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የማጽደቅ ፖሊሲ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Conflict
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ግጭት / ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: TimeWindowConstraint
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የጊዜ ገደብ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ClassificationCeiling
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የምስጢራዊነት ደረጃ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Request
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Gaaffii
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Intent
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Kaayyoo
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Proposal
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Yaada tarkaanfii
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ApprovalPolicy
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Imaammata mirkaneessaa
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Request
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ሕቶ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Proposal
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ሓሳብ ስጉምቲ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Request
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Codsi
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Proposal
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Soo jeedin tallaabo
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

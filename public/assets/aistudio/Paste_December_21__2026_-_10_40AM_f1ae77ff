@@ -1,0 +1,469 @@
+# VOLUME 8: PILOT SEEDS: ORCHESTRATOR + 5 PILOT AGENTS
+**Use with:** `07_WORKFLOWS_AND_ONTOLOGY_MASTER_PROMPT.md`. These are **starting points**, not finished artefacts. Convert each into `workflow.yaml` and ontology YAML files, then extend and test.
+**Conventions:** namespace prefixes `orch:`, `recon:`, `scamintake:`, `credit:`, `liquidity:`, `knowledge:`. `PROPOSED` = needs SME verification (standards anchors, local terms, translations, regulatory references). Node types: `tool | rule | llm | router | subgraph | human_gate | verifier | fanout | join | compensate`.
+**Pilot choice rationale:** five different workflow shapes across five domains: batch pipeline (Reconciliation), urgent conversational (Scam Intake), document pipeline with human review (Credit), scheduled forecasting with signals (Liquidity), retrieval with abstention (Knowledge). Swap any pilot by editing this file; the master prompt does not depend on the choice.
+
+---
+
+# PART 1. ORCHESTRATOR (`orch`)
+
+## 1.1 Workflow `orch.handle_request`
+```mermaid
+flowchart TD
+  A[intake] --> B[authz]
+  B -->|denied| T1([terminal: denied])
+  B --> C[session_context_language]
+  C --> D[intent_classify]
+  D --> E[resolve_entities_constraints]
+  E --> F{ambiguity_gate}
+  F -->|needs one question| G[ask_clarification]
+  G -->|answer received| E
+  F -->|clear| H[plan_select]
+  H --> I[plan_policy_check]
+  I -->|steps denied| J[limit_plan_record_limitations]
+  J --> K[dispatch_children]
+  I -->|ok| K
+  K --> L[collect_join]
+  L --> M[verify_children]
+  M --> N{conflict_or_gap}
+  N -->|conflict| O[surface_conflict]
+  N -->|gap and replans lt 2| P[replan]
+  P --> I
+  N -->|ok| Q[synthesize]
+  O --> Q
+  Q --> R[final_verify]
+  R -->|fail once| S[repair_once]
+  S --> R
+  R -->|fail again| T2([terminal: needs_human])
+  R -->|pass| U{approval_needed}
+  U -->|yes| V[human_gate]
+  U -->|no| W[respond]
+  V --> W
+  W --> X[audit_close]
+  X --> T3([terminal: complete])
+  L -.->|timeout or budget| Y[degraded_partial]
+  Y --> W
+  B -.->|kill switch| T4([terminal: halted])
+```
+
+| Node | Type | Logic / tools | Ontology binding | Failure edge |
+|---|---|---|---|---|
+| intake | rule | schema validation; execution_id; trace open | `orch:Request` | invalid → terminal `rejected` |
+| authz | rule | resolve roles/attributes/scopes via policy engine | `orch:Role`, `orch:Permission`, `orch:ClassificationLevel` | deny → terminal |
+| session_context_language | tool | load conversation state; language ID; script normalisation (G8) | `orch:Session`, `orch:Language` | missing → defaults, flag |
+| intent_classify | llm+rule | rules first; LLM only for ambiguous; `ontology.route_intent` | `orch:Intent` subclasses | low confidence → ambiguity gate |
+| resolve_entities_constraints | tool | `resolve_term`; extract time window, scope (branch/department), currency, as-of, classification ceiling | `orch:Constraint` subclasses; `orch:Entity` | unresolved entity → clarify |
+| ambiguity_gate | router | ask at most one question when ambiguity changes outcome (e.g., "exceptions" = reconciliation, compliance or fraud) | `orch:AmbiguitySet` | max 1 clarification, then best-effort with stated assumption |
+| plan_select | router | match `orch:PlanTemplate` by intent pattern; else bounded free planning constrained by capabilities | `orch:PlanTemplate`, `orch:PlanStep` | no template → free plan flagged |
+| plan_policy_check | rule | every step's agent, tool and data scope vs policy | `orch:Capability`, `orch:Tool` | denied steps removed, listed as limitations |
+| dispatch_children | fanout | create child executions with typed envelope (G2); constraint propagation; per-child budgets | `orch:Handoff` | child spawn error → mark step failed |
+| collect_join | join | wait with per-child timeout; merge to disjoint state keys | `orch:ChildResult` | timeout → partial |
+| verify_children | verifier | schema, claim-evidence, permission re-check; constraint-echo check | `orch:ConstraintEcho` | failure → repair or exclude child |
+| conflict_or_gap | router | compare child claims; detect missing evidence | `orch:Conflict` | — |
+| replan | llm+rule | add steps for gaps; max 2 replans | — | exceed → partial |
+| surface_conflict | rule | present both positions with evidence; never choose silently | `orch:Conflict` | — |
+| synthesize | llm | executive/reporting agent or direct; claims linked to evidence | `orch:Artifact` | — |
+| final_verify | verifier | numeric recompute; citations; guardrails; ontology `validate_output` | all | one repair then `needs_human` |
+| approval_needed / human_gate | router / human_gate | proposals present or escalation rules fire; maker-checker; SLA | `orch:ApprovalPolicy` | timeout → escalate |
+| respond / audit_close | tool | deliver; write audit, evidence, ontology release IDs | `orch:ExecutionRecord` | — |
+| degraded_partial | rule | deterministic-only or partial results with `degraded=true` | — | — |
+
+**Guards:** `max_children=8`, `max_depth=2`, cycle detection by `(agent, task_hash)`, per-request budget; kill switch checked at every node; forbid `action.execute_*`.
+**Reference plan templates (as graph facts):** `liquidity_deterioration_explanation`, `npl_increase_analysis`, `scam_surge_response`, `month_end_close_readiness`, `monthly_management_briefing`.
+
+## 1.2 Ontology `orch`
+**Classes**
+- `Request`, `Session`, `Language`, `Entity`, `ExecutionRecord`, `Budget`.
+- `Intent` → `LiveDataQuery`, `DocumentQuery`, `ExternalInfoQuery`, `ActionInitiation`, `MixedRequest`, `ReportRequest`, `InvestigationRequest`.
+- `Domain` (individuals: Operations, Financial, Risk, FinancialCrime, Customer, Credit, Treasury, Compliance, Knowledge, Strategic, ScamDefense).
+- `Agent`, `Capability`, `Tool` (attr `scope ∈ {read, propose}`), `DataProduct`, `Role`, `Permission`, `ClassificationLevel` (Public, Internal, Confidential, Restricted).
+- `Constraint` → `TimeWindowConstraint`, `ScopeConstraint` (branch, department, tenant), `CurrencyConstraint`, `AsOfConstraint`, `ClassificationCeiling`, `LanguageConstraint`.
+- `ConstraintEcho`, `Handoff`, `HandoffField`, `ChildResult`, `Conflict`, `AmbiguitySet`.
+- `PlanTemplate`, `PlanStep`, `Signal`, `SignalType`, `Artifact` → `Briefing`, `Memo`, `Case`, `Proposal`, `Report`.
+- `ApprovalPolicy`, `AutonomyLevel` (L0 to L3; **no L4 individual**), `EscalationRule`.
+
+**Object properties (examples)**
+`Intent routesTo Domain` · `Agent inDomain Domain` · `Agent hasCapability Capability` · `Agent usesTool Tool` · `Agent readsDataProduct DataProduct` · `Agent publishesSignal SignalType` · `Agent consumesSignal SignalType` · `Agent handsOffTo Agent (via Handoff)` · `Tool requiresPermission Permission` · `PlanTemplate appliesToIntentPattern Intent` · `PlanTemplate hasStep PlanStep` · `PlanStep invokesAgent Agent` · `PlanStep dependsOn PlanStep` · `PlanStep parallelWith PlanStep` · `Constraint mustPropagateTo Agent` · `Role mayAccess DataProduct` · `Request hasConstraint Constraint` · `ExecutionRecord usedOntologyRelease Release`.
+**Datatype properties:** `Agent.autonomyLevel`, `Agent.version`, `Agent.owner`, `Tool.costUnits`, `Tool.safeToRetry`, `Budget.maxSteps/maxSeconds/maxTokens/maxCost`, `PlanStep.timeoutSeconds`.
+
+**Constraints (block unless marked)**
+1. Every `Agent` has ≥ 1 `Capability`, an `owner`, and an `autonomyLevel ≤ 3`.
+2. No `Agent usesTool Tool` where `Tool.scope` is not in {read, propose}.
+3. `PlanTemplate` steps form a DAG; every step invokes exactly one agent; every agent in a plan is active.
+4. Every `HandoffField` has an approved crosswalk to the receiving agent's interface; unmapped → fail closed.
+5. Every `ActionInitiation` intent must route to a plan whose terminal includes a human gate.
+6. Constraints extracted from the request **must** appear in each child's `ConstraintEcho` (time window, scope, currency, as-of, classification ceiling).
+7. `ClassificationCeiling` of a child ≤ the requesting user's clearance (warn at design, block at runtime).
+8. `AmbiguitySet` members for ambiguous words (e.g., "exceptions", "limit", "position", "reference") list the competing concepts and the disambiguating context.
+
+**Standards anchors (PROPOSED):** BIAN service-domain families for orchestration-level categories (e.g., customer case, fraud, credit, treasury) to be mapped by an architect; ISO 639 for languages; ISO 15924 for scripts.
+**Local extensions:** the five supported languages with scripts (Ethiopic, Latin); Ethiopian and Gregorian calendar as `AsOfConstraint` formats; local rail and regulator names as `DataProduct`/`Entity` individuals **after** SME confirmation.
+
+**Competency questions (all executable)**
+1. Which agents can fulfil `LiveDataQuery` in the Treasury domain, and which permissions are needed?
+2. Which plan templates apply to "explain liquidity deterioration", and in what order do steps run?
+3. Which steps of template X can run in parallel?
+4. Which tools does agent A use that require `propose` scope?
+5. Which agents consume `SettlementForecast` signals and which agents publish them?
+6. For intent I and role R, which data products are permitted?
+7. Which constraints must be propagated to agent A for request type T?
+8. Which handoff fields between agents A and B lack an approved crosswalk?
+9. What are the ambiguity sets for the word "exceptions"?
+10. Which agents have autonomy level 3 and what actions are allowed?
+11. Which plan steps would be removed for a user without permission P?
+12. Which executions used ontology release N for routing?
+
+---
+
+# PART 2. RECONCILIATION AGENT (`recon`) (Domain: Operations)
+
+## 2.1 Workflow `recon.run_batch`
+```mermaid
+flowchart TD
+  A[ingest_validate] -->|bad control totals or schema| Q([terminal: quarantined])
+  A --> B[normalise]
+  B --> C[dedupe_within_source]
+  C --> D[block_candidates]
+  D --> E[match_pass_loop]
+  E -->|next pass| E
+  E --> F[auto_accept_policy]
+  F --> G[classify_unmatched]
+  G --> H[explain_breaks]
+  H --> I[create_exceptions]
+  I --> J[propose_journals]
+  J --> K{proposals_exist}
+  K -->|yes| L[human_gate_maker_checker]
+  K -->|no| M[report]
+  L --> M
+  M --> N[verify]
+  N -->|fail once| O[repair]
+  O --> N
+  N -->|fail again| P([terminal: needs_human])
+  N -->|pass| R[publish_signals_audit]
+  R --> S([terminal: report_ready])
+  H -.->|llm unavailable| T[template_explanations]
+  T --> I
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| ingest_validate | tool | file hash idempotency; control totals; schema | `recon:Batch`, `recon:ControlTotal` |
+| normalise | rule | Decimal amounts; sign convention; timezone; reference cleansing by `ReferenceType`; date typing | `recon:NormalisedRecord`, `recon:ReferenceType`, `recon:DateType` |
+| dedupe_within_source | rule | exact and near-duplicate keys | `recon:DuplicatePosting` |
+| block_candidates | rule | date window, amount bucket, channel | `recon:BlockingKey` |
+| match_pass_loop | rule | passes P1..P7, each writes pass, score, rule version | `recon:MatchPass` subclasses |
+| auto_accept_policy | rule | config: only configured passes above threshold; reversible | `recon:AutoMatched` |
+| classify_unmatched | rule+ml | closed break classes with evidence | `recon:Break` subclasses |
+| explain_breaks | llm | glossary slice; timeline from `data.query_*`; first divergence | `recon:Timeline`, `recon:Resolution` |
+| create_exceptions | tool | priority, assignment, SLA | `recon:Exception` |
+| propose_journals | tool | `action.propose_journal` only | `recon:ProposedJournal` |
+| human_gate_maker_checker | human_gate | role `recon_checker`; SLA; escalation | `orch:ApprovalPolicy` |
+| verify | verifier | match-group sums; counts; ontology `validate_output` | all |
+**Separate workflows:** `recon.learn_rules` (weekly; proposals only), `recon.predict_at_risk` (before cut-off), `recon.cluster_root_causes`.
+
+## 2.2 Ontology `recon`
+**Classes:** `ReconciliationProfile`; `SourceSystem` (individuals: CoreBanking, Switch, WalletProvider, RTGS, NostroStatement, ATMPOSSettlement, GeneralLedger; concrete names such as T24, EthSwitch, NBE RTGS, CBE Birr as **individuals after confirmation**); `SourceRecord` → `LedgerEntry`, `SwitchRecord`, `WalletRecord`, `SettlementRecord`, `StatementLine`; `Batch`, `ControlTotal`, `NormalisedRecord`; `MatchPass` → `ExactPass`, `ReferenceFuzzyPass`, `ToleranceBasedPass`, `FeeAdjustedPass`, `OneToManyPass`, `ManyToOnePass`, `ManyToManyPass`, `ReversalPairPass`; `MatchGroup`; `Match` with state enum `ProposedMatch | AutoMatched | ConfirmedMatch | RejectedMatch`; `Break` → `TimingDifference`, `MissingLegLeft`, `MissingLegRight`, `AmountMismatch`, `FeeDifference`, `DuplicatePosting`, `ReversalPending`, `WrongReference`, `CurrencyMismatch`, `CutoffDifference`, `SuspectedSystemFailure`, `UnknownBreak`; `Exception`, `Resolution`, `ProposedJournal`, `Tolerance` (kind enum `Absolute | BasisPoints`), `ReferenceType` (`SwitchRRN`, `CoreTransactionRef`, `WalletTransactionId`, `NarrativeText`), `DateType` (`ValueDate`, `BookingDate`, `SettlementDate`, `SourceTimestamp`), `AgeingBucket`, `RootCauseCluster`, `SystemicIssue`, `RuleChangeRequest`, `SLA`, `Timeline`.
+**Object properties:** `Match matchesRecord SourceRecord (≥2)`; `Match usedPass MatchPass`; `Break concernsRecord SourceRecord (≥1)`; `Break classifiedAs BreakClass`; `Exception about Break`; `Exception assignedTo Team`; `Resolution resolves Exception`; `ProposedJournal proposedFor Resolution`; `SourceRecord hasReference (ReferenceType)`; `SourceRecord hasDate (DateType)`; `Batch fromSource SourceSystem`; `RuleChangeRequest derivedFrom Resolution (≥ N distinct)`.
+**Datatype properties:** `amount` (Decimal, currency required), `sign ∈ {Debit, Credit}`, `score` (0..1), `ruleVersion`, `toleranceValue` + `toleranceKind`, `ageDays`, `controlTotalCount`, `controlTotalValue`.
+**Constraints**
+1. A `Tolerance` must carry `kind`, `value`, and currency (if absolute).
+2. `Match` state is exclusive; allowed transitions: `ProposedMatch→ConfirmedMatch|RejectedMatch`; `AutoMatched→RejectedMatch` (reversal); **no transition to any "posted" state**.
+3. Auto-acceptance is allowed only for passes listed in configuration with measured false-match rate under the configured limit.
+4. All records in a match group share currency unless an FX rule is attached.
+5. For one-to-one and tolerance matches, sums equal within tolerance; one-to-many sums equal within tolerance.
+6. A `Break` must reference ≥ 1 record and exactly one primary class.
+7. A `ProposedJournal` has `requiresApproval = true`, balanced debits and credits, and narrative with evidence IDs.
+8. A `RuleChangeRequest` requires ≥ N distinct resolvers and holdout validation evidence.
+9. `ReferenceType` must be recorded on every reference field; comparison across different types is a block (e.g., comparing `SwitchRRN` to `NarrativeText`).
+**"Not to be confused with" pairs:** `ValueDate` vs `BookingDate` vs `SettlementDate`; `ProposedMatch` vs `AutoMatched` vs `ConfirmedMatch`; `Break` vs `Exception`; `AmountMismatch` vs `FeeDifference`; `Tolerance(Absolute)` vs `Tolerance(BasisPoints)`.
+**Standards anchors (PROPOSED):** BIAN reconciliation- and payment-related service-domain candidates; ISO 20022 payment status and reference elements for `ReferenceType`; ISO 4217 for currencies (ETB and others); ISO 8601 for timestamps.
+**Local extensions:** Ethiopian calendar-aware date parsing for source files that carry local dates; cut-off times and holidays per rail from SME; local rail names and codes; ETB conventions.
+**Labels:** `en` for all; `am/om/ti/so` drafts for staff-facing break classes (`machine_draft`) pending review.
+**Interface:** exports `Break`, `AgedUnmatchedItem`, `SystemicIssue`, `ProposedJournal`, `ReconSummary`; imports `Constraint` set from orchestrator (time window, scope, as-of), `Clause` for reconciliation SOP citations (from `knowledge`).
+**Competency questions:** 1. Which breaks are older than N days by class and source pair? 2. Which passes produced auto-accepted matches this week and what was each pass's override rate? 3. Which match groups have unequal sums? 4. Which exceptions have no owner? 5. Which proposals await approval beyond SLA? 6. Which reference types were compared across sources? 7. Which breaks are `TimingDifference` with counterpart expected by date D? 8. Which systemic issues explain more than X% of unmatched value? 9. Which tolerances are expressed in basis points for rail R? 10. Which records had date type converted? 11. Which rule-change requests have fewer than N resolvers? 12. What are all state transitions of match M?
+
+---
+
+# PART 3. SCAM INTAKE AND TRIAGE AGENT (`scamintake`) (Domain 11)
+
+## 3.1 Workflow `scamintake.handle_report`
+```mermaid
+flowchart TD
+  A[receive_message] --> B[sanitise_untrusted_text]
+  B --> C[language_script_detect]
+  C --> D[urgency_classify]
+  D -->|funds_moving_now or credentials_shared| E[urgent_containment]
+  D -->|other states| F[guided_evidence_loop]
+  E --> F
+  E --> E1[create_P1_case_signal]
+  F --> G{evidence_complete_or_max_turns}
+  G -->|no| F
+  G -->|yes| H[extract_validate_fields]
+  H --> I[dedupe_link_campaign]
+  I --> J{restriction_requested_or_recommended}
+  J -->|yes| K[verify_identity_authenticated_channel]
+  K -->|verified| L[propose_restriction]
+  L --> M[human_gate_maker_checker]
+  K -->|not verified| N[offer_callback_step_up]
+  J -->|no| O[reply_from_template]
+  M --> O
+  N --> O
+  O --> P[handoff_to_downstream_agents]
+  P --> Q[verify_audit]
+  Q --> R([terminal: report_filed])
+  E1 -.-> P
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| sanitise_untrusted_text | rule | strip markup; isolate in untrusted block; length cap | `scamintake:ReportText` |
+| language_script_detect | rule+ml | language ID; Ethiopic vs Latin script; code-mix flag | `scamintake:Language`, `Script` |
+| urgency_classify | rule+llm | closed enum states; **re-ask rule** when ambiguous between moving-now and sent | `scamintake:ReportState` |
+| urgent_containment | tool | present urgent path; request step-up; callback; `case.create` P1; publish `scam.reported` | `scamintake:ContainmentAction`, `PriorityLevel` |
+| guided_evidence_loop | llm+tool | one question at a time; short sentences; approved question bank; max turns | `scamintake:EvidenceItem`, `QuestionTemplate` |
+| extract_validate_fields | rule | phone/amount/time/account validators; indicators | `scamintake:Indicator` subclasses |
+| dedupe_link_campaign | tool | match indicators to existing campaigns/cases | `scamintake:Campaign`, `Typology` |
+| verify_identity_authenticated_channel | tool | restrictions only via authenticated channel | `scamintake:VerificationMethod` |
+| propose_restriction | tool | `action.propose_hold/restriction` | `scamintake:ContainmentAction` |
+| reply_from_template | tool | approved template ID in the customer's language; only `approved` labels | `scamintake:ApprovedTemplate` |
+| handoff_to_downstream_agents | tool | signals to pattern intelligence, mule tracing, intervention, victim support | `scamintake:Handoff` |
+**Guards:** never request PIN/OTP/password (negative constraint); max turns CONFIG; resume after disconnect from checkpoint; degraded path = fixed menu in USSD/SMS.
+
+## 3.2 Ontology `scamintake`
+**Classes:** `ScamReport`; `ReportChannel` (individuals: App, USSD, SMS, CallCentre, Branch, AgentOutlet, ChatBot); `ReportState` (`FundsMovingNow | FundsSentRecently | NoMoneyLost | CredentialsShared | DeviceCompromised`); `Typology` (BankImpersonation, MobileMoneyImpersonation, OTPHarvesting, WrongTransferReturn, SIMSwap, FakeAgent, InvestmentScam, LoanFeeScam, JobScam, RomanceScam, PhishingLink, RemoteAccessApp, FakeApp, EmployeeImpersonation, MuleRecruitment, **validate list against the bank's cases**); `PressureTactic` (Authority, Urgency, Fear, Greed, TrustReciprocity, Secrecy); `Indicator` → `PhoneNumber`, `URL`, `AccountNumber`, `WalletId`, `SenderId`, `AppId`, `ScriptPhrase`; `EvidenceItem` → `Screenshot`, `Transcript`, `CallLog`; `Customer`, `Victim`, `Payee`, `Payment`; `Case`, `Campaign`; `PriorityLevel` (P1..P4); `ContainmentAction` (StepUpPrompt, ChannelFreezeRequest, CallbackRequest, PaymentHold); `VerificationMethod`; `VulnerabilityFlag`; `ApprovedTemplate`; `QuestionTemplate`; `Language`, `Script`; `Playbook`.
+**Object properties:** `ScamReport hasState ReportState`; `ScamReport viaChannel ReportChannel`; `ScamReport mentionsIndicator Indicator`; `ScamReport suggestsTypology Typology (confidence)`; `ScamReport usesPressure PressureTactic`; `ScamReport linkedToCase Case`; `Case partOfCampaign Campaign`; `ContainmentAction requires VerificationMethod`; `ApprovedTemplate inLanguage Language`; `ApprovedTemplate forTypology Typology`.
+**Datatype properties:** `amount` (Decimal + currency), `reportedAt`, `incidentAt`, `elapsedMinutes`, `phoneE164` (pattern), `urlHost`, `confidence`.
+**Constraints**
+1. `ReportState` is mandatory; if `FundsMovingNow` or `CredentialsShared` then `PriorityLevel = P1` and containment must start within the configured SLA.
+2. `ChannelFreezeRequest` and `PaymentHold` require an authenticated `VerificationMethod`; otherwise only `CallbackRequest`/`StepUpPrompt` allowed.
+3. **Negative:** no outgoing message may contain a request for `PIN`, `OTP`, `Password`, or full card number; messages must come from `ApprovedTemplate` with validated variables.
+4. Only `approved` labels and templates may be shown to customers; `machine_draft` language content is blocked.
+5. Typology assignments carry confidence; `unknown` is allowed; no forced classification.
+6. `Indicator` values validate by pattern (phone format, URL host, account format).
+7. A `Case` merge requires a deterministic key or human confirmation.
+8. `VulnerabilityFlag` changes handling (human call-back) but never access.
+**"Not to be confused with":** `FundsSentRecently` vs `FundsMovingNow`; `ScamReport` vs `Complaint` vs `FraudAlert`; `Victim` vs `Mule` (a mule can also be a victim); `StepUpPrompt` vs `PaymentHold`.
+**Standards anchors (PROPOSED):** FATF/AML typology references for typology labels; BIAN fraud-detection and customer-case service-domain candidates; ISO 3166/639/15924; E.164 for phone numbers.
+**Local extensions:** Ethiopian phone number formats; local mobile-money and rail names as individuals after confirmation; USSD message length limits; code-mixed Amharic in Latin script as a recognised input pattern; five languages with native-reviewed approved templates.
+**Interface:** exports `ScamReport(state, typology, indicators, amount, language, priority)`, `Case`, `Indicator` list, `ContainmentAction` taken; imports `Constraint` set (language, scope) from orchestrator; imports `ApprovedTemplate` catalogue (from `safety_communication` later).
+**Competency questions:** 1. Which open P1 cases lack a containment action within SLA? 2. Which reports mention indicator X across channels? 3. Which reports are in state `CredentialsShared` and what actions were taken? 4. Which templates are approved in language L for typology T? 5. Which reports were classified `unknown` and why? 6. Which restrictions were proposed without authenticated verification (must be none)? 7. Which campaigns link ≥ N cases in 24 h? 8. Which customers are flagged vulnerable and had no human contact? 9. Which reports had code-mixed text and how were they classified? 10. Which messages sent contained prohibited requests (must be none)? 11. Which reports were duplicates? 12. What is the median time from report to first containment action by channel?
+
+---
+
+# PART 4. CREDIT ASSESSMENT AGENT (`credit`) (Domain 6)
+
+## 4.1 Workflow `credit.assess_application`
+```mermaid
+flowchart TD
+  A[intake_pack] --> B[completeness_check]
+  B -->|missing items| C[request_documents]
+  C --> D[human_gate_wait_for_documents]
+  D --> B
+  B -->|complete| E[process_documents_fanout]
+  E --> F[validate_statements]
+  F -->|failures| G[flag_for_human_verification]
+  G --> H[human_gate_field_review]
+  H --> F
+  F -->|ok| I[spread_to_template]
+  I --> J[compute_ratios]
+  I --> K[bank_statement_analytics]
+  J --> L[policy_check]
+  K --> L
+  L --> M[advisory_score_and_stress]
+  M --> N[structure_options]
+  N --> O[draft_memo]
+  O --> P[verify]
+  P -->|fail once| Q[repair]
+  Q --> P
+  P -->|fail again| R([terminal: needs_human])
+  P -->|pass| S[human_gate_credit_analyst_review]
+  S --> T[route_to_delegated_authority]
+  T --> U([terminal: memo_ready])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| completeness_check | rule | product checklist (config) | `credit:DocumentRequirement` |
+| process_documents_fanout | fanout | OCR, table reconstruction, type detection per document; confidence per field | `credit:Document` subclasses, `credit:ConfidenceScore` |
+| validate_statements | rule | footing; balance equation; period continuity; retained-earnings roll-forward; cash-flow to balance cash | `credit:ValidationCheck` subclasses |
+| spread_to_template | rule | mapping dictionary; unmapped queue | `credit:SpreadingTemplate`, `MappedLineItem` |
+| compute_ratios | tool (`calc.*`) | formula text, inputs used | `credit:Ratio` subclasses |
+| bank_statement_analytics | tool | turnover, balances, counterparties, revenue-to-turnover check | `credit:CashflowObservation` |
+| policy_check | rule | `docs.get_clause`; clause-level pass/fail/exception | `credit:PolicyClause`, `PolicyRule`, `Deviation` |
+| advisory_score_and_stress | tool | `ml.score_credit` (advisory only) and config scenarios | `credit:RiskRating`, `StressScenario` |
+| structure_options | rule+tool | alternatives with computed DSCR/LTV | `credit:FacilityOption` |
+| draft_memo | llm | sections from verified tables; exceptions, risks, mitigants, conditions precedent | `credit:CreditMemo`, `MemoSection` |
+| human_gate_credit_analyst_review | human_gate | analyst edits; sign-off | `orch:ApprovalPolicy` |
+| route_to_delegated_authority | rule | delegation matrix | `credit:DelegationAuthority` |
+**No node can approve or decline.** The terminal is `memo_ready`.
+
+## 4.2 Ontology `credit`
+**Classes:** `Application`; `Applicant` → `IndividualApplicant`, `CorporateApplicant`, `GroupMember`; `Facility` (TermLoan, Overdraft, TradeFinance, WorkingCapitalLine… **align to the bank's product catalogue**); `FinancialStatement` → `BalanceSheet`, `IncomeStatement`, `CashFlowStatement`; `StatementPeriod` (with `fiscalYearBasis`); `LineItem`, `MappedLineItem`, `SpreadingTemplate`; `Unit` (Units, Thousands, Millions), `Currency`; `ValidationCheck` → `FootingCheck`, `BalanceEquationCheck`, `PeriodContinuityCheck`, `RetainedEarningsRollforwardCheck`, `CashFlowToBalanceCashCheck`; `Ratio` → `LiquidityRatio`, `LeverageRatio`, `CoverageRatio` (DSCR, ICR), `ProfitabilityRatio`, `EfficiencyRatio`; `Document` → `BankStatementDoc`, `TaxCertificate`, `TradeLicence`, `AuditedAccounts`, `CollateralDoc`, `IdentityDoc`; `ConfidenceScore`; `PolicyClause` (attrs: `modality ∈ {Must, Should, May, MustNot}`, `policyVersion`, `effectiveFrom/To`); `PolicyRule`; `Deviation`; `Collateral`; `Guarantor`; `StressScenario`; `RiskRating` (advisory); `CreditMemo`, `MemoSection`; `DelegationAuthority`; `RelatedPartyTransaction`; `CashflowObservation`; `FacilityOption`.
+**Object properties:** `Application forApplicant Applicant`; `Application requests Facility`; `Application hasDocument Document`; `Document yieldsStatement FinancialStatement`; `FinancialStatement hasPeriod StatementPeriod`; `FinancialStatement hasLineItem LineItem`; `LineItem mappedTo MappedLineItem`; `Ratio computedFrom MappedLineItem (≥1)`; `PolicyRule derivedFrom PolicyClause`; `Deviation violates PolicyRule`; `CreditMemo cites PolicyClause`; `CreditMemo includes MemoSection`; `Facility securedBy Collateral`.
+**Datatype properties:** `amount` (Decimal), `unit`, `currency`, `periodStart/End`, `confidence`, `formulaText`, `ratioValue`, `valuationDate`, `valuationCurrency`.
+**Constraints**
+1. All line items of a statement share one `Unit` and `Currency`; a mismatch is blocked.
+2. `BalanceEquationCheck`: assets = liabilities + equity within configured tolerance, else statement flagged.
+3. A `Ratio` requires all declared inputs; denominators ≠ 0; negative equity handled by explicit rule.
+4. Periods must be contiguous for trend ratios; fiscal-year basis must match across statements (Ethiopian fiscal-year convention **to be confirmed**).
+5. Every memo claim has ≥ 1 evidence ID; every policy statement cites `PolicyClause` with version and effective date valid at the application date.
+6. `RiskRating` is **advisory**; no property or state value exists for "approved" or "declined" on this agent's output.
+7. Fields below confidence threshold must be human-verified before use in a ratio.
+8. `Collateral` requires `valuationDate`, `valuationCurrency`, valuer identifier; coverage uses haircut table version.
+9. `RelatedPartyTransaction` must be disclosed in the memo when detected.
+**"Not to be confused with":** `DSCR` vs `ICR`; `Revenue` (statement) vs `Turnover` (bank account credits); `Net profit` vs `Operating cash flow`; `Policy exception` vs `Deviation noted by RM`; `Collateral value` vs `Forced-sale value`.
+**Standards anchors (PROPOSED):** FIBO loan, business-entity and financial-instrument concepts for `Facility`, `Applicant`, `Collateral`; IFRS 9 concepts where staging links; ISO 4217; BIAN credit-assessment-related service-domain candidates.
+**Local extensions:** ETB and multi-currency lines; Ethiopian fiscal-year handling; local licence and tax certificates as document types (**confirm names and fields with the credit team**); local collateral registration terms; relevant NBE credit directive references **to be verified by compliance**.
+**Interface:** exports `CreditMemo`, `Deviation[]`, `RatioSet`, `ExposureSummary`; imports `Clause` (from `knowledge`), `Constraint` set (from orchestrator), `ExposureAggregate` (from portfolio agents later).
+**Competency questions:** 1. Which line items were unmapped in application A? 2. Which validation checks failed and on which pages? 3. Which ratios were computed from low-confidence fields? 4. Which policy clauses were violated, with version and effective date? 5. Which memo claims lack evidence (must be none)? 6. Which statements use different units or currencies? 7. Which applications have collateral with stale valuations? 8. Which deviations require escalation to authority X? 9. Which related-party transactions were detected? 10. Which stress scenarios drop DSCR below the policy minimum? 11. Which fields were human-corrected and by whom? 12. Which applications are missing required documents by product?
+
+---
+
+# PART 5. LIQUIDITY FORECASTING AGENT (`liquidity`) (Domain 7)
+
+## 5.1 Workflow `liquidity.forecast_cycle`
+```mermaid
+flowchart TD
+  A[trigger_schedule_or_signal] --> B[check_feed_freshness]
+  B -->|stale critical feed| C[degraded_deterministic_path]
+  B -->|ok| D[gather_inputs_fanout]
+  D --> E[dedupe_cash_flows]
+  E --> F[calendar_features]
+  F --> G[model_ensemble_fanout]
+  G --> H[backtest_select_ensemble]
+  H --> I[prediction_intervals]
+  I --> J[gap_ladder]
+  J --> K[stress_scenarios_fanout]
+  K --> L[limit_comparison]
+  L --> M[breach_probability]
+  M --> N{probability_above_threshold}
+  N -->|yes| O[generate_options_with_cost]
+  N -->|no| P[compose_report]
+  O --> Q[publish_liquidity_warning_signal]
+  Q --> P
+  C --> P
+  P --> R[verify]
+  R -->|fail once| S[repair]
+  S --> R
+  R -->|fail again| T([terminal: needs_human])
+  R -->|pass| U[publish_audit]
+  U --> V([terminal: forecast_published])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| check_feed_freshness | rule | per-feed max age; tri-state `unknown` | `liquidity:FeedStatus` |
+| gather_inputs_fanout | fanout | positions, maturities, loan flows, settlements (signals), deposit behaviour, cash needs, committed lines | `liquidity:Position`, `CashFlow` subclasses |
+| dedupe_cash_flows | rule | key = source id + date + amount | `liquidity:CashFlowKey` |
+| calendar_features | rule | Gregorian and Ethiopian calendar events, holidays, pay days | `liquidity:CalendarEvent` |
+| model_ensemble_fanout | fanout | ETS, ARIMA, gradient boosting with drivers; seeds | `liquidity:ForecastModel`, `ForecastRun` |
+| backtest_select_ensemble | rule | rolling-origin metrics | `liquidity:BacktestResult` |
+| prediction_intervals | rule | P10/P50/P90 | `liquidity:PredictionInterval` |
+| gap_ladder / stress_scenarios_fanout | tool | `calc.liquidity_gap_ladder`; scenario parameters from config | `liquidity:GapLadder`, `Scenario`, `StressResult` |
+| limit_comparison | rule | limits typed with source and effective date | `liquidity:Limit` |
+| generate_options_with_cost | tool+llm | options as recommendations, costs computed | `liquidity:MitigationOption` |
+| publish_liquidity_warning_signal | tool | `liquidity.warning` with drivers | `liquidity:WarningSignal` |
+
+## 5.2 Ontology `liquidity`
+**Classes:** `Position` → `CashPosition`, `NostroBalance`, `CentralBankAccountBalance`; `CashFlow` → `Inflow`, `Outflow` with `FlowNature ∈ {Scheduled, Behavioural, OneOff}`; `CashFlowSource` (MaturingDeposit, MaturingPlacement, LoanRepayment, LoanDisbursement, SettlementFlow, PayDayFlow, TaxPayment, CashReplenishment); `PendingSettlementItem`; `TimeBucket` (Intraday hourly, T+1..T+7, 30d, 90d); `Horizon`; `ForecastModel`; `ForecastRun`; `BacktestResult`; `PredictionInterval`; `Limit` (attr `limitType ∈ {Regulatory, Internal, Buffer}`, `source`, `effectiveFrom`); `Scenario` (DepositRunoff, FundingLineLoss, SettlementDelay, CorrespondentOutage); `StressResult`; `GapLadder`; `SurvivalHorizon`; `MitigationOption`; `CalendarEvent` (Gregorian, Ethiopian); `DepositClass` (Core, Volatile); `FeedStatus` (Fresh, Stale, Unknown); `WarningSignal`.
+**Object properties:** `CashFlow fromSource CashFlowSource`; `CashFlow inBucket TimeBucket`; `ForecastRun usesModel ForecastModel`; `ForecastRun producesInterval PredictionInterval`; `Scenario appliesTo ForecastRun`; `StressResult for Scenario`; `Limit comparedWith GapLadder`; `MitigationOption addresses WarningSignal`; `CashFlow influencedBy CalendarEvent`.
+**Datatype properties:** `amount`, `currency`, `valueDate`, `bookingDate` (distinct), `p10/p50/p90`, `breachProbability`, `optionCost`, `mape/mase`, `seed`.
+**Constraints**
+1. `Limit` must have `limitType`, `source`, `effectiveFrom`; no hard-coded limit values in code.
+2. No double counting: unique `(sourceId, valueDate, amount)` per cash flow.
+3. Interval ordering: `p10 ≤ p50 ≤ p90`; horizons consistent with bucket definitions.
+4. `valueDate` is used for liquidity timing; `bookingDate` only for reconciliation reference.
+5. Missing feed must be `FeedStatus = Unknown`, never treated as zero.
+6. Every forecast declares model set, backtest metrics, assumptions and seed; reproducible given same inputs.
+7. Currency conversions declare rate source and timestamp.
+8. `MitigationOption` is a recommendation; no state value implies execution.
+9. A `Scenario` must have versioned parameters (immutable once used).
+**"Not to be confused with":** `Regulatory limit` vs `Internal limit` vs `Buffer`; `Core` vs `Volatile` deposit; `Value date` vs `Booking date`; `Expected settlement` vs `Settled`; `Intraday` vs `T+1`.
+**Standards anchors (PROPOSED):** Basel liquidity-concept references (LCR/NSFR style) as conceptual anchors only; BIAN position-keeping and treasury-related service-domain candidates; FIBO monetary and temporal concepts; ISO 4217; ISO 8601.
+**Local extensions:** Ethiopian calendar events and holidays; local settlement schedules and cut-offs; ETB and FX regime terminology (official vs other rate types, **confirm usage with Treasury**); applicable NBE liquidity directive references **to be verified by compliance**.
+**Interface:** exports `ForecastSummary`, `WarningSignal`, `GapLadder`, `Options`; imports `PendingSettlementItem` (from `recon` via crosswalk), `SettlementForecast` signal, `Clause` (liquidity policy from `knowledge`), `Constraint` set.
+**Competency questions:** 1. What is the P10/P50/P90 net position by bucket for the next 30 days? 2. Which limits are within X% of breach and what are their sources? 3. Which cash flows may be double counted? 4. Which feeds were stale or unknown at forecast time? 5. Which scenarios breach limit L and by how much? 6. Which options reduce breach probability below T and at what cost? 7. Which calendar events changed the forecast? 8. Which forecast runs lack backtest metrics? 9. What is the survival horizon under scenario S? 10. Which pending settlement items came from reconciliation breaks? 11. Which runs used deprecated model versions? 12. Which forecasts used value date vs booking date incorrectly (must be none)?
+
+---
+
+# PART 6. KNOWLEDGE RETRIEVAL AGENT (`knowledge`) (Domain 9)
+
+## 6.1 Workflow `knowledge.answer_query`
+```mermaid
+flowchart TD
+  A[receive_query] --> B[resolve_access_scope]
+  B --> C[language_glossary_expansion]
+  C --> D[query_rewrite]
+  D --> E[hybrid_retrieval_fanout]
+  E --> F[rerank]
+  F --> G[version_in_force_filter]
+  G --> H[contradiction_check]
+  H --> I{answerable}
+  I -->|no| J[abstain_with_guidance]
+  I -->|yes| K[generate_cited_answer]
+  K --> L[verify_citations_and_permissions]
+  L -->|fail once| M[repair]
+  M --> L
+  L -->|fail again| N[abstain_with_guidance]
+  L -->|pass| O[respond]
+  J --> P[capture_feedback_gap]
+  O --> P
+  P --> Q([terminal: answered_or_abstained])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| resolve_access_scope | rule | spaces, departments, classification ceiling | `knowledge:AccessPolicy`, `ClassificationLevel` |
+| language_glossary_expansion | rule | acronyms, banking synonyms, language ID, script normalisation, `resolve_term` | `knowledge:Term`, `AcronymExpansion` |
+| query_rewrite | llm | multi-query rewrite from expanded terms | `knowledge:Query` |
+| hybrid_retrieval_fanout | fanout | vector (pgvector) and keyword (OpenSearch) with **filters inside the query** (G5) | `knowledge:Chunk`, `DocumentVersion` |
+| rerank | tool | cross-encoder | — |
+| version_in_force_filter | rule | `effectiveFrom ≤ asOf < supersededOn`; mark superseded | `knowledge:VersionStatus` |
+| contradiction_check | llm+rule | pairwise entailment across top chunks | `knowledge:Conflict` |
+| answerable gate | router | evidence score threshold; abstain otherwise | `knowledge:Answerability` |
+| generate_cited_answer | llm | sentences constrained to retrieved chunks; citations | `knowledge:AnswerClaim`, `Citation` |
+| verify_citations_and_permissions | verifier | citation resolves, supports claim, viewer permitted | all |
+
+## 6.2 Ontology `knowledge`
+**Classes:** `Document` → `Policy`, `Procedure` (SOP), `Directive`, `Circular`, `Contract`, `Report`, `Form`; `DocumentVersion` (attrs: `status ∈ {Draft, InForce, Superseded, Withdrawn}`, `effectiveFrom`, `supersededOn`); `Clause` (attr `modality ∈ {Obligation, Prohibition, Permission, Recommendation}`); `Section`; `Chunk`; `KnowledgeSpace`; `AccessPolicy`; `ClassificationLevel`; `Department`; `Owner`; `Language`; `Script`; `Term`; `AcronymExpansion`; `AmbiguitySet`; `Query`; `AnswerClaim`; `Citation`; `Conflict`; `ReviewStatus`; `SourceAuthority` (attr `kind ∈ {OfficialRegulatory, InternalPolicy, InternalProcedure, ExternalReference, AIInterpretation}`).
+**Object properties:** `DocumentVersion versionOf Document`; `DocumentVersion supersedes DocumentVersion`; `DocumentVersion amends DocumentVersion`; `Policy implements Directive`; `Procedure implementsPolicy Policy`; `Chunk partOf Section`; `Section partOf DocumentVersion`; `Chunk expresses Clause`; `AnswerClaim supportedBy Chunk (≥1)`; `Conflict between Clause (2)`; `Document inSpace KnowledgeSpace`; `KnowledgeSpace governedBy AccessPolicy`; `Term expandsTo Concept`; `Term ambiguousWith Term`.
+**Datatype properties:** `effectiveFrom`, `supersededOn`, `reviewDue`, `language`, `script`, `pageRef`, `clauseId`, `retrievalScore`, `entailmentScore`.
+**Constraints**
+1. Retrieval returns only chunks the viewer may access; the filter is part of the query, not a post-filter.
+2. Default retrieval uses versions `InForce` at `asOf`; superseded content may be returned only if the query asks for history, and is labelled.
+3. Every `AnswerClaim` has ≥ 1 `Citation` that resolves to a chunk and supports the claim (entailment check).
+4. Output separates `SourceAuthority = OfficialRegulatory` from `AIInterpretation`; never merged.
+5. If no chunk meets the evidence threshold, the agent abstains and records a knowledge gap.
+6. `Conflict` between in-force clauses must be surfaced, not resolved silently.
+7. Output classification = max classification of cited chunks; the viewer's clearance must cover it.
+8. `Term` ambiguity (e.g., acronyms with multiple expansions) resolved by domain context; if still ambiguous, ask or present alternatives.
+9. Clause modality is preserved in the answer (must/should/may).
+**"Not to be confused with":** `Policy` vs `Procedure` vs `Directive`; `Superseded` vs `Withdrawn`; `Official text` vs `AI interpretation`; `Effective date` vs `Publication date`; `Amendment` vs `Replacement`.
+**Standards anchors (PROPOSED):** FIBO and BIAN only where they offer document or regulatory-concept anchors; ISO 639/15924 for language and script; ISO 8601 dates; Dublin-Core-style metadata names for document attributes.
+**Local extensions:** NBE directive and circular numbering and naming (**verified by compliance**); documents in Amharic (Ethiopic script normalisation: variant characters, numerals) and mixed English/Amharic; Ethiopian-calendar dates inside documents converted to Gregorian with the original retained; transliteration variants of names in search.
+**Interface:** exports `AnswerWithCitations`, `Clause`, `DocumentVersionRef`, `KnowledgeGap`; imports `Constraint` set (language, scope, as-of, classification ceiling), requests from other agents (`Credit`, `Reconciliation`, `Liquidity`, etc.) for clause lookups.
+**Competency questions:** 1. Which in-force versions of policy P exist at date D? 2. Which clauses in policy P implement directive X? 3. Which answers cited superseded documents? 4. Which queries abstained, grouped by topic? 5. Which documents are past review date and high usage? 6. Which acronyms have multiple expansions and which are used in my department? 7. Which documents conflict on topic T? 8. Which chunks are accessible to role R in space S? 9. Which citations failed entailment checks? 10. Which answers mixed official text with AI interpretation (must be none)? 11. Which Amharic documents have low OCR confidence? 12. Which clauses are obligations with effective date within the next 90 days?
+
+---
+
+# PART 7. HANDOFF AND CROSSWALK SEEDS (interfaces between separate ontologies)
+
+| From → To | Handoff payload | Crosswalk expectation | Transform notes |
+|---|---|---|---|
+| `orch` → every pilot | `Request`, `Constraint` set, `ConstraintEcho` required | `orch:TimeWindowConstraint` ⇄ agent's time-window concept: `exactMatch` | date type, calendar (Gregorian/Ethiopian) normalised before send |
+| every pilot → `orch` | `AgentOutput`: status, claims, proposals, limitations | agent output concepts → `orch:ChildResult`: `closeMatch` | enum status mapping; evidence IDs preserved |
+| `recon` → `liquidity` | `Break` (TimingDifference, MissingLeg) aggregated as `PendingSettlementItem` | `recon:Break` → `liquidity:PendingSettlementItem`: `narrowMatch` | aggregate by rail and value date; map `ValueDate` → expected cash date; carry confidence; never treat unresolved break as settled |
+| `knowledge` → `credit` | `Clause` → `PolicyClause` | `closeMatch` | modality enum map (Obligation→Must, Prohibition→MustNot, Permission→May, Recommendation→Should); keep version and effective date |
+| `knowledge` → `liquidity` | `Clause` → limit documentation / policy reference | `closeMatch` | do not derive limit values from prose; limits come from the Limit registry |
+| `knowledge` → `recon` | SOP `Clause` for break handling | `closeMatch` | citation carried into explanations |
+| `scamintake` → (future) mule tracing / intervention | `ScamReport`, `Indicator`, `Case` | to be defined when those agents get ontologies | until then, route through `orch:Signal` typed payload with indicator concepts |
+| `credit` → `orch` | `CreditMemo` reference, `Deviation[]` | `closeMatch` to `orch:Artifact(Memo)` | advisory flag retained |
+For each row create: crosswalk YAML, fixtures (valid, edge, unmapped), and a CI test.
+
+---
+
+# PART 8. DELIVERABLES CHECKLIST (pilot pass)
+For the orchestrator and each of the five pilots:
+- [ ] `workflow.yaml` + generated Mermaid + generated docs + compiled LangGraph + tests (structural, path coverage, fault injection, scenario)
+- [ ] ontology YAML (classes, properties, constraints, labels, standards, interface, competency questions) + released version loaded into PostgreSQL
+- [ ] term-resolution eval (≥ 100 phrases; accuracy per language)
+- [ ] crosswalks for every handoff in Part 7 with fixtures
+- [ ] IFRR rules OT-01 to OT-06 wired for the namespace
+- [ ] admin console pages populated (browser, label review queue, coverage, competency results)
+- [ ] SME task list: standards anchors, local terms, translations, regulatory references
+- [ ] iteration report (Volume 7, Section 11)

@@ -1,0 +1,717 @@
+meta:
+  prefix: recon
+  agent_id: reconciliation
+  title: Reconciliation Ontology (Domain 1.1)
+  base_iri: https://agenticbank.alta.et/ont/recon#
+  owner: Head of Operations & Reconciliation
+  technical_owner: Core Banking Integration
+  status: active
+  version: 2
+  description: "Volume 8 reconciliation ontology: 7 sources, 8 match passes, 12 break classes,
+    ReferenceType/DateType safety, balanced ProposedJournal."
+concepts:
+  - local_name: ReconciliationProfile
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Configuration profile binding sources, passes, tolerances, and auto-accept rules.
+    source: Volume 8 Seed v2
+  - local_name: SourceSystem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Originating banking rail or ledger feeding a reconciliation batch.
+    source: Volume 8 Seed v2
+  - local_name: CoreBanking
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Core banking ledger (concrete product name e.g. T24 pending SME confirmation).
+    source: Volume 8 Seed v2
+  - local_name: Switch
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: National payment switch (concrete name e.g. EthSwitch pending confirmation).
+    source: Volume 8 Seed v2
+  - local_name: WalletProvider
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mobile money/wallet provider (concrete names pending confirmation).
+    source: Volume 8 Seed v2
+  - local_name: RTGS
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Real-time gross settlement system (concrete name pending confirmation).
+    source: Volume 8 Seed v2
+  - local_name: NostroStatement
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Correspondent bank Nostro statement feed.
+    source: Volume 8 Seed v2
+  - local_name: ATMPOSSettlement
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: ATM and POS acquirer settlement file.
+    source: Volume 8 Seed v2
+  - local_name: GeneralLedger
+    kind: individual
+    parent: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: General ledger sub-ledger balance feed.
+    source: Volume 8 Seed v2
+  - local_name: SourceRecord
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Raw transaction or balance line imported from a source system.
+    source: Volume 8 Seed v2
+  - local_name: LedgerEntry
+    kind: class
+    parent: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Core banking / GL posting record.
+    source: Volume 8 Seed v2
+  - local_name: SwitchRecord
+    kind: class
+    parent: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Payment switch transaction log record.
+    source: Volume 8 Seed v2
+  - local_name: WalletRecord
+    kind: class
+    parent: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Wallet provider transaction log record.
+    source: Volume 8 Seed v2
+  - local_name: SettlementRecord
+    kind: class
+    parent: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Settlement clearing file record.
+    source: Volume 8 Seed v2
+  - local_name: StatementLine
+    kind: class
+    parent: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Nostro or external bank statement line.
+    source: Volume 8 Seed v2
+  - local_name: Batch
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Idempotent file or feed ingestion batch tracked by content hash.
+    source: Volume 8 Seed v2
+  - local_name: ControlTotal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Hash, count, and value control totals validated before matching.
+    source: Volume 8 Seed v2
+  - local_name: NormalisedRecord
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Canonicalized Decimal, timezone-normalized, and date-typed record.
+    source: Volume 8 Seed v2
+  - local_name: BlockingKey
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Date window, amount bucket, and channel grouping key for candidate blocking.
+    source: Volume 8 Seed v2
+  - local_name: MatchPass
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Ordered deterministic or fuzzy matching pass (P1..P7).
+    source: Volume 8 Seed v2
+  - local_name: ExactPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: P1 exact key, amount, currency, and value-date pass.
+    source: Volume 8 Seed v2
+  - local_name: ReferenceFuzzyPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Reference-cleansed fuzzy match within same ReferenceType.
+    source: Volume 8 Seed v2
+  - local_name: ToleranceBasedPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Match within configured Absolute or BasisPoints tolerance.
+    source: Volume 8 Seed v2
+  - local_name: FeeAdjustedPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Match accounting for known scheme/interchange fee.
+    source: Volume 8 Seed v2
+  - local_name: OneToManyPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 1-to-N settlement batch matching pass.
+    source: Volume 8 Seed v2
+  - local_name: ManyToOnePass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: N-to-1 consolidated deposit/clearing pass.
+    source: Volume 8 Seed v2
+  - local_name: ManyToManyPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: N-to-M netted clearing group pass.
+    source: Volume 8 Seed v2
+  - local_name: ReversalPairPass
+    kind: class
+    parent: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Offsetting reversal pair netting to zero.
+    source: Volume 8 Seed v2
+  - local_name: MatchGroup
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Atomic set of matched source records sharing currency or FX rule.
+    source: Volume 8 Seed v2
+  - local_name: Match
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Match candidate or accepted pairing with exclusive state enum.
+    source: Volume 8 Seed v2
+  - local_name: ProposedMatch
+    kind: enum_value
+    enum_group: recon_match_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Candidate match awaiting checker confirmation (IFRR proposed_match).
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: AutoMatched
+        note: ProposedMatch requires human review; AutoMatched was auto-accepted by verified pass rule.
+      - concept: ConfirmedMatch
+        note: ConfirmedMatch has passed maker-checker confirmation.
+  - local_name: AutoMatched
+    kind: enum_value
+    enum_group: recon_match_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Reversible auto-accepted match under verified pass threshold (IFRR matched_auto).
+    source: Volume 8 Seed v2
+  - local_name: ConfirmedMatch
+    kind: enum_value
+    enum_group: recon_match_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Human-confirmed final match (IFRR matched_manual). No Posted transition.
+    source: Volume 8 Seed v2
+  - local_name: RejectedMatch
+    kind: enum_value
+    enum_group: recon_match_state
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rejected or reversed match candidate.
+    source: Volume 8 Seed v2
+  - local_name: Break
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Classified unmatched or discrepant reconciliation item.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Exception
+        note: Break is the data discrepancy; Exception is the assigned workflow ticket with SLA.
+  - local_name: TimingDifference
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Settlement timing lag expected to clear on counterpart value date.
+    source: Volume 8 Seed v2
+  - local_name: MissingLegLeft
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Counterpart leg absent on left/core source.
+    source: Volume 8 Seed v2
+  - local_name: MissingLegRight
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Counterpart leg absent on right/switch/nostro source.
+    source: Volume 8 Seed v2
+  - local_name: AmountMismatch
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Principal amounts differ beyond configured tolerance.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: FeeDifference
+        note: AmountMismatch is principal variance; FeeDifference is explained by scheme/bank fee.
+  - local_name: FeeDifference
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Gross-to-net variance attributable to known fee schedule.
+    source: Volume 8 Seed v2
+  - local_name: DuplicatePosting
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Repeated transaction posting detected within same source.
+    source: Volume 8 Seed v2
+  - local_name: ReversalPending
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Original leg present with reversal awaiting settlement.
+    source: Volume 8 Seed v2
+  - local_name: WrongReference
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Incorrect or corrupted transaction reference preventing exact match.
+    source: Volume 8 Seed v2
+  - local_name: CurrencyMismatch
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Legs carry different ISO 4217 currencies without an attached FX rule.
+    source: Volume 8 Seed v2
+  - local_name: CutoffDifference
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rail cut-off boundary split across business dates.
+    source: Volume 8 Seed v2
+  - local_name: SuspectedSystemFailure
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Pattern indicating outage or broken batch interface.
+    source: Volume 8 Seed v2
+  - local_name: UnknownBreak
+    kind: class
+    parent: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Unclassified discrepancy requiring manual investigation.
+    source: Volume 8 Seed v2
+  - local_name: Exception
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assigned operational investigation ticket created from a Break with SLA.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Break
+        note: Exception tracks ownership/SLA; Break classifies the underlying discrepancy.
+  - local_name: Resolution
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Documented resolution outcome closing an exception with evidence.
+    source: Volume 8 Seed v2
+  - local_name: ProposedJournal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Balanced, human-gated journal adjustment proposal (never auto-posted).
+    source: Volume 8 Seed v2
+  - local_name: Tolerance
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Configured matching tolerance with kind Absolute or BasisPoints.
+    source: Volume 8 Seed v2
+  - local_name: Absolute
+    kind: enum_value
+    enum_group: tolerance_kind
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Fixed monetary tolerance requiring ISO 4217 currency.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: BasisPoints
+        note: Absolute tolerance is fixed currency amount; BasisPoints is proportional.
+  - local_name: BasisPoints
+    kind: enum_value
+    enum_group: tolerance_kind
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Relative tolerance expressed in basis points (1/100 of 1%).
+    source: Volume 8 Seed v2
+  - local_name: ReferenceType
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Typed transaction reference namespace preventing cross-type comparisons.
+    source: Volume 8 Seed v2
+  - local_name: SwitchRRN
+    kind: enum_value
+    enum_group: reference_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Switch Retrieval Reference Number.
+    source: Volume 8 Seed v2
+  - local_name: CoreTransactionRef
+    kind: enum_value
+    enum_group: reference_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Core banking transaction reference.
+    source: Volume 8 Seed v2
+  - local_name: WalletTransactionId
+    kind: enum_value
+    enum_group: reference_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Mobile wallet transaction ID.
+    source: Volume 8 Seed v2
+  - local_name: NarrativeText
+    kind: enum_value
+    enum_group: reference_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Unstructured narrative text (never directly matched to SwitchRRN).
+    source: Volume 8 Seed v2
+  - local_name: DateType
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Semantic role of a transaction date field.
+    source: Volume 8 Seed v2
+  - local_name: ValueDate
+    kind: enum_value
+    enum_group: date_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Date funds become available for liquidity/interest.
+    source: null
+    not_confused_with:
+      - concept: BookingDate
+        note: ValueDate governs liquidity availability; BookingDate is ledger posting date.
+      - concept: SettlementDate
+        note: SettlementDate is rail clearing finalization date.
+  - local_name: BookingDate
+    kind: enum_value
+    enum_group: date_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Date posted in the core accounting ledger.
+    source: Volume 8 Seed v2
+  - local_name: SettlementDate
+    kind: enum_value
+    enum_group: date_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Date clearing/settlement finalized on the rail.
+    source: Volume 8 Seed v2
+  - local_name: SourceTimestamp
+    kind: enum_value
+    enum_group: date_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Raw event timestamp emitted by the source system.
+    source: Volume 8 Seed v2
+  - local_name: Debit
+    kind: enum_value
+    enum_group: sign_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Debit amount sign convention.
+    source: Volume 8 Seed v2
+  - local_name: Credit
+    kind: enum_value
+    enum_group: sign_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Credit amount sign convention.
+    source: Volume 8 Seed v2
+  - local_name: AgeingBucket
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Break ageing bucket (T+0, T+1..3, T+4..7, >7d).
+    source: Volume 8 Seed v2
+  - local_name: RootCauseCluster
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Cluster of breaks sharing a probable systemic root cause.
+    source: Volume 8 Seed v2
+  - local_name: SystemicIssue
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Aggregated root cause accounting for significant unmatched value.
+    source: Volume 8 Seed v2
+  - local_name: RuleChangeRequest
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Proposed matching rule change derived from >= N distinct resolutions.
+    source: Volume 8 Seed v2
+  - local_name: SLA
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Resolution or maker-checker approval turnaround target.
+    source: Volume 8 Seed v2
+  - local_name: Timeline
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Chronological trace pinpointing first divergence across sources.
+    source: Volume 8 Seed v2
+  - local_name: AgedUnmatchedItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Exported summary of an unmatched item past configured ageing days.
+    source: Volume 8 Seed v2
+  - local_name: ReconSummary
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Batch-level summary exported to orchestrator and management reporting.
+    source: Volume 8 Seed v2
+  - local_name: Team
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Operational team owning an exception.
+    source: Volume 8 Seed v2
+  - local_name: matchesRecord
+    kind: object_property
+    domain: Match
+    range: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links a match to >= 2 source records.
+    source: Volume 8 Seed v2
+  - local_name: usedPass
+    kind: object_property
+    domain: Match
+    range: MatchPass
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Identifies the matching pass that created a match.
+    source: Volume 8 Seed v2
+  - local_name: concernsRecord
+    kind: object_property
+    domain: Break
+    range: SourceRecord
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links a break to >= 1 source record.
+    source: Volume 8 Seed v2
+  - local_name: about
+    kind: object_property
+    domain: Exception
+    range: Break
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links an exception ticket to its underlying break.
+    source: Volume 8 Seed v2
+  - local_name: assignedTo
+    kind: object_property
+    domain: Exception
+    range: Team
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Operational owner assigned to resolve an exception.
+    source: Volume 8 Seed v2
+  - local_name: resolves
+    kind: object_property
+    domain: Resolution
+    range: Exception
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Closes an exception ticket with evidence.
+    source: Volume 8 Seed v2
+  - local_name: proposedFor
+    kind: object_property
+    domain: ProposedJournal
+    range: Resolution
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Links proposed journal to its justifying resolution.
+    source: Volume 8 Seed v2
+  - local_name: hasReference
+    kind: object_property
+    domain: SourceRecord
+    range: ReferenceType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Classifies a record reference namespace.
+    source: Volume 8 Seed v2
+  - local_name: hasDate
+    kind: object_property
+    domain: SourceRecord
+    range: DateType
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Classifies date semantics (Value/Booking/Settlement).
+    source: Volume 8 Seed v2
+  - local_name: fromSource
+    kind: object_property
+    domain: Batch
+    range: SourceSystem
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Source system supplying a batch.
+    source: Volume 8 Seed v2
+  - local_name: derivedFrom
+    kind: object_property
+    domain: RuleChangeRequest
+    range: Resolution
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Supporting resolutions behind a rule change proposal.
+    source: Volume 8 Seed v2
+  - local_name: amount
+    kind: data_property
+    domain: SourceRecord
+    range: Decimal
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Monetary amount with currency.
+    source: Volume 8 Seed v2
+  - local_name: score
+    kind: data_property
+    domain: Match
+    range: number
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Match confidence score (0..1).
+    source: Volume 8 Seed v2
+  - local_name: ruleVersion
+    kind: data_property
+    domain: MatchPass
+    range: string
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Versioned matching rule identifier.
+    source: Volume 8 Seed v2
+  - local_name: ageDays
+    kind: data_property
+    domain: AgedUnmatchedItem
+    range: integer
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Calendar days item has remained unmatched.
+    source: Volume 8 Seed v2
+edges:
+  - subject: Match
+    predicate: matchesRecord
+    object: SourceRecord
+    provenance: vol8-seed
+  - subject: Match
+    predicate: usedPass
+    object: MatchPass
+    provenance: vol8-seed
+  - subject: Break
+    predicate: concernsRecord
+    object: SourceRecord
+    provenance: vol8-seed
+  - subject: Exception
+    predicate: about
+    object: Break
+    provenance: vol8-seed
+  - subject: Exception
+    predicate: assignedTo
+    object: Team
+    provenance: vol8-seed
+  - subject: Resolution
+    predicate: resolves
+    object: Exception
+    provenance: vol8-seed
+  - subject: ProposedJournal
+    predicate: proposedFor
+    object: Resolution
+    provenance: vol8-seed
+  - subject: SourceRecord
+    predicate: hasReference
+    object: ReferenceType
+    provenance: vol8-seed
+  - subject: SourceRecord
+    predicate: hasDate
+    object: DateType
+    provenance: vol8-seed
+  - subject: Batch
+    predicate: fromSource
+    object: SourceSystem
+    provenance: vol8-seed
+  - subject: RuleChangeRequest
+    predicate: derivedFrom
+    object: Resolution
+    provenance: vol8-seed

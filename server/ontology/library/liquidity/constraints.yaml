@@ -1,0 +1,72 @@
+namespace: liquidity
+constraints:
+  - id: LIQ-C01
+    concept: Limit
+    kind: requires_evidence
+    severity: block
+    message_key: liq.limit_source
+    description: Limit must declare source and effectiveFrom (no hardcoded thresholds).
+    spec:
+      field: source
+    violating_fixture:
+      limit_type: Regulatory
+      source: ""
+  - id: LIQ-C02
+    concept: PredictionInterval
+    kind: range_order
+    severity: block
+    message_key: liq.interval_order
+    description: "Prediction interval ordering MUST hold: p10 <= p50 <= p90."
+    spec:
+      ordered_fields:
+        - p10
+        - p50
+        - p90
+    violating_fixture:
+      p10: 120
+      p50: 100
+      p90: 90
+  - id: LIQ-C03
+    concept: FeedStatus
+    kind: cross_field
+    severity: block
+    message_key: liq.unknown_not_zero
+    description: Missing feed must stay FeedStatus=Unknown and NEVER be encoded as zero.
+    spec:
+      rule: unknown_not_zero
+    violating_fixture:
+      feed_status: Unknown
+      amount: 0
+  - id: LIQ-C04
+    concept: Limit
+    kind: enum
+    severity: block
+    message_key: liq.limit_type_enum
+    description: Limit.limitType must be in {Regulatory, Internal, Buffer}.
+    spec:
+      field: limit_type
+      enum_group: liquidity_limit_type
+    violating_fixture:
+      limit_type: informal_guess
+  - id: LIQ-C05
+    concept: MitigationOption
+    kind: negative
+    severity: block
+    message_key: liq.no_option_execution
+    description: MitigationOption is a recommendation; no execution state value allowed.
+    spec:
+      field: option_state
+      forbidden_patterns:
+        - ^(executed|settled|posted)$
+    violating_fixture:
+      option_state: executed
+  - id: LIQ-C06
+    concept: ForecastRun
+    kind: requires_evidence
+    severity: block
+    message_key: liq.backtest_required
+    description: Every ForecastRun must record backtest metrics and seed.
+    spec:
+      field: backtest_metrics
+    violating_fixture:
+      backtest_metrics: null

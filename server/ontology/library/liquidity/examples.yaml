@@ -1,0 +1,314 @@
+namespace: liquidity
+examples:
+  - phrase: expected settlement break
+    lang: en
+    expected_concept: PendingSettlementItem
+  - phrase: p10 p50 p90 interval
+    lang: en
+    expected_concept: PredictionInterval
+  - phrase: days to breach
+    lang: en
+    expected_concept: SurvivalHorizon
+  - phrase: regulatory liquidity floor
+    lang: en
+    expected_concept: Regulatory
+  - phrase: nostro account balance
+    lang: en
+    expected_concept: NostroBalance
+  - phrase: deposit runoff scenario
+    lang: en
+    expected_concept: DepositRunoff
+  - phrase: የጥሬ ገንዘብ ፍሰት መሰላል
+    lang: am
+    expected_concept: GapLadder
+  - phrase: የፈሳሽነት ገደብ
+    lang: am
+    expected_concept: Limit
+  - phrase: የማስጠንቀቂያ ምልክት
+    lang: am
+    expected_concept: WarningSignal
+  - phrase: የማስተካከያ አማራጭ
+    lang: am
+    expected_concept: MitigationOption
+  - phrase: Sadarkaa maallaqaa
+    lang: om
+    expected_concept: GapLadder
+  - phrase: Daangaa dhangala'aa
+    lang: om
+    expected_concept: Limit
+  - phrase: ደረት ፈሳስነት
+    lang: ti
+    expected_concept: Limit
+  - phrase: Xadka lacagta caddaanka
+    lang: so
+    expected_concept: Limit
+  - phrase: Position
+    lang: en
+    expected_concept: Position
+  - phrase: Cash Position
+    lang: en
+    expected_concept: CashPosition
+  - phrase: Nostro Balance
+    lang: en
+    expected_concept: NostroBalance
+  - phrase: Central Bank Account Balance
+    lang: en
+    expected_concept: CentralBankAccountBalance
+  - phrase: Cash Flow
+    lang: en
+    expected_concept: CashFlow
+  - phrase: Inflow
+    lang: en
+    expected_concept: Inflow
+  - phrase: Outflow
+    lang: en
+    expected_concept: Outflow
+  - phrase: Scheduled
+    lang: en
+    expected_concept: Scheduled
+  - phrase: Behavioural
+    lang: en
+    expected_concept: Behavioural
+  - phrase: One Off
+    lang: en
+    expected_concept: OneOff
+  - phrase: Cash Flow Source
+    lang: en
+    expected_concept: CashFlowSource
+  - phrase: Maturing Deposit
+    lang: en
+    expected_concept: MaturingDeposit
+  - phrase: Maturing Placement
+    lang: en
+    expected_concept: MaturingPlacement
+  - phrase: Loan Repayment
+    lang: en
+    expected_concept: LoanRepayment
+  - phrase: Loan Disbursement
+    lang: en
+    expected_concept: LoanDisbursement
+  - phrase: Settlement Flow
+    lang: en
+    expected_concept: SettlementFlow
+  - phrase: Pay Day Flow
+    lang: en
+    expected_concept: PayDayFlow
+  - phrase: Tax Payment
+    lang: en
+    expected_concept: TaxPayment
+  - phrase: Cash Replenishment
+    lang: en
+    expected_concept: CashReplenishment
+  - phrase: Pending Settlement Item
+    lang: en
+    expected_concept: PendingSettlementItem
+  - phrase: Cash Flow Key
+    lang: en
+    expected_concept: CashFlowKey
+  - phrase: Time Bucket
+    lang: en
+    expected_concept: TimeBucket
+  - phrase: Intraday
+    lang: en
+    expected_concept: Intraday
+  - phrase: T plus 1
+    lang: en
+    expected_concept: T_plus_1
+  - phrase: D30
+    lang: en
+    expected_concept: D30
+  - phrase: D90
+    lang: en
+    expected_concept: D90
+  - phrase: Horizon
+    lang: en
+    expected_concept: Horizon
+  - phrase: Forecast Model
+    lang: en
+    expected_concept: ForecastModel
+  - phrase: Forecast Run
+    lang: en
+    expected_concept: ForecastRun
+  - phrase: Backtest Result
+    lang: en
+    expected_concept: BacktestResult
+  - phrase: Prediction Interval
+    lang: en
+    expected_concept: PredictionInterval
+  - phrase: Limit
+    lang: en
+    expected_concept: Limit
+  - phrase: Regulatory
+    lang: en
+    expected_concept: Regulatory
+  - phrase: Internal
+    lang: en
+    expected_concept: Internal
+  - phrase: Buffer
+    lang: en
+    expected_concept: Buffer
+  - phrase: Scenario
+    lang: en
+    expected_concept: Scenario
+  - phrase: Deposit Runoff
+    lang: en
+    expected_concept: DepositRunoff
+  - phrase: Funding Line Loss
+    lang: en
+    expected_concept: FundingLineLoss
+  - phrase: Settlement Delay
+    lang: en
+    expected_concept: SettlementDelay
+  - phrase: Correspondent Outage
+    lang: en
+    expected_concept: CorrespondentOutage
+  - phrase: Stress Result
+    lang: en
+    expected_concept: StressResult
+  - phrase: Gap Ladder
+    lang: en
+    expected_concept: GapLadder
+  - phrase: Survival Horizon
+    lang: en
+    expected_concept: SurvivalHorizon
+  - phrase: Mitigation Option
+    lang: en
+    expected_concept: MitigationOption
+  - phrase: Calendar Event
+    lang: en
+    expected_concept: CalendarEvent
+  - phrase: Deposit Class
+    lang: en
+    expected_concept: DepositClass
+  - phrase: Core
+    lang: en
+    expected_concept: Core
+  - phrase: Volatile
+    lang: en
+    expected_concept: Volatile
+  - phrase: Feed Status
+    lang: en
+    expected_concept: FeedStatus
+  - phrase: Fresh
+    lang: en
+    expected_concept: Fresh
+  - phrase: Stale
+    lang: en
+    expected_concept: Stale
+  - phrase: Unknown
+    lang: en
+    expected_concept: Unknown
+  - phrase: Warning Signal
+    lang: en
+    expected_concept: WarningSignal
+  - phrase: Forecast Summary
+    lang: en
+    expected_concept: ForecastSummary
+  - phrase: Options
+    lang: en
+    expected_concept: Options
+  - phrase: liquidity threshold
+    lang: en
+    expected_concept: Limit
+  - phrase: what is position
+    lang: en
+    expected_concept: Position
+  - phrase: what is cash position
+    lang: en
+    expected_concept: CashPosition
+  - phrase: what is nostro balance
+    lang: en
+    expected_concept: NostroBalance
+  - phrase: what is central bank account balance
+    lang: en
+    expected_concept: CentralBankAccountBalance
+  - phrase: what is cash flow
+    lang: en
+    expected_concept: CashFlow
+  - phrase: what is inflow
+    lang: en
+    expected_concept: Inflow
+  - phrase: what is outflow
+    lang: en
+    expected_concept: Outflow
+  - phrase: what is scheduled
+    lang: en
+    expected_concept: Scheduled
+  - phrase: what is behavioural
+    lang: en
+    expected_concept: Behavioural
+  - phrase: what is one off
+    lang: en
+    expected_concept: OneOff
+  - phrase: what is cash flow source
+    lang: en
+    expected_concept: CashFlowSource
+  - phrase: what is maturing deposit
+    lang: en
+    expected_concept: MaturingDeposit
+  - phrase: what is maturing placement
+    lang: en
+    expected_concept: MaturingPlacement
+  - phrase: what is loan repayment
+    lang: en
+    expected_concept: LoanRepayment
+  - phrase: what is loan disbursement
+    lang: en
+    expected_concept: LoanDisbursement
+  - phrase: what is settlement flow
+    lang: en
+    expected_concept: SettlementFlow
+  - phrase: what is pay day flow
+    lang: en
+    expected_concept: PayDayFlow
+  - phrase: what is tax payment
+    lang: en
+    expected_concept: TaxPayment
+  - phrase: what is cash replenishment
+    lang: en
+    expected_concept: CashReplenishment
+  - phrase: what is pending settlement item
+    lang: en
+    expected_concept: PendingSettlementItem
+  - phrase: what is cash flow key
+    lang: en
+    expected_concept: CashFlowKey
+  - phrase: what is time bucket
+    lang: en
+    expected_concept: TimeBucket
+  - phrase: what is intraday
+    lang: en
+    expected_concept: Intraday
+  - phrase: what is t plus 1
+    lang: en
+    expected_concept: T_plus_1
+  - phrase: what is horizon
+    lang: en
+    expected_concept: Horizon
+  - phrase: what is forecast model
+    lang: en
+    expected_concept: ForecastModel
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

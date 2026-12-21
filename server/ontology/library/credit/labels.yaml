@@ -1,0 +1,642 @@
+namespace: credit
+labels:
+  - concept: Application
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Application
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Applicant
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Applicant
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: IndividualApplicant
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Individual Applicant
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CorporateApplicant
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Corporate Applicant
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: GroupMember
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Group Member
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Facility
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Facility
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TermLoan
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Term Loan
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Overdraft
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Overdraft
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TradeFinance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Trade Finance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WorkingCapitalLine
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Working Capital Line
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FinancialStatement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Financial Statement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BalanceSheet
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Balance Sheet
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: IncomeStatement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Income Statement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashFlowStatement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Flow Statement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: StatementPeriod
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Statement Period
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LineItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Line Item
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MappedLineItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mapped Line Item
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SpreadingTemplate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Spreading Template
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Unit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Units
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Units
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Thousands
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Thousands
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Millions
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Millions
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Currency
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Currency
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ValidationCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Validation Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FootingCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Footing Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BalanceEquationCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Balance Equation Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PeriodContinuityCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Period Continuity Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RetainedEarningsRollforwardCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Retained Earnings Rollforward Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashFlowToBalanceCashCheck
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Flow To Balance Cash Check
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Ratio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LiquidityRatio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Liquidity Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LeverageRatio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Leverage Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CoverageRatio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Coverage Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ProfitabilityRatio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Profitability Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: EfficiencyRatio
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Efficiency Ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DSCR
+    lang: en
+    script: Latn
+    label_type: pref
+    text: DSCR
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ICR
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ICR
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Document
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BankStatementDoc
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Bank Statement Doc
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TaxCertificate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tax Certificate
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TradeLicence
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Trade Licence
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AuditedAccounts
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Audited Accounts
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CollateralDoc
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Collateral Doc
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: IdentityDoc
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Identity Doc
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DocumentRequirement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document Requirement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ConfidenceScore
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Confidence Score
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PolicyClause
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Policy Clause
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Must
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Must
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Should
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Should
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: May
+    lang: en
+    script: Latn
+    label_type: pref
+    text: May
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MustNot
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Must Not
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PolicyRule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Policy Rule
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Deviation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Deviation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Collateral
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Collateral
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Guarantor
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Guarantor
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: StressScenario
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Stress Scenario
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RiskRating
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Risk Rating
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CreditMemo
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Credit Memo
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MemoSection
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Memo Section
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DelegationAuthority
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Delegation Authority
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RelatedPartyTransaction
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Related Party Transaction
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashflowObservation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cashflow Observation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FacilityOption
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Facility Option
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ExposureSummary
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Exposure Summary
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RatioSet
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ratio Set
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: clause_pass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: clause pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: clause_exception
+    lang: en
+    script: Latn
+    label_type: pref
+    text: clause exception
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: clause_fail
+    lang: en
+    script: Latn
+    label_type: pref
+    text: clause fail
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DSCR
+    lang: en
+    script: Latn
+    label_type: alt
+    text: debt service coverage ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ICR
+    lang: en
+    script: Latn
+    label_type: alt
+    text: interest coverage ratio
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CreditMemo
+    lang: en
+    script: Latn
+    label_type: alt
+    text: advisory credit memo
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Collateral
+    lang: en
+    script: Latn
+    label_type: alt
+    text: security pledged
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CreditMemo
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የብድር ማስታወሻ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Collateral
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: መያዣ ንብረት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: PolicyClause
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የፖሊሲ አንቀጽ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Deviation
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የፖሊሲ ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: CreditMemo
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Yaadannoo liqii
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Collateral
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Qabeenya wabii
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: CreditMemo
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: መዘከርታ ልቃሕ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: CreditMemo
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Qoraalka daynta
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

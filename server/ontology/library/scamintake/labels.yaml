@@ -1,0 +1,722 @@
+namespace: scamintake
+labels:
+  - concept: ScamReport
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Scam Report
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReportText
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report Text
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReportChannel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report Channel
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: App
+    lang: en
+    script: Latn
+    label_type: pref
+    text: App
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: USSD
+    lang: en
+    script: Latn
+    label_type: pref
+    text: USSD
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SMS
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SMS
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CallCentre
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Call Centre
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Branch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Branch
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AgentOutlet
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Agent Outlet
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ChatBot
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Chat Bot
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReportState
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report State
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FundsMovingNow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Funds Moving Now
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FundsSentRecently
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Funds Sent Recently
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: NoMoneyLost
+    lang: en
+    script: Latn
+    label_type: pref
+    text: No Money Lost
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CredentialsShared
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Credentials Shared
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DeviceCompromised
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Device Compromised
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Typology
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Typology
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BankImpersonation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Bank Impersonation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MobileMoneyImpersonation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mobile Money Impersonation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: OTPHarvesting
+    lang: en
+    script: Latn
+    label_type: pref
+    text: OTPHarvesting
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WrongTransferReturn
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wrong Transfer Return
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SIMSwap
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SIMSwap
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FakeAgent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fake Agent
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: InvestmentScam
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Investment Scam
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LoanFeeScam
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Loan Fee Scam
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: JobScam
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Job Scam
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RomanceScam
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Romance Scam
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PhishingLink
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Phishing Link
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RemoteAccessApp
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Remote Access App
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FakeApp
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fake App
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: EmployeeImpersonation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Employee Impersonation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MuleRecruitment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mule Recruitment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PressureTactic
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Pressure Tactic
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Authority
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Authority
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Urgency
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Urgency
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Fear
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fear
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Greed
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Greed
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TrustReciprocity
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Trust Reciprocity
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Secrecy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Secrecy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Indicator
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Indicator
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PhoneNumber
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Phone Number
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: URL
+    lang: en
+    script: Latn
+    label_type: pref
+    text: URL
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AccountNumber
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Account Number
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WalletId
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wallet Id
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SenderId
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Sender Id
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AppId
+    lang: en
+    script: Latn
+    label_type: pref
+    text: App Id
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ScriptPhrase
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Script Phrase
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: EvidenceItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Evidence Item
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Screenshot
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Screenshot
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Transcript
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Transcript
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CallLog
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Call Log
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Customer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Customer
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Victim
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Victim
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Payee
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Payee
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Payment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Payment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Case
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Case
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Campaign
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Campaign
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PriorityLevel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Priority Level
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: P1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: P1
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: P2
+    lang: en
+    script: Latn
+    label_type: pref
+    text: P2
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: P3
+    lang: en
+    script: Latn
+    label_type: pref
+    text: P3
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: P4
+    lang: en
+    script: Latn
+    label_type: pref
+    text: P4
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ContainmentAction
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Containment Action
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: StepUpPrompt
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Step Up Prompt
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CallbackRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Callback Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ChannelFreezeRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Channel Freeze Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PaymentHold
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Payment Hold
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: VerificationMethod
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Verification Method
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: VulnerabilityFlag
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Vulnerability Flag
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ApprovedTemplate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Approved Template
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: QuestionTemplate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Question Template
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Language
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Language
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Script
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Script
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Playbook
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Playbook
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Handoff
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Handoff
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FundsMovingNow
+    lang: en
+    script: Latn
+    label_type: alt
+    text: money moving now
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: OTPHarvesting
+    lang: en
+    script: Latn
+    label_type: alt
+    text: otp scam
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SIMSwap
+    lang: en
+    script: Latn
+    label_type: alt
+    text: sim swap attack
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PhoneNumber
+    lang: en
+    script: Latn
+    label_type: alt
+    text: scammer phone
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PhishingLink
+    lang: en
+    script: Latn
+    label_type: alt
+    text: fake link
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ScamReport
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የማጭበርበር ሪፖርት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: FundsMovingNow
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ገንዘብ አሁን እየወጣ ነው
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: CredentialsShared
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የይለፍ ቃል ተጋርቷል
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: PaymentHold
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ክፍያ ማገድ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: OTPHarvesting
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: OTP ስርቆት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ScamReport
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Gabaasa gowwoomsaa
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: FundsMovingNow
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Maallaqni amma ba'aa jira
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ScamReport
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ጸብጻብ ምትላል
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ScamReport
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Warbixinta khiyaanada
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: FundsMovingNow
+    lang: am
+    script: Latn
+    label_type: alt
+    text: genzeb ahun eyeweta new
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

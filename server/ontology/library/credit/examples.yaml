@@ -1,0 +1,314 @@
+namespace: credit
+examples:
+  - phrase: debt service coverage ratio
+    lang: en
+    expected_concept: DSCR
+  - phrase: interest coverage ratio
+    lang: en
+    expected_concept: ICR
+  - phrase: advisory credit memo
+    lang: en
+    expected_concept: CreditMemo
+  - phrase: balance sheet check
+    lang: en
+    expected_concept: BalanceEquationCheck
+  - phrase: related party disclosure
+    lang: en
+    expected_concept: RelatedPartyTransaction
+  - phrase: collateral valuation
+    lang: en
+    expected_concept: Collateral
+  - phrase: policy exception deviation
+    lang: en
+    expected_concept: Deviation
+  - phrase: የብድር ማስታወሻ
+    lang: am
+    expected_concept: CreditMemo
+  - phrase: መያዣ ንብረት
+    lang: am
+    expected_concept: Collateral
+  - phrase: የፖሊሲ አንቀጽ
+    lang: am
+    expected_concept: PolicyClause
+  - phrase: የፖሊሲ ልዩነት
+    lang: am
+    expected_concept: Deviation
+  - phrase: Yaadannoo liqii
+    lang: om
+    expected_concept: CreditMemo
+  - phrase: Qabeenya wabii
+    lang: om
+    expected_concept: Collateral
+  - phrase: መዘከርታ ልቃሕ
+    lang: ti
+    expected_concept: CreditMemo
+  - phrase: Qoraalka daynta
+    lang: so
+    expected_concept: CreditMemo
+  - phrase: Application
+    lang: en
+    expected_concept: Application
+  - phrase: Applicant
+    lang: en
+    expected_concept: Applicant
+  - phrase: Individual Applicant
+    lang: en
+    expected_concept: IndividualApplicant
+  - phrase: Corporate Applicant
+    lang: en
+    expected_concept: CorporateApplicant
+  - phrase: Group Member
+    lang: en
+    expected_concept: GroupMember
+  - phrase: Facility
+    lang: en
+    expected_concept: Facility
+  - phrase: Term Loan
+    lang: en
+    expected_concept: TermLoan
+  - phrase: Overdraft
+    lang: en
+    expected_concept: Overdraft
+  - phrase: Trade Finance
+    lang: en
+    expected_concept: TradeFinance
+  - phrase: Working Capital Line
+    lang: en
+    expected_concept: WorkingCapitalLine
+  - phrase: Financial Statement
+    lang: en
+    expected_concept: FinancialStatement
+  - phrase: Balance Sheet
+    lang: en
+    expected_concept: BalanceSheet
+  - phrase: Income Statement
+    lang: en
+    expected_concept: IncomeStatement
+  - phrase: Cash Flow Statement
+    lang: en
+    expected_concept: CashFlowStatement
+  - phrase: Statement Period
+    lang: en
+    expected_concept: StatementPeriod
+  - phrase: Line Item
+    lang: en
+    expected_concept: LineItem
+  - phrase: Mapped Line Item
+    lang: en
+    expected_concept: MappedLineItem
+  - phrase: Spreading Template
+    lang: en
+    expected_concept: SpreadingTemplate
+  - phrase: Unit
+    lang: en
+    expected_concept: Unit
+  - phrase: Units
+    lang: en
+    expected_concept: Units
+  - phrase: Thousands
+    lang: en
+    expected_concept: Thousands
+  - phrase: Millions
+    lang: en
+    expected_concept: Millions
+  - phrase: Currency
+    lang: en
+    expected_concept: Currency
+  - phrase: Validation Check
+    lang: en
+    expected_concept: ValidationCheck
+  - phrase: Footing Check
+    lang: en
+    expected_concept: FootingCheck
+  - phrase: Balance Equation Check
+    lang: en
+    expected_concept: BalanceEquationCheck
+  - phrase: Period Continuity Check
+    lang: en
+    expected_concept: PeriodContinuityCheck
+  - phrase: Retained Earnings Rollforward Check
+    lang: en
+    expected_concept: RetainedEarningsRollforwardCheck
+  - phrase: Cash Flow To Balance Cash Check
+    lang: en
+    expected_concept: CashFlowToBalanceCashCheck
+  - phrase: Ratio
+    lang: en
+    expected_concept: Ratio
+  - phrase: Liquidity Ratio
+    lang: en
+    expected_concept: LiquidityRatio
+  - phrase: Leverage Ratio
+    lang: en
+    expected_concept: LeverageRatio
+  - phrase: Coverage Ratio
+    lang: en
+    expected_concept: CoverageRatio
+  - phrase: Profitability Ratio
+    lang: en
+    expected_concept: ProfitabilityRatio
+  - phrase: Efficiency Ratio
+    lang: en
+    expected_concept: EfficiencyRatio
+  - phrase: DSCR
+    lang: en
+    expected_concept: DSCR
+  - phrase: ICR
+    lang: en
+    expected_concept: ICR
+  - phrase: Document
+    lang: en
+    expected_concept: Document
+  - phrase: Bank Statement Doc
+    lang: en
+    expected_concept: BankStatementDoc
+  - phrase: Tax Certificate
+    lang: en
+    expected_concept: TaxCertificate
+  - phrase: Trade Licence
+    lang: en
+    expected_concept: TradeLicence
+  - phrase: Audited Accounts
+    lang: en
+    expected_concept: AuditedAccounts
+  - phrase: Collateral Doc
+    lang: en
+    expected_concept: CollateralDoc
+  - phrase: Identity Doc
+    lang: en
+    expected_concept: IdentityDoc
+  - phrase: Document Requirement
+    lang: en
+    expected_concept: DocumentRequirement
+  - phrase: Confidence Score
+    lang: en
+    expected_concept: ConfidenceScore
+  - phrase: Policy Clause
+    lang: en
+    expected_concept: PolicyClause
+  - phrase: Must
+    lang: en
+    expected_concept: Must
+  - phrase: Should
+    lang: en
+    expected_concept: Should
+  - phrase: May
+    lang: en
+    expected_concept: May
+  - phrase: Must Not
+    lang: en
+    expected_concept: MustNot
+  - phrase: Policy Rule
+    lang: en
+    expected_concept: PolicyRule
+  - phrase: Deviation
+    lang: en
+    expected_concept: Deviation
+  - phrase: Collateral
+    lang: en
+    expected_concept: Collateral
+  - phrase: Guarantor
+    lang: en
+    expected_concept: Guarantor
+  - phrase: Stress Scenario
+    lang: en
+    expected_concept: StressScenario
+  - phrase: Risk Rating
+    lang: en
+    expected_concept: RiskRating
+  - phrase: Credit Memo
+    lang: en
+    expected_concept: CreditMemo
+  - phrase: Memo Section
+    lang: en
+    expected_concept: MemoSection
+  - phrase: Delegation Authority
+    lang: en
+    expected_concept: DelegationAuthority
+  - phrase: Related Party Transaction
+    lang: en
+    expected_concept: RelatedPartyTransaction
+  - phrase: Cashflow Observation
+    lang: en
+    expected_concept: CashflowObservation
+  - phrase: Facility Option
+    lang: en
+    expected_concept: FacilityOption
+  - phrase: Exposure Summary
+    lang: en
+    expected_concept: ExposureSummary
+  - phrase: Ratio Set
+    lang: en
+    expected_concept: RatioSet
+  - phrase: clause pass
+    lang: en
+    expected_concept: clause_pass
+  - phrase: clause exception
+    lang: en
+    expected_concept: clause_exception
+  - phrase: clause fail
+    lang: en
+    expected_concept: clause_fail
+  - phrase: security pledged
+    lang: en
+    expected_concept: Collateral
+  - phrase: what is application
+    lang: en
+    expected_concept: Application
+  - phrase: what is applicant
+    lang: en
+    expected_concept: Applicant
+  - phrase: what is individual applicant
+    lang: en
+    expected_concept: IndividualApplicant
+  - phrase: what is corporate applicant
+    lang: en
+    expected_concept: CorporateApplicant
+  - phrase: what is group member
+    lang: en
+    expected_concept: GroupMember
+  - phrase: what is facility
+    lang: en
+    expected_concept: Facility
+  - phrase: what is term loan
+    lang: en
+    expected_concept: TermLoan
+  - phrase: what is overdraft
+    lang: en
+    expected_concept: Overdraft
+  - phrase: what is trade finance
+    lang: en
+    expected_concept: TradeFinance
+  - phrase: what is working capital line
+    lang: en
+    expected_concept: WorkingCapitalLine
+  - phrase: what is financial statement
+    lang: en
+    expected_concept: FinancialStatement
+  - phrase: what is balance sheet
+    lang: en
+    expected_concept: BalanceSheet
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

@@ -1,0 +1,89 @@
+description: "Part 7 crosswalks: knowledge:Clause -> credit:PolicyClause (with modality enum map), liquidity
+  ref, recon SOP."
+crosswalks:
+  - id: CW-KNOW-CREDIT-MODALITY
+    source_ns: knowledge
+    source_concept: Clause
+    source_field: clause_modality
+    target_ns: credit
+    target_concept: PolicyClause
+    target_field: policy_clause
+    relation: closeMatch
+    status: approved
+    approved_by: Compliance + Credit Committee (Seed)
+    approved_on: 2026-12-21
+    notes: "Exact modality map: Obligation->Must, Prohibition->MustNot, Permission->May, Recommendation->Should."
+    transform:
+      type: enum_map
+      mapping:
+        Obligation: Must
+        Prohibition: MustNot
+        Permission: May
+        Recommendation: Should
+    test_fixture:
+      input: Obligation
+      expected: Must
+    edge_fixture:
+      input: UnknownModality
+      expect_error: true
+      note: Unmapped clause modality must fail closed.
+    unmapped_fixture:
+      field: draft_author_note
+      value: internal
+  - id: CW-KNOW-LIQ-POLICYREF
+    source_ns: knowledge
+    source_concept: Clause
+    source_field: liquidity_clause_ref
+    target_ns: liquidity
+    target_concept: Limit
+    target_field: liquidity_policy_ref
+    relation: closeMatch
+    status: approved
+    approved_by: Group Treasurer (Seed)
+    approved_on: 2026-12-21
+    notes: Policy documentation reference only; limit values come strictly from the Limit registry.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input: DOC-LIQ-001#C3
+      expected:
+        value: DOC-LIQ-001#C3
+        source_ns: knowledge
+        crosswalk_id: CW-KNOW-LIQ-POLICYREF
+  - id: CW-KNOW-RECON-SOP
+    source_ns: knowledge
+    source_concept: Clause
+    source_field: recon_sop_clause
+    target_ns: recon
+    target_concept: Resolution
+    target_field: recon_sop_clause
+    relation: closeMatch
+    status: approved
+    approved_by: Head of Operations (Seed)
+    approved_on: 2026-12-21
+    notes: SOP citation carried into break explanations.
+    transform:
+      type: prefix
+      prefix: "SOP:"
+    test_fixture:
+      input: REC-SOP-4.1
+      expected: SOP:REC-SOP-4.1
+  - id: CW-KNOW-ORCH-CITE
+    source_ns: knowledge
+    source_concept: Citation
+    source_field: knowledge_citation_ref
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: knowledge_citation_ref
+    relation: closeMatch
+    status: approved
+    approved_by: Compliance Officer (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: wrap_object
+    test_fixture:
+      input: DOC-CP-4.2
+      expected:
+        value: DOC-CP-4.2
+        source_ns: knowledge
+        crosswalk_id: CW-KNOW-ORCH-CITE

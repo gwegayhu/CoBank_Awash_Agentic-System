@@ -1,0 +1,738 @@
+namespace: recon
+labels:
+  - concept: ReconciliationProfile
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Reconciliation Profile
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SourceSystem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Source System
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CoreBanking
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Core Banking
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Switch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Switch
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WalletProvider
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wallet Provider
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RTGS
+    lang: en
+    script: Latn
+    label_type: pref
+    text: RTGS
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: NostroStatement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Nostro Statement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ATMPOSSettlement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ATMPOSSettlement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: GeneralLedger
+    lang: en
+    script: Latn
+    label_type: pref
+    text: General Ledger
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SourceRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Source Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LedgerEntry
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ledger Entry
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SwitchRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Switch Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WalletRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wallet Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SettlementRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Settlement Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: StatementLine
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Statement Line
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Batch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Batch
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ControlTotal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Control Total
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: NormalisedRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Normalised Record
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BlockingKey
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Blocking Key
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MatchPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Match Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ExactPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Exact Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReferenceFuzzyPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Reference Fuzzy Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ToleranceBasedPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tolerance Based Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FeeAdjustedPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fee Adjusted Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: OneToManyPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: One To Many Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ManyToOnePass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Many To One Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ManyToManyPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Many To Many Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReversalPairPass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Reversal Pair Pass
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MatchGroup
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Match Group
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Match
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Match
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ProposedMatch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Proposed Match
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AutoMatched
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Auto Matched
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ConfirmedMatch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Confirmed Match
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RejectedMatch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Rejected Match
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Break
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Break
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TimingDifference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Timing Difference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MissingLegLeft
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Missing Leg Left
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MissingLegRight
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Missing Leg Right
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AmountMismatch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Amount Mismatch
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FeeDifference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fee Difference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DuplicatePosting
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Duplicate Posting
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReversalPending
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Reversal Pending
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WrongReference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wrong Reference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CurrencyMismatch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Currency Mismatch
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CutoffDifference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cutoff Difference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SuspectedSystemFailure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Suspected System Failure
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: UnknownBreak
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unknown Break
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Exception
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Exception
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Resolution
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Resolution
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ProposedJournal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Proposed Journal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Tolerance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tolerance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Absolute
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Absolute
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BasisPoints
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Basis Points
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReferenceType
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Reference Type
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SwitchRRN
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Switch RRN
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CoreTransactionRef
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Core Transaction Ref
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WalletTransactionId
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wallet Transaction Id
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: NarrativeText
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Narrative Text
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DateType
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Date Type
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ValueDate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Value Date
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BookingDate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Booking Date
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SettlementDate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Settlement Date
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SourceTimestamp
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Source Timestamp
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Debit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Debit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Credit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Credit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AgeingBucket
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ageing Bucket
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RootCauseCluster
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Root Cause Cluster
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SystemicIssue
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Systemic Issue
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: RuleChangeRequest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Rule Change Request
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SLA
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SLA
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Timeline
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Timeline
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AgedUnmatchedItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Aged Unmatched Item
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReconSummary
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Recon Summary
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Team
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Team
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TimingDifference
+    lang: en
+    script: Latn
+    label_type: alt
+    text: in-transit lag
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DuplicatePosting
+    lang: en
+    script: Latn
+    label_type: alt
+    text: double debit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AmountMismatch
+    lang: en
+    script: Latn
+    label_type: alt
+    text: amount variance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FeeDifference
+    lang: en
+    script: Latn
+    label_type: alt
+    text: scheme fee diff
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ProposedJournal
+    lang: en
+    script: Latn
+    label_type: alt
+    text: adjustment entry proposal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SwitchRRN
+    lang: en
+    script: Latn
+    label_type: alt
+    text: RRN
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CoreTransactionRef
+    lang: en
+    script: Latn
+    label_type: alt
+    text: FT reference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Break
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የማስታረቅ ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: TimingDifference
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የጊዜ ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: DuplicatePosting
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ድግግሞሽ ምዝገባ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: AmountMismatch
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የገንዘብ መጠን ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: FeeDifference
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የክፍያ ልዩነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: ProposedJournal
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የቀረበ ጆርናል
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Break
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Garaagarummaa walsimsiisuu
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: TimingDifference
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Garaagarummaa yeroo
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: DuplicatePosting
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Galmee irra deebi'ame
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Break
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ፍልልይ ምስምማዕ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Break
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Farqiga dib-u-heshiisiinta
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

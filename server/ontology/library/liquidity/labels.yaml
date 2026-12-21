@@ -1,0 +1,538 @@
+namespace: liquidity
+labels:
+  - concept: Position
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Position
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashPosition
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Position
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: NostroBalance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Nostro Balance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CentralBankAccountBalance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Central Bank Account Balance
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashFlow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Flow
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Inflow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Inflow
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Outflow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Outflow
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Scheduled
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Scheduled
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Behavioural
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Behavioural
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: OneOff
+    lang: en
+    script: Latn
+    label_type: pref
+    text: One Off
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashFlowSource
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Flow Source
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MaturingDeposit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Maturing Deposit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MaturingPlacement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Maturing Placement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LoanRepayment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Loan Repayment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: LoanDisbursement
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Loan Disbursement
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SettlementFlow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Settlement Flow
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PayDayFlow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Pay Day Flow
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TaxPayment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tax Payment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashReplenishment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Replenishment
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PendingSettlementItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Pending Settlement Item
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CashFlowKey
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Flow Key
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: TimeBucket
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Time Bucket
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Intraday
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Intraday
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: T_plus_1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: T plus 1
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: D30
+    lang: en
+    script: Latn
+    label_type: pref
+    text: D30
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: D90
+    lang: en
+    script: Latn
+    label_type: pref
+    text: D90
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Horizon
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Horizon
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ForecastModel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Forecast Model
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ForecastRun
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Forecast Run
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: BacktestResult
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Backtest Result
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PredictionInterval
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Prediction Interval
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Limit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Limit
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Regulatory
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Regulatory
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Internal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Internal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Buffer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Buffer
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Scenario
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Scenario
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DepositRunoff
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Deposit Runoff
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FundingLineLoss
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Funding Line Loss
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SettlementDelay
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Settlement Delay
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CorrespondentOutage
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Correspondent Outage
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: StressResult
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Stress Result
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: GapLadder
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Gap Ladder
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SurvivalHorizon
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Survival Horizon
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: MitigationOption
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mitigation Option
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: CalendarEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Calendar Event
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DepositClass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Deposit Class
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Core
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Core
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Volatile
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Volatile
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: FeedStatus
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Feed Status
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Fresh
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Fresh
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Stale
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Stale
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Unknown
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unknown
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: WarningSignal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Warning Signal
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ForecastSummary
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Forecast Summary
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Options
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Options
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PendingSettlementItem
+    lang: en
+    script: Latn
+    label_type: alt
+    text: expected settlement break
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: PredictionInterval
+    lang: en
+    script: Latn
+    label_type: alt
+    text: p10 p50 p90 interval
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SurvivalHorizon
+    lang: en
+    script: Latn
+    label_type: alt
+    text: days to breach
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Limit
+    lang: en
+    script: Latn
+    label_type: alt
+    text: liquidity threshold
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: GapLadder
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የጥሬ ገንዘብ ፍሰት መሰላል
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Limit
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የፈሳሽነት ገደብ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: WarningSignal
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የማስጠንቀቂያ ምልክት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: MitigationOption
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የማስተካከያ አማራጭ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: GapLadder
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Sadarkaa maallaqaa
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Limit
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Daangaa dhangala'aa
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Limit
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ደረት ፈሳስነት
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Limit
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Xadka lacagta caddaanka
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

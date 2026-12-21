@@ -1,0 +1,26 @@
+namespace: scamintake
+interfaces:
+  - direction: export
+    concept: ReportState
+    handoff_field: scam_state
+    counterpart_agent: orchestrator
+    required: true
+    description: Urgency state exported to orchestrator.
+  - direction: export
+    concept: Handoff
+    handoff_field: scam_signal
+    counterpart_agent: orchestrator
+    required: true
+    description: Typed orch:Signal payload for downstream mule tracing/intervention once onboarded.
+  - direction: import
+    concept: ScamReport
+    handoff_field: intent
+    counterpart_agent: orchestrator
+    required: true
+    description: Inbound scam_report intent.
+  - direction: import
+    concept: Language
+    handoff_field: time_window_constraint
+    counterpart_agent: orchestrator
+    required: false
+    description: Normalized constraint window.

@@ -1,0 +1,13 @@
+{
+  "item_states": {},
+  "rule_status_overrides": {},
+  "metrics": {
+    "impressions": 9,
+    "acks": 0,
+    "useful_votes": 0,
+    "not_useful_votes": 0,
+    "promotions": 0,
+    "snoozes": 0
+  },
+  "events": []
+}

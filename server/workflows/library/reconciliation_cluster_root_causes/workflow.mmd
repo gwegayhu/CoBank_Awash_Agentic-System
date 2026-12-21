@@ -1,0 +1,33 @@
+flowchart TD
+  %% Generated from workflow.yaml (recon.cluster_root_causes v2, ontology: recon@2)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  load_history["Load Resolved Break History"]
+  class load_history tool
+  analyse["Cluster Systemic Root Causes"]
+  class analyse rule
+  verify[("✓ Verify Proposals & Holdout Metrics")]
+  class verify verifier
+  human_gate[["👤 Maker-Checker Review"]]
+  class human_gate human_gate
+
+  proposal_ready((("proposal_ready")))
+  class proposal_ready terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  load_history --> analyse
+  analyse --> verify
+  verify -->|"state.verified"| human_gate
+  verify -.->|"not state.verified"| needs_human
+  human_gate --> proposal_ready

@@ -1,0 +1,101 @@
+namespace: liquidity
+competency_questions:
+  - id: LIQ-CQ01
+    text: Are all 8 CashFlowSource individuals defined?
+    query_spec:
+      type: subclasses_of
+      concept: CashFlowSource
+    expected:
+      min_count: 8
+  - id: LIQ-CQ02
+    text: Are Regulatory, Internal, Buffer limits defined?
+    query_spec:
+      type: enum_members
+      enum_group: liquidity_limit_type
+    expected:
+      min_count: 3
+      contains:
+        - Regulatory
+        - Internal
+        - Buffer
+  - id: LIQ-CQ03
+    text: Are Fresh, Stale, Unknown FeedStatus values defined?
+    query_spec:
+      type: enum_members
+      enum_group: feed_status
+    expected:
+      min_count: 3
+      contains:
+        - Fresh
+        - Stale
+        - Unknown
+  - id: LIQ-CQ04
+    text: Is p10 <= p50 <= p90 ordering enforced?
+    query_spec:
+      type: has_constraint
+      concept: PredictionInterval
+      constraint_kind: range_order
+    expected:
+      min_count: 1
+  - id: LIQ-CQ05
+    text: Is Unknown-never-zero rule enforced?
+    query_spec:
+      type: has_constraint
+      concept: FeedStatus
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: LIQ-CQ06
+    text: Are Regulatory vs Internal limits distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Regulatory
+      pair_with: Internal
+    expected:
+      ok: true
+  - id: LIQ-CQ07
+    text: Are Core vs Volatile deposits distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Core
+      pair_with: Volatile
+    expected:
+      ok: true
+  - id: LIQ-CQ08
+    text: Are Intraday and T+1 distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Intraday
+      pair_with: T_plus_1
+    expected:
+      ok: true
+  - id: LIQ-CQ09
+    text: Does liquidity import PendingSettlementItem from recon?
+    query_spec:
+      type: has_interface
+      direction: import
+      handoff_field: pending_settlement_item
+    expected:
+      min_count: 1
+  - id: LIQ-CQ10
+    text: Are all 4 stress scenarios defined?
+    query_spec:
+      type: subclasses_of
+      concept: Scenario
+    expected:
+      min_count: 4
+  - id: LIQ-CQ11
+    text: Are Amharic draft labels present?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 3
+  - id: LIQ-CQ12
+    text: Is MitigationOption execution blocked by negative constraint?
+    query_spec:
+      type: has_constraint
+      concept: MitigationOption
+      constraint_kind: negative
+    expected:
+      min_count: 1

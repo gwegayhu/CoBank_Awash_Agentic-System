@@ -1,0 +1,103 @@
+namespace: knowledge
+competency_questions:
+  - id: KNOW-CQ01
+    text: Are all 7 Document subclasses defined?
+    query_spec:
+      type: subclasses_of
+      concept: Document
+    expected:
+      min_count: 7
+      contains:
+        - Policy
+        - Procedure
+        - Directive
+        - Circular
+  - id: KNOW-CQ02
+    text: Are Draft/InForce/Superseded/Withdrawn defined?
+    query_spec:
+      type: enum_members
+      enum_group: version_status
+    expected:
+      min_count: 4
+  - id: KNOW-CQ03
+    text: Are all 4 Clause modalities defined?
+    query_spec:
+      type: enum_members
+      enum_group: clause_modality
+    expected:
+      min_count: 4
+      contains:
+        - Obligation
+        - Prohibition
+        - Permission
+        - Recommendation
+  - id: KNOW-CQ04
+    text: Are OfficialRegulatory and AIInterpretation separated?
+    query_spec:
+      type: ambiguity_pair
+      concept: OfficialRegulatory
+      pair_with: AIInterpretation
+    expected:
+      ok: true
+  - id: KNOW-CQ05
+    text: Are Superseded and Withdrawn distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Superseded
+      pair_with: Withdrawn
+    expected:
+      ok: true
+  - id: KNOW-CQ06
+    text: Are Policy, Procedure, and Directive distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Policy
+      pair_with: Procedure
+    expected:
+      ok: true
+  - id: KNOW-CQ07
+    text: Is Citation evidence required on AnswerClaim?
+    query_spec:
+      type: has_constraint
+      concept: AnswerClaim
+      constraint_kind: requires_evidence
+    expected:
+      min_count: 1
+  - id: KNOW-CQ08
+    text: Is clause modality preservation enforced?
+    query_spec:
+      type: has_constraint
+      concept: Clause
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: KNOW-CQ09
+    text: Is in-query access filter enforced?
+    query_spec:
+      type: has_constraint
+      concept: AccessPolicy
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: KNOW-CQ10
+    text: Does knowledge export Clause for credit, liquidity, and recon?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: clause_modality
+    expected:
+      min_count: 1
+  - id: KNOW-CQ11
+    text: Are Amharic draft labels present?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 4
+  - id: KNOW-CQ12
+    text: Are SourceAuthority enum members >= 5?
+    query_spec:
+      type: enum_members
+      enum_group: source_authority
+    expected:
+      min_count: 5

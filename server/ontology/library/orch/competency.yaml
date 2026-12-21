@@ -1,0 +1,123 @@
+namespace: orch
+competency_questions:
+  - id: ORCH-CQ01
+    text: Does orch model Request, Session, Language, and Entity?
+    query_spec:
+      type: has_concept
+      concept: Session
+    expected:
+      ok: true
+  - id: ORCH-CQ02
+    text: Are all 6 closed INTENT_CLASSES defined?
+    query_spec:
+      type: enum_members
+      enum_group: intent_class
+    expected:
+      min_count: 6
+      contains:
+        - intent_live_data
+        - intent_scam_report
+  - id: ORCH-CQ03
+    text: Are autonomy levels bounded strictly to L0-L3 (no L4)?
+    query_spec:
+      type: enum_members
+      enum_group: autonomy_level
+    expected:
+      min_count: 4
+      contains:
+        - L0
+        - L1
+        - L2
+        - L3
+      excludes:
+        - L4
+  - id: ORCH-CQ04
+    text: "Structural guard: L4 concept does NOT exist anywhere in orch."
+    query_spec:
+      type: not_exists_concept
+      concept: L4
+    expected:
+      ok: true
+  - id: ORCH-CQ05
+    text: Are all 11 banking domains represented?
+    query_spec:
+      type: subclasses_of
+      concept: Domain
+    expected:
+      min_count: 11
+      contains:
+        - domain_operations
+        - domain_treasury
+        - domain_scam_defense
+  - id: ORCH-CQ06
+    text: Which agents publish and consume SettlementForecast signals?
+    query_spec:
+      type: has_edge
+      concept: agent_liquidity_forecasting
+      predicate: consumesSignal
+      object: signal_settlement_forecast
+    expected:
+      min_count: 1
+  - id: ORCH-CQ07
+    text: Does plan_liquidity_deterioration coordinate Liquidity, Recon, and Knowledge?
+    query_spec:
+      type: has_edge
+      concept: plan_liquidity_deterioration
+      predicate: routesTo
+    expected:
+      min_count: 3
+  - id: ORCH-CQ08
+    text: Does ActionInitiation require a human gate dependency constraint?
+    query_spec:
+      type: has_constraint
+      concept: ActionInitiation
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: ORCH-CQ09
+    text: Are extracted constraints checked in ConstraintEcho?
+    query_spec:
+      type: has_constraint
+      concept: ConstraintEcho
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: ORCH-CQ10
+    text: Does AmbiguitySet exist for "exceptions"?
+    query_spec:
+      type: has_individual
+      concept: ambiguity_exceptions
+      parent: AmbiguitySet
+    expected:
+      ok: true
+  - id: ORCH-CQ11
+    text: Is direct execution tool forbidden by negative constraint?
+    query_spec:
+      type: has_constraint
+      concept: Tool
+      constraint_kind: negative
+    expected:
+      min_count: 1
+  - id: ORCH-CQ12
+    text: Does orch export TimeWindowConstraint and ClassificationCeiling?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: classification_ceiling
+    expected:
+      min_count: 1
+  - id: ORCH-CQ13
+    text: Does orch distinguish CalendarDate from ExecutionRecord?
+    query_spec:
+      type: ambiguity_pair
+      concept: CalendarDate
+      pair_with: ExecutionRecord
+    expected:
+      ok: true
+  - id: ORCH-CQ14
+    text: Are Amharic draft labels present (machine_draft)?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 5

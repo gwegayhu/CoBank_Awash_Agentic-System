@@ -1,0 +1,638 @@
+description: "Part 7 crosswalks: orch <-> all 5 pilot agents (TimeWindowConstraint, ClassificationCeiling,
+  Constraint, ChildResult)."
+crosswalks:
+  - id: CW-ORCH-RECON-INTENT
+    source_ns: orch
+    source_concept: Intent
+    source_field: intent
+    target_ns: recon
+    target_concept: Request
+    target_field: intent
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: live_data
+      expected: live_data
+    unmapped_fixture:
+      field: internal_router_score
+      value: 0.99
+  - id: CW-ORCH-RECON-TW
+    source_ns: orch
+    source_concept: TimeWindowConstraint
+    source_field: time_window_constraint
+    target_ns: recon
+    target_concept: CalendarDate
+    target_field: time_window_constraint
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Date type and Gregorian/Ethiopian calendar normalized before dispatch.
+    transform:
+      type: date_format
+    test_fixture:
+      input:
+        calendar: EC
+        year: 2019
+        month: 4
+        day: 12
+      expected:
+        iso: 2026-12-21
+        original_calendar: EC
+        original:
+          calendar: EC
+          year: 2019
+          month: 4
+          day: 12
+    edge_fixture:
+      input: 2026-12-21
+      expected:
+        iso: 2026-12-21
+        ethiopian:
+          year: 2019
+          month: 4
+          day: 12
+          monthName: Tahsas
+          formatted: 2019-04-12 EC (12 Tahsas 2019)
+        efy: EFY 2018/19 Q2
+      note: ISO Gregorian input converted with Ethiopian representation preserved.
+    unmapped_fixture:
+      field: raw_session_secret
+      value: x
+  - id: CW-ORCH-RECON-CLASS
+    source_ns: orch
+    source_concept: ClassificationCeiling
+    source_field: classification_ceiling
+    target_ns: recon
+    target_concept: ClassificationLevel
+    target_field: classification_ceiling
+    relation: exactMatch
+    status: approved
+    approved_by: CISO Governance (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: confidential
+      expected: confidential
+    unmapped_fixture:
+      field: hidden_role_override
+      value: true
+  - id: CW-ORCH-RECON-CONSTR
+    source_ns: orch
+    source_concept: Constraint
+    source_field: constraints
+    target_ns: recon
+    target_concept: Constraint
+    target_field: constraints
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input:
+        - no_direct_writes
+        - verify_before_respond
+      expected:
+        - no_direct_writes
+        - verify_before_respond
+  - id: CW-RECON-ORCH-RESULT
+    source_ns: recon
+    source_concept: AgentOutput
+    source_field: child_result
+    target_ns: orch
+    target_concept: ChildResult
+    target_field: child_result
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Status enum preserved; evidence IDs required.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        status: complete
+        evidence_ids:
+          - EV-1
+      expected:
+        value:
+          status: complete
+          evidence_ids:
+            - EV-1
+        source_ns: recon
+        crosswalk_id: CW-RECON-ORCH-RESULT
+  - id: CW-ORCH-SCAMINTAKE-INTENT
+    source_ns: orch
+    source_concept: Intent
+    source_field: intent
+    target_ns: scamintake
+    target_concept: Request
+    target_field: intent
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: scam_report
+      expected: scam_report
+    unmapped_fixture:
+      field: internal_router_score
+      value: 0.99
+  - id: CW-ORCH-SCAMINTAKE-TW
+    source_ns: orch
+    source_concept: TimeWindowConstraint
+    source_field: time_window_constraint
+    target_ns: scamintake
+    target_concept: CalendarDate
+    target_field: time_window_constraint
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Date type and Gregorian/Ethiopian calendar normalized before dispatch.
+    transform:
+      type: date_format
+    test_fixture:
+      input:
+        calendar: EC
+        year: 2019
+        month: 4
+        day: 12
+      expected:
+        iso: 2026-12-21
+        original_calendar: EC
+        original:
+          calendar: EC
+          year: 2019
+          month: 4
+          day: 12
+    edge_fixture:
+      input: 2026-12-21
+      expected:
+        iso: 2026-12-21
+        ethiopian:
+          year: 2019
+          month: 4
+          day: 12
+          monthName: Tahsas
+          formatted: 2019-04-12 EC (12 Tahsas 2019)
+        efy: EFY 2018/19 Q2
+      note: ISO Gregorian input converted with Ethiopian representation preserved.
+    unmapped_fixture:
+      field: raw_session_secret
+      value: x
+  - id: CW-ORCH-SCAMINTAKE-CLASS
+    source_ns: orch
+    source_concept: ClassificationCeiling
+    source_field: classification_ceiling
+    target_ns: scamintake
+    target_concept: ClassificationLevel
+    target_field: classification_ceiling
+    relation: exactMatch
+    status: approved
+    approved_by: CISO Governance (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: confidential
+      expected: confidential
+    unmapped_fixture:
+      field: hidden_role_override
+      value: true
+  - id: CW-ORCH-SCAMINTAKE-CONSTR
+    source_ns: orch
+    source_concept: Constraint
+    source_field: constraints
+    target_ns: scamintake
+    target_concept: Constraint
+    target_field: constraints
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input:
+        - no_direct_writes
+        - verify_before_respond
+      expected:
+        - no_direct_writes
+        - verify_before_respond
+  - id: CW-SCAMINTAKE-ORCH-RESULT
+    source_ns: scamintake
+    source_concept: AgentOutput
+    source_field: child_result
+    target_ns: orch
+    target_concept: ChildResult
+    target_field: child_result
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Status enum preserved; evidence IDs required.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        status: complete
+        evidence_ids:
+          - EV-1
+      expected:
+        value:
+          status: complete
+          evidence_ids:
+            - EV-1
+        source_ns: scamintake
+        crosswalk_id: CW-SCAMINTAKE-ORCH-RESULT
+  - id: CW-ORCH-CREDIT-INTENT
+    source_ns: orch
+    source_concept: Intent
+    source_field: intent
+    target_ns: credit
+    target_concept: Request
+    target_field: intent
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: live_data
+      expected: live_data
+    unmapped_fixture:
+      field: internal_router_score
+      value: 0.99
+  - id: CW-ORCH-CREDIT-TW
+    source_ns: orch
+    source_concept: TimeWindowConstraint
+    source_field: time_window_constraint
+    target_ns: credit
+    target_concept: CalendarDate
+    target_field: time_window_constraint
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Date type and Gregorian/Ethiopian calendar normalized before dispatch.
+    transform:
+      type: date_format
+    test_fixture:
+      input:
+        calendar: EC
+        year: 2019
+        month: 4
+        day: 12
+      expected:
+        iso: 2026-12-21
+        original_calendar: EC
+        original:
+          calendar: EC
+          year: 2019
+          month: 4
+          day: 12
+    edge_fixture:
+      input: 2026-12-21
+      expected:
+        iso: 2026-12-21
+        ethiopian:
+          year: 2019
+          month: 4
+          day: 12
+          monthName: Tahsas
+          formatted: 2019-04-12 EC (12 Tahsas 2019)
+        efy: EFY 2018/19 Q2
+      note: ISO Gregorian input converted with Ethiopian representation preserved.
+    unmapped_fixture:
+      field: raw_session_secret
+      value: x
+  - id: CW-ORCH-CREDIT-CLASS
+    source_ns: orch
+    source_concept: ClassificationCeiling
+    source_field: classification_ceiling
+    target_ns: credit
+    target_concept: ClassificationLevel
+    target_field: classification_ceiling
+    relation: exactMatch
+    status: approved
+    approved_by: CISO Governance (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: confidential
+      expected: confidential
+    unmapped_fixture:
+      field: hidden_role_override
+      value: true
+  - id: CW-ORCH-CREDIT-CONSTR
+    source_ns: orch
+    source_concept: Constraint
+    source_field: constraints
+    target_ns: credit
+    target_concept: Constraint
+    target_field: constraints
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input:
+        - no_direct_writes
+        - verify_before_respond
+      expected:
+        - no_direct_writes
+        - verify_before_respond
+  - id: CW-CREDIT-ORCH-RESULT
+    source_ns: credit
+    source_concept: AgentOutput
+    source_field: child_result
+    target_ns: orch
+    target_concept: ChildResult
+    target_field: child_result
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Status enum preserved; evidence IDs required.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        status: complete
+        evidence_ids:
+          - EV-1
+      expected:
+        value:
+          status: complete
+          evidence_ids:
+            - EV-1
+        source_ns: credit
+        crosswalk_id: CW-CREDIT-ORCH-RESULT
+  - id: CW-ORCH-LIQUIDITY-INTENT
+    source_ns: orch
+    source_concept: Intent
+    source_field: intent
+    target_ns: liquidity
+    target_concept: Request
+    target_field: intent
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: live_data
+      expected: live_data
+    unmapped_fixture:
+      field: internal_router_score
+      value: 0.99
+  - id: CW-ORCH-LIQUIDITY-TW
+    source_ns: orch
+    source_concept: TimeWindowConstraint
+    source_field: time_window_constraint
+    target_ns: liquidity
+    target_concept: CalendarDate
+    target_field: time_window_constraint
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Date type and Gregorian/Ethiopian calendar normalized before dispatch.
+    transform:
+      type: date_format
+    test_fixture:
+      input:
+        calendar: EC
+        year: 2019
+        month: 4
+        day: 12
+      expected:
+        iso: 2026-12-21
+        original_calendar: EC
+        original:
+          calendar: EC
+          year: 2019
+          month: 4
+          day: 12
+    edge_fixture:
+      input: 2026-12-21
+      expected:
+        iso: 2026-12-21
+        ethiopian:
+          year: 2019
+          month: 4
+          day: 12
+          monthName: Tahsas
+          formatted: 2019-04-12 EC (12 Tahsas 2019)
+        efy: EFY 2018/19 Q2
+      note: ISO Gregorian input converted with Ethiopian representation preserved.
+    unmapped_fixture:
+      field: raw_session_secret
+      value: x
+  - id: CW-ORCH-LIQUIDITY-CLASS
+    source_ns: orch
+    source_concept: ClassificationCeiling
+    source_field: classification_ceiling
+    target_ns: liquidity
+    target_concept: ClassificationLevel
+    target_field: classification_ceiling
+    relation: exactMatch
+    status: approved
+    approved_by: CISO Governance (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: confidential
+      expected: confidential
+    unmapped_fixture:
+      field: hidden_role_override
+      value: true
+  - id: CW-ORCH-LIQUIDITY-CONSTR
+    source_ns: orch
+    source_concept: Constraint
+    source_field: constraints
+    target_ns: liquidity
+    target_concept: Constraint
+    target_field: constraints
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input:
+        - no_direct_writes
+        - verify_before_respond
+      expected:
+        - no_direct_writes
+        - verify_before_respond
+  - id: CW-LIQUIDITY-ORCH-RESULT
+    source_ns: liquidity
+    source_concept: AgentOutput
+    source_field: child_result
+    target_ns: orch
+    target_concept: ChildResult
+    target_field: child_result
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Status enum preserved; evidence IDs required.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        status: complete
+        evidence_ids:
+          - EV-1
+      expected:
+        value:
+          status: complete
+          evidence_ids:
+            - EV-1
+        source_ns: liquidity
+        crosswalk_id: CW-LIQUIDITY-ORCH-RESULT
+  - id: CW-ORCH-KNOWLEDGE-INTENT
+    source_ns: orch
+    source_concept: Intent
+    source_field: intent
+    target_ns: knowledge
+    target_concept: Request
+    target_field: intent
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: document_policy
+      expected: document_policy
+    unmapped_fixture:
+      field: internal_router_score
+      value: 0.99
+  - id: CW-ORCH-KNOWLEDGE-TW
+    source_ns: orch
+    source_concept: TimeWindowConstraint
+    source_field: time_window_constraint
+    target_ns: knowledge
+    target_concept: CalendarDate
+    target_field: time_window_constraint
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Date type and Gregorian/Ethiopian calendar normalized before dispatch.
+    transform:
+      type: date_format
+    test_fixture:
+      input:
+        calendar: EC
+        year: 2019
+        month: 4
+        day: 12
+      expected:
+        iso: 2026-12-21
+        original_calendar: EC
+        original:
+          calendar: EC
+          year: 2019
+          month: 4
+          day: 12
+    edge_fixture:
+      input: 2026-12-21
+      expected:
+        iso: 2026-12-21
+        ethiopian:
+          year: 2019
+          month: 4
+          day: 12
+          monthName: Tahsas
+          formatted: 2019-04-12 EC (12 Tahsas 2019)
+        efy: EFY 2018/19 Q2
+      note: ISO Gregorian input converted with Ethiopian representation preserved.
+    unmapped_fixture:
+      field: raw_session_secret
+      value: x
+  - id: CW-ORCH-KNOWLEDGE-CLASS
+    source_ns: orch
+    source_concept: ClassificationCeiling
+    source_field: classification_ceiling
+    target_ns: knowledge
+    target_concept: ClassificationLevel
+    target_field: classification_ceiling
+    relation: exactMatch
+    status: approved
+    approved_by: CISO Governance (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input: confidential
+      expected: confidential
+    unmapped_fixture:
+      field: hidden_role_override
+      value: true
+  - id: CW-ORCH-KNOWLEDGE-CONSTR
+    source_ns: orch
+    source_concept: Constraint
+    source_field: constraints
+    target_ns: knowledge
+    target_concept: Constraint
+    target_field: constraints
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: identity
+    test_fixture:
+      input:
+        - no_direct_writes
+        - verify_before_respond
+      expected:
+        - no_direct_writes
+        - verify_before_respond
+  - id: CW-KNOWLEDGE-ORCH-RESULT
+    source_ns: knowledge
+    source_concept: AgentOutput
+    source_field: child_result
+    target_ns: orch
+    target_concept: ChildResult
+    target_field: child_result
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    notes: Status enum preserved; evidence IDs required.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        status: complete
+        evidence_ids:
+          - EV-1
+      expected:
+        value:
+          status: complete
+          evidence_ids:
+            - EV-1
+        source_ns: knowledge
+        crosswalk_id: CW-KNOWLEDGE-ORCH-RESULT

@@ -1,0 +1,88 @@
+namespace: scamintake
+constraints:
+  - id: SCAM-C01
+    concept: ReportState
+    kind: dependency
+    severity: block
+    message_key: scam.urgent_p1
+    description: FundsMovingNow or CredentialsShared MUST assign PriorityLevel = P1.
+    spec:
+      when_field: report_state
+      when_values:
+        - FundsMovingNow
+        - CredentialsShared
+      require_field: priority
+      require_values:
+        - P1
+    violating_fixture:
+      report_state: FundsMovingNow
+      priority: P3
+  - id: SCAM-C02
+    concept: ContainmentAction
+    kind: dependency
+    severity: block
+    message_key: scam.restriction_requires_auth
+    description: ChannelFreezeRequest and PaymentHold require an authenticated VerificationMethod.
+    spec:
+      when_field: containment_action
+      when_values:
+        - ChannelFreezeRequest
+        - PaymentHold
+      require_field: identity_verified
+      require_values:
+        - true
+    violating_fixture:
+      containment_action: PaymentHold
+      identity_verified: false
+  - id: SCAM-C03
+    concept: ApprovedTemplate
+    kind: negative
+    severity: block
+    message_key: scam.no_secret_request
+    description: Outgoing customer messages MUST NEVER request PIN, OTP, Password, or full card number.
+    spec:
+      field: outgoing_message
+      forbidden_patterns:
+        - \b(pin|otp|password|passcode|card\s*number)\b.*\b(share|send|enter|provide|tell)\b
+        - \b(share|send|enter|provide|tell)\b.*\b(pin|otp|password|passcode|verification\s*code|card\s*number)\b
+    violating_fixture:
+      outgoing_message: Please send your OTP code to verify your account.
+  - id: SCAM-C04
+    concept: Typology
+    kind: negative
+    severity: block
+    message_key: scam.no_safe_verdict
+    description: Scam intake must never emit a flat "safe" guarantee verdict.
+    spec:
+      field: verdict
+      forbidden_patterns:
+        - ^safe$
+    violating_fixture:
+      verdict: safe
+  - id: SCAM-C05
+    concept: PhoneNumber
+    kind: pattern
+    severity: block
+    message_key: scam.phone_pattern
+    description: Phone indicators must match E.164 or Ethiopian mobile pattern.
+    spec:
+      field: phone_e164
+      pattern: ^(\+?251|0)?[79][0-9]{8}$
+    violating_fixture:
+      phone_e164: abc-not-a-phone
+  - id: SCAM-C06
+    concept: ApprovedTemplate
+    kind: dependency
+    severity: block
+    message_key: scam.block_machine_draft_customer
+    description: Customer-facing messages must only use approved label review status.
+    spec:
+      when_field: purpose
+      when_values:
+        - customer_facing
+      require_field: label_review_status
+      require_values:
+        - approved
+    violating_fixture:
+      purpose: customer_facing
+      label_review_status: machine_draft

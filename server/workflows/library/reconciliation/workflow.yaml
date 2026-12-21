@@ -1,0 +1,368 @@
+workflow_id: recon.run_batch
+agent_id: reconciliation
+title: Reconciliation Batch Pipeline (Volume 8)
+version: 2
+ontology_release_ref: recon@2
+state_schema: contracts.ReconBatchState
+state_keys:
+  - control_totals_ok
+  - normalised
+  - candidates
+  - pass_remaining
+  - breaks
+  - proposals_exist
+  - verified
+  - repair_count
+  - llm_ok
+  - report
+budgets:
+  max_steps: 50
+  max_seconds: 180
+  max_tokens: 20000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: ingest_validate
+nodes:
+  - id: ingest_validate
+    label: Ingest & Control Totals
+    type: tool
+    reads: []
+    writes:
+      - control_totals_ok
+    ontology:
+      concepts_in:
+        - recon:Batch
+      concepts_out:
+        - recon:ControlTotal
+    timeout_s: 30
+  - id: normalise
+    label: Normalise Decimal & DateType
+    type: rule
+    reads:
+      - control_totals_ok
+    writes:
+      - normalised
+    ontology:
+      concepts_in:
+        - recon:SourceRecord
+      concepts_out:
+        - recon:NormalisedRecord
+        - recon:ReferenceType
+        - recon:DateType
+    timeout_s: 30
+  - id: dedupe_within_source
+    label: Dedupe Within Source
+    type: rule
+    reads:
+      - normalised
+    writes:
+      - normalised
+    ontology:
+      concepts_in:
+        - recon:NormalisedRecord
+      concepts_out:
+        - recon:DuplicatePosting
+    timeout_s: 30
+  - id: block_candidates
+    label: Block Candidate Pairs
+    type: rule
+    reads:
+      - normalised
+    writes:
+      - candidates
+    ontology:
+      concepts_in:
+        - recon:NormalisedRecord
+      concepts_out:
+        - recon:BlockingKey
+    timeout_s: 30
+  - id: match_pass_loop
+    label: Match Passes P1..P7
+    type: rule
+    reads:
+      - candidates
+      - pass_remaining
+    writes:
+      - candidates
+      - pass_remaining
+    ontology:
+      concepts_in:
+        - recon:BlockingKey
+      concepts_out:
+        - recon:MatchPass
+    timeout_s: 30
+  - id: auto_accept_policy
+    label: Auto-Accept Policy Gate
+    type: rule
+    reads:
+      - candidates
+    writes:
+      - candidates
+    ontology:
+      concepts_in:
+        - recon:Match
+      concepts_out:
+        - recon:AutoMatched
+    timeout_s: 30
+  - id: classify_unmatched
+    label: Classify Unmatched Breaks
+    type: rule
+    reads:
+      - candidates
+    writes:
+      - breaks
+    ontology:
+      concepts_in:
+        - recon:Match
+      concepts_out:
+        - recon:Break
+    timeout_s: 30
+  - id: explain_breaks
+    label: Explain Breaks (LLM)
+    type: llm
+    reads:
+      - breaks
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - recon:Break
+      concepts_out:
+        - recon:Timeline
+        - recon:Resolution
+    timeout_s: 30
+    on_error: template_explanations
+  - id: template_explanations
+    label: Template Explanations (Fallback)
+    type: rule
+    reads:
+      - breaks
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - recon:Break
+      concepts_out:
+        - recon:Timeline
+    timeout_s: 30
+  - id: create_exceptions
+    label: Create Exceptions & SLA
+    type: tool
+    reads:
+      - breaks
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - recon:Break
+      concepts_out:
+        - recon:Exception
+    timeout_s: 30
+  - id: propose_journals
+    label: Propose Balanced Journals
+    type: tool
+    reads:
+      - report
+    writes:
+      - proposals_exist
+    ontology:
+      concepts_in:
+        - recon:Resolution
+      concepts_out:
+        - recon:ProposedJournal
+    timeout_s: 30
+    tool: action.propose_journal
+  - id: proposals_exist
+    label: Proposals Exist Router
+    type: router
+    reads:
+      - proposals_exist
+    writes:
+      - proposals_exist
+    ontology:
+      concepts_in:
+        - recon:ProposedJournal
+      concepts_out:
+        - recon:ProposedJournal
+    timeout_s: 30
+  - id: human_gate_maker_checker
+    label: Maker-Checker (recon_checker)
+    type: human_gate
+    reads:
+      - proposals_exist
+    writes:
+      - proposals_exist
+    ontology:
+      concepts_in:
+        - recon:ProposedJournal
+      concepts_out:
+        - recon:ConfirmedMatch
+    timeout_s: 30
+  - id: report
+    label: Compose Batch Report
+    type: rule
+    reads:
+      - report
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - recon:Exception
+      concepts_out:
+        - recon:ReconSummary
+    timeout_s: 30
+  - id: verify
+    label: Verify Sums, Counts & Ontology
+    type: verifier
+    reads:
+      - report
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - recon:ReconSummary
+      concepts_out:
+        - recon:ControlTotal
+    timeout_s: 30
+  - id: repair
+    label: Repair Once
+    type: rule
+    reads:
+      - verified
+      - repair_count
+    writes:
+      - report
+      - repair_count
+    ontology:
+      concepts_in:
+        - recon:ReconSummary
+      concepts_out:
+        - recon:ReconSummary
+    timeout_s: 30
+  - id: publish_signals_audit
+    label: Publish Signals & Audit
+    type: tool
+    reads:
+      - report
+    writes:
+      - report
+    ontology:
+      concepts_in:
+        - recon:ReconSummary
+      concepts_out:
+        - recon:AgedUnmatchedItem
+    timeout_s: 30
+edges:
+  - from: ingest_validate
+    to: quarantined
+    kind: error
+    when: not state.control_totals_ok
+    label: bad control totals
+  - from: ingest_validate
+    to: normalise
+    kind: normal
+    when: state.control_totals_ok
+  - from: normalise
+    to: dedupe_within_source
+    kind: normal
+  - from: dedupe_within_source
+    to: block_candidates
+    kind: normal
+  - from: block_candidates
+    to: match_pass_loop
+    kind: normal
+  - from: match_pass_loop
+    to: match_pass_loop
+    kind: loop
+    when: state.pass_remaining
+    label: next pass
+  - from: match_pass_loop
+    to: auto_accept_policy
+    kind: normal
+    when: not state.pass_remaining
+  - from: auto_accept_policy
+    to: classify_unmatched
+    kind: normal
+  - from: classify_unmatched
+    to: explain_breaks
+    kind: normal
+    when: state.llm_ok
+  - from: classify_unmatched
+    to: template_explanations
+    kind: error
+    when: not state.llm_ok
+    label: llm unavailable
+  - from: explain_breaks
+    to: create_exceptions
+    kind: normal
+  - from: template_explanations
+    to: create_exceptions
+    kind: normal
+  - from: create_exceptions
+    to: propose_journals
+    kind: normal
+  - from: propose_journals
+    to: proposals_exist
+    kind: normal
+  - from: proposals_exist
+    to: human_gate_maker_checker
+    kind: normal
+    when: state.proposals_exist
+    label: yes
+  - from: proposals_exist
+    to: report
+    kind: normal
+    when: not state.proposals_exist
+    label: no
+  - from: human_gate_maker_checker
+    to: report
+    kind: normal
+  - from: report
+    to: verify
+    kind: normal
+  - from: verify
+    to: repair
+    kind: loop
+    when: not state.verified and state.repair_count < 1
+    label: fail once
+  - from: repair
+    to: verify
+    kind: loop
+  - from: verify
+    to: needs_human
+    kind: error
+    when: not state.verified and state.repair_count >= 1
+    label: fail again
+  - from: verify
+    to: publish_signals_audit
+    kind: normal
+    when: state.verified
+    label: pass
+  - from: publish_signals_audit
+    to: report_ready
+    kind: normal
+interrupts:
+  - node: human_gate_maker_checker
+    role: recon_checker
+    sla: PT8H
+    on_timeout: escalate_to_head_of_ops
+terminals:
+  - report_ready
+  - quarantined
+  - needs_human
+guards:
+  max_loops:
+    match_pass_loop: 7
+    repair: 2
+    verify: 3
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

@@ -1,0 +1,314 @@
+namespace: orch
+examples:
+  - phrase: user prompt
+    lang: en
+    expected_concept: Request
+  - phrase: inbound request
+    lang: en
+    expected_concept: Request
+  - phrase: workflow plan
+    lang: en
+    expected_concept: PlanTemplate
+  - phrase: maker checker policy
+    lang: en
+    expected_concept: ApprovalPolicy
+  - phrase: data classification ceiling
+    lang: en
+    expected_concept: ClassificationCeiling
+  - phrase: exceptions ambiguity
+    lang: en
+    expected_concept: ambiguity_exceptions
+  - phrase: liquidity deterioration plan
+    lang: en
+    expected_concept: plan_liquidity_deterioration
+  - phrase: npl increase plan
+    lang: en
+    expected_concept: plan_npl_increase_analysis
+  - phrase: scam surge plan
+    lang: en
+    expected_concept: plan_scam_surge_response
+  - phrase: month end close plan
+    lang: en
+    expected_concept: plan_month_end_close
+  - phrase: ጥያቄ
+    lang: am
+    expected_concept: Request
+  - phrase: ዓላማ
+    lang: am
+    expected_concept: Intent
+  - phrase: የድርጊት ሀሳብ
+    lang: am
+    expected_concept: Proposal
+  - phrase: የማጽደቅ ፖሊሲ
+    lang: am
+    expected_concept: ApprovalPolicy
+  - phrase: ግጭት / ልዩነት
+    lang: am
+    expected_concept: Conflict
+  - phrase: የጊዜ ገደብ
+    lang: am
+    expected_concept: TimeWindowConstraint
+  - phrase: የምስጢራዊነት ደረጃ
+    lang: am
+    expected_concept: ClassificationCeiling
+  - phrase: Gaaffii
+    lang: om
+    expected_concept: Request
+  - phrase: Kaayyoo
+    lang: om
+    expected_concept: Intent
+  - phrase: Yaada tarkaanfii
+    lang: om
+    expected_concept: Proposal
+  - phrase: Imaammata mirkaneessaa
+    lang: om
+    expected_concept: ApprovalPolicy
+  - phrase: ሕቶ
+    lang: ti
+    expected_concept: Request
+  - phrase: ሓሳብ ስጉምቲ
+    lang: ti
+    expected_concept: Proposal
+  - phrase: Codsi
+    lang: so
+    expected_concept: Request
+  - phrase: Soo jeedin tallaabo
+    lang: so
+    expected_concept: Proposal
+  - phrase: Request
+    lang: en
+    expected_concept: Request
+  - phrase: Session
+    lang: en
+    expected_concept: Session
+  - phrase: Language
+    lang: en
+    expected_concept: Language
+  - phrase: Entity
+    lang: en
+    expected_concept: Entity
+  - phrase: Execution Record
+    lang: en
+    expected_concept: ExecutionRecord
+  - phrase: Budget
+    lang: en
+    expected_concept: Budget
+  - phrase: Intent
+    lang: en
+    expected_concept: Intent
+  - phrase: Live Data Query
+    lang: en
+    expected_concept: LiveDataQuery
+  - phrase: Document Query
+    lang: en
+    expected_concept: DocumentQuery
+  - phrase: External Info Query
+    lang: en
+    expected_concept: ExternalInfoQuery
+  - phrase: Action Initiation
+    lang: en
+    expected_concept: ActionInitiation
+  - phrase: Mixed Request
+    lang: en
+    expected_concept: MixedRequest
+  - phrase: Report Request
+    lang: en
+    expected_concept: ReportRequest
+  - phrase: Investigation Request
+    lang: en
+    expected_concept: InvestigationRequest
+  - phrase: Domain
+    lang: en
+    expected_concept: Domain
+  - phrase: Agent
+    lang: en
+    expected_concept: Agent
+  - phrase: Capability
+    lang: en
+    expected_concept: Capability
+  - phrase: Tool
+    lang: en
+    expected_concept: Tool
+  - phrase: Data Product
+    lang: en
+    expected_concept: DataProduct
+  - phrase: Role
+    lang: en
+    expected_concept: Role
+  - phrase: Permission
+    lang: en
+    expected_concept: Permission
+  - phrase: Classification Level
+    lang: en
+    expected_concept: ClassificationLevel
+  - phrase: Classification
+    lang: en
+    expected_concept: Classification
+  - phrase: Constraint
+    lang: en
+    expected_concept: Constraint
+  - phrase: Time Window Constraint
+    lang: en
+    expected_concept: TimeWindowConstraint
+  - phrase: Scope Constraint
+    lang: en
+    expected_concept: ScopeConstraint
+  - phrase: Currency Constraint
+    lang: en
+    expected_concept: CurrencyConstraint
+  - phrase: As Of Constraint
+    lang: en
+    expected_concept: AsOfConstraint
+  - phrase: Classification Ceiling
+    lang: en
+    expected_concept: ClassificationCeiling
+  - phrase: Language Constraint
+    lang: en
+    expected_concept: LanguageConstraint
+  - phrase: Constraint Echo
+    lang: en
+    expected_concept: ConstraintEcho
+  - phrase: Handoff
+    lang: en
+    expected_concept: Handoff
+  - phrase: Handoff Envelope
+    lang: en
+    expected_concept: HandoffEnvelope
+  - phrase: Handoff Field
+    lang: en
+    expected_concept: HandoffField
+  - phrase: Child Result
+    lang: en
+    expected_concept: ChildResult
+  - phrase: Conflict
+    lang: en
+    expected_concept: Conflict
+  - phrase: Ambiguity Set
+    lang: en
+    expected_concept: AmbiguitySet
+  - phrase: Plan Template
+    lang: en
+    expected_concept: PlanTemplate
+  - phrase: Plan Step
+    lang: en
+    expected_concept: PlanStep
+  - phrase: Signal
+    lang: en
+    expected_concept: Signal
+  - phrase: Signal Type
+    lang: en
+    expected_concept: SignalType
+  - phrase: Artifact
+    lang: en
+    expected_concept: Artifact
+  - phrase: Briefing
+    lang: en
+    expected_concept: Briefing
+  - phrase: Memo
+    lang: en
+    expected_concept: Memo
+  - phrase: Case
+    lang: en
+    expected_concept: Case
+  - phrase: Proposal
+    lang: en
+    expected_concept: Proposal
+  - phrase: Report
+    lang: en
+    expected_concept: Report
+  - phrase: Approval Policy
+    lang: en
+    expected_concept: ApprovalPolicy
+  - phrase: Autonomy Level
+    lang: en
+    expected_concept: AutonomyLevel
+  - phrase: Escalation Rule
+    lang: en
+    expected_concept: EscalationRule
+  - phrase: Calendar Date
+    lang: en
+    expected_concept: CalendarDate
+  - phrase: domain operations
+    lang: en
+    expected_concept: domain_operations
+  - phrase: domain financial
+    lang: en
+    expected_concept: domain_financial
+  - phrase: domain risk
+    lang: en
+    expected_concept: domain_risk
+  - phrase: domain financial crime
+    lang: en
+    expected_concept: domain_financial_crime
+  - phrase: domain customer
+    lang: en
+    expected_concept: domain_customer
+  - phrase: domain credit
+    lang: en
+    expected_concept: domain_credit
+  - phrase: domain treasury
+    lang: en
+    expected_concept: domain_treasury
+  - phrase: domain compliance
+    lang: en
+    expected_concept: domain_compliance
+  - phrase: domain knowledge
+    lang: en
+    expected_concept: domain_knowledge
+  - phrase: domain strategic
+    lang: en
+    expected_concept: domain_strategic
+  - phrase: domain scam defense
+    lang: en
+    expected_concept: domain_scam_defense
+  - phrase: agent reconciliation
+    lang: en
+    expected_concept: agent_reconciliation
+  - phrase: agent scam intake
+    lang: en
+    expected_concept: agent_scam_intake
+  - phrase: agent credit assessment
+    lang: en
+    expected_concept: agent_credit_assessment
+  - phrase: agent liquidity forecasting
+    lang: en
+    expected_concept: agent_liquidity_forecasting
+  - phrase: agent knowledge retrieval
+    lang: en
+    expected_concept: agent_knowledge_retrieval
+  - phrase: plan liquidity deterioration
+    lang: en
+    expected_concept: plan_liquidity_deterioration
+  - phrase: plan npl increase analysis
+    lang: en
+    expected_concept: plan_npl_increase_analysis
+  - phrase: plan scam surge response
+    lang: en
+    expected_concept: plan_scam_surge_response
+  - phrase: plan month end close
+    lang: en
+    expected_concept: plan_month_end_close
+  - phrase: quantum warp ledger derivative 999
+    lang: en
+    expected_concept: null
+  - phrase: orbital satellite mortgage swap
+    lang: en
+    expected_concept: null
+  - phrase: zzz_nonexistent_banking_term_42
+    lang: en
+    expected_concept: null
+  - phrase: mars branch crypto mining quota
+    lang: en
+    expected_concept: null
+  - phrase: subspace forex teleportation fee
+    lang: en
+    expected_concept: null
+  - phrase: unknown legacy protocol xy77
+    lang: en
+    expected_concept: null
+  - phrase: not a valid financial concept zzz
+    lang: en
+    expected_concept: null
+  - phrase: lorem ipsum banking widget
+    lang: en
+    expected_concept: null

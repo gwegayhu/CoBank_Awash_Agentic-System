@@ -1,0 +1,371 @@
+workflow_id: scamintake.handle_report
+agent_id: scam_intake
+title: Scam Intake & Triage (Volume 8)
+version: 2
+ontology_release_ref: scamintake@2
+state_schema: contracts.ScamReportState
+state_keys:
+  - raw_text
+  - lang
+  - urgency
+  - evidence_complete
+  - indicators
+  - restriction_requested
+  - identity_verified
+  - verified
+  - reply
+budgets:
+  max_steps: 40
+  max_seconds: 60
+  max_tokens: 12000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: receive_message
+nodes:
+  - id: receive_message
+    label: Receive Message
+    type: tool
+    reads:
+      - raw_text
+    writes:
+      - raw_text
+    ontology:
+      concepts_in:
+        - scamintake:ScamReport
+      concepts_out:
+        - scamintake:ReportText
+    timeout_s: 30
+  - id: sanitise_untrusted_text
+    label: Sanitise Untrusted Text
+    type: rule
+    reads:
+      - raw_text
+    writes:
+      - raw_text
+    ontology:
+      concepts_in:
+        - scamintake:ReportText
+      concepts_out:
+        - scamintake:ReportText
+    timeout_s: 30
+  - id: language_script_detect
+    label: Language & Script Detect
+    type: rule
+    reads:
+      - raw_text
+    writes:
+      - lang
+    ontology:
+      concepts_in:
+        - scamintake:ReportText
+      concepts_out:
+        - scamintake:Language
+        - scamintake:Script
+    timeout_s: 30
+  - id: urgency_classify
+    label: Urgency Classify (Re-ask Rule)
+    type: router
+    reads:
+      - raw_text
+      - lang
+    writes:
+      - urgency
+    ontology:
+      concepts_in:
+        - scamintake:ReportText
+      concepts_out:
+        - scamintake:ReportState
+    timeout_s: 30
+  - id: urgent_containment
+    label: Urgent P1 Containment
+    type: tool
+    reads:
+      - urgency
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:ReportState
+      concepts_out:
+        - scamintake:ContainmentAction
+        - scamintake:PriorityLevel
+    timeout_s: 30
+  - id: create_p1_case_signal
+    label: Create P1 Case & scam.reported
+    type: tool
+    reads:
+      - urgency
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:PriorityLevel
+      concepts_out:
+        - scamintake:Case
+    timeout_s: 30
+  - id: guided_evidence_loop
+    label: Guided Evidence Loop
+    type: llm
+    reads:
+      - lang
+      - evidence_complete
+    writes:
+      - evidence_complete
+    ontology:
+      concepts_in:
+        - scamintake:QuestionTemplate
+      concepts_out:
+        - scamintake:EvidenceItem
+    timeout_s: 30
+  - id: evidence_complete_or_max_turns
+    label: Complete or Max Turns
+    type: router
+    reads:
+      - evidence_complete
+    writes:
+      - evidence_complete
+    ontology:
+      concepts_in:
+        - scamintake:EvidenceItem
+      concepts_out:
+        - scamintake:EvidenceItem
+    timeout_s: 30
+  - id: extract_validate_fields
+    label: Extract & Validate Indicators
+    type: rule
+    reads:
+      - raw_text
+    writes:
+      - indicators
+    ontology:
+      concepts_in:
+        - scamintake:EvidenceItem
+      concepts_out:
+        - scamintake:Indicator
+    timeout_s: 30
+  - id: dedupe_link_campaign
+    label: Dedupe & Link Campaign
+    type: tool
+    reads:
+      - indicators
+    writes:
+      - indicators
+    ontology:
+      concepts_in:
+        - scamintake:Indicator
+      concepts_out:
+        - scamintake:Campaign
+        - scamintake:Typology
+    timeout_s: 30
+  - id: restriction_check
+    label: Restriction Requested Router
+    type: router
+    reads:
+      - restriction_requested
+    writes:
+      - restriction_requested
+    ontology:
+      concepts_in:
+        - scamintake:ContainmentAction
+      concepts_out:
+        - scamintake:ContainmentAction
+    timeout_s: 30
+  - id: verify_identity_authenticated_channel
+    label: Verify Identity (Auth Channel)
+    type: tool
+    reads:
+      - restriction_requested
+    writes:
+      - identity_verified
+    ontology:
+      concepts_in:
+        - scamintake:VerificationMethod
+      concepts_out:
+        - scamintake:VerificationMethod
+    timeout_s: 30
+  - id: propose_restriction
+    label: Propose Hold / Freeze
+    type: tool
+    reads:
+      - identity_verified
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:ContainmentAction
+      concepts_out:
+        - scamintake:ContainmentAction
+    timeout_s: 30
+    tool: action.propose_hold
+  - id: human_gate_maker_checker
+    label: Maker-Checker Restriction Gate
+    type: human_gate
+    reads:
+      - reply
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:ContainmentAction
+      concepts_out:
+        - scamintake:ContainmentAction
+    timeout_s: 30
+  - id: offer_callback_step_up
+    label: Offer Callback / Step-Up
+    type: rule
+    reads:
+      - identity_verified
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:ContainmentAction
+      concepts_out:
+        - scamintake:ContainmentAction
+    timeout_s: 30
+  - id: reply_from_template
+    label: Reply From Approved Template
+    type: tool
+    reads:
+      - lang
+      - reply
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:ApprovedTemplate
+      concepts_out:
+        - scamintake:ApprovedTemplate
+    timeout_s: 30
+  - id: handoff_to_downstream_agents
+    label: Handoff Signals Downstream
+    type: tool
+    reads:
+      - indicators
+    writes:
+      - reply
+    ontology:
+      concepts_in:
+        - scamintake:Handoff
+      concepts_out:
+        - scamintake:Handoff
+    timeout_s: 30
+  - id: verify_audit
+    label: Verify Negative Guards & Audit
+    type: verifier
+    reads:
+      - reply
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - scamintake:ApprovedTemplate
+      concepts_out:
+        - scamintake:ScamReport
+    timeout_s: 30
+edges:
+  - from: receive_message
+    to: sanitise_untrusted_text
+    kind: normal
+  - from: sanitise_untrusted_text
+    to: language_script_detect
+    kind: normal
+  - from: language_script_detect
+    to: urgency_classify
+    kind: normal
+  - from: urgency_classify
+    to: urgent_containment
+    kind: normal
+    when: state.urgency == 'FundsMovingNow' or state.urgency == 'CredentialsShared'
+    label: urgent P1
+  - from: urgency_classify
+    to: guided_evidence_loop
+    kind: normal
+    when: state.urgency != 'FundsMovingNow' and state.urgency != 'CredentialsShared'
+    label: other
+  - from: urgent_containment
+    to: create_p1_case_signal
+    kind: normal
+  - from: create_p1_case_signal
+    to: guided_evidence_loop
+    kind: normal
+  - from: guided_evidence_loop
+    to: evidence_complete_or_max_turns
+    kind: normal
+  - from: evidence_complete_or_max_turns
+    to: guided_evidence_loop
+    kind: loop
+    when: not state.evidence_complete
+    label: no
+  - from: evidence_complete_or_max_turns
+    to: extract_validate_fields
+    kind: normal
+    when: state.evidence_complete
+    label: yes
+  - from: extract_validate_fields
+    to: dedupe_link_campaign
+    kind: normal
+  - from: dedupe_link_campaign
+    to: restriction_check
+    kind: normal
+  - from: restriction_check
+    to: verify_identity_authenticated_channel
+    kind: normal
+    when: state.restriction_requested
+    label: yes
+  - from: restriction_check
+    to: reply_from_template
+    kind: normal
+    when: not state.restriction_requested
+    label: no
+  - from: verify_identity_authenticated_channel
+    to: propose_restriction
+    kind: normal
+    when: state.identity_verified
+    label: verified
+  - from: verify_identity_authenticated_channel
+    to: offer_callback_step_up
+    kind: normal
+    when: not state.identity_verified
+    label: not verified
+  - from: propose_restriction
+    to: human_gate_maker_checker
+    kind: normal
+  - from: human_gate_maker_checker
+    to: reply_from_template
+    kind: normal
+  - from: offer_callback_step_up
+    to: reply_from_template
+    kind: normal
+  - from: reply_from_template
+    to: handoff_to_downstream_agents
+    kind: normal
+  - from: handoff_to_downstream_agents
+    to: verify_audit
+    kind: normal
+  - from: verify_audit
+    to: report_filed
+    kind: normal
+interrupts:
+  - node: human_gate_maker_checker
+    role: Fraud Operations Checker
+    sla: PT15M
+    on_timeout: escalate_to_fraud_head
+terminals:
+  - report_filed
+  - needs_human
+guards:
+  max_loops:
+    guided_evidence_loop: 5
+    evidence_complete_or_max_turns: 6
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

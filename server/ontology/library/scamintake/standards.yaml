@@ -1,0 +1,38 @@
+namespace: scamintake
+standards:
+  - concept: Typology
+    standard: FATF
+    ref_id: FATF-Scam-Typologies-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify typology taxonomy with AML/Compliance.
+  - concept: ScamReport
+    standard: BIAN
+    ref_id: BIAN-CustomerCase-FraudDetection
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Confirm service domain candidate.
+  - concept: Language
+    standard: ISO639
+    ref_id: ISO-639-1
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: 5 supported languages.
+  - concept: Script
+    standard: ISO15924
+    ref_id: ISO-15924
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Ethi and Latn scripts.

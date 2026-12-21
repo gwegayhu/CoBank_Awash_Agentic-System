@@ -1,0 +1,26 @@
+namespace: credit
+interfaces:
+  - direction: export
+    concept: CreditMemo
+    handoff_field: credit_memo_ref
+    counterpart_agent: orchestrator
+    required: true
+    description: Advisory memo reference & deviations to orchestrator.
+  - direction: export
+    concept: PolicyRule
+    handoff_field: credit_policy_verdict
+    counterpart_agent: orchestrator
+    required: true
+    description: Clause-level pass/exception/fail verdict.
+  - direction: import
+    concept: PolicyClause
+    handoff_field: policy_clause
+    counterpart_agent: knowledge_retrieval
+    required: true
+    description: Policy clause imported with modality transform Obligation->Must.
+  - direction: import
+    concept: Application
+    handoff_field: intent
+    counterpart_agent: orchestrator
+    required: true
+    description: Inbound credit assessment intent.

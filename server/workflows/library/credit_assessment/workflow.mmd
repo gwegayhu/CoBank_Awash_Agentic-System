@@ -1,0 +1,81 @@
+flowchart TD
+  %% Generated from workflow.yaml (credit.assess_application v2, ontology: credit@2)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  intake_pack["Intake Application Pack"]
+  class intake_pack tool
+  completeness_check["Completeness Checklist"]
+  class completeness_check rule
+  request_documents["Request Missing Documents"]
+  class request_documents tool
+  human_gate_wait_for_documents[["👤 Wait for Documents"]]
+  class human_gate_wait_for_documents human_gate
+  process_documents_fanout[/"OCR & Table Reconstruction"/]
+  class process_documents_fanout fanout
+  validate_statements["Validate Statements (5 Checks)"]
+  class validate_statements rule
+  flag_for_human_verification["Flag Low-Confidence Fields"]
+  class flag_for_human_verification rule
+  human_gate_field_review[["👤 Field Verification Gate"]]
+  class human_gate_field_review human_gate
+  spread_to_template["Spread to Template"]
+  class spread_to_template rule
+  compute_ratios["Compute Ratios (calc.*)"]
+  class compute_ratios tool
+  bank_statement_analytics["Bank Statement Analytics"]
+  class bank_statement_analytics tool
+  policy_check["Policy Clause Check"]
+  class policy_check rule
+  advisory_score_and_stress["Advisory Score & Stress"]
+  class advisory_score_and_stress tool
+  structure_options["Structure Facility Options"]
+  class structure_options rule
+  draft_memo(["✦ Draft Advisory Credit Memo"])
+  class draft_memo llm
+  verify[("✓ Verify Evidence & Advisory-Only")]
+  class verify verifier
+  repair["Repair Once"]
+  class repair rule
+  human_gate_credit_analyst_review[["👤 Credit Analyst Review"]]
+  class human_gate_credit_analyst_review human_gate
+  route_to_delegated_authority["Route to Delegated Authority"]
+  class route_to_delegated_authority rule
+
+  memo_ready((("memo_ready")))
+  class memo_ready terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  intake_pack --> completeness_check
+  completeness_check -->|"missing"| request_documents
+  request_documents --> human_gate_wait_for_documents
+  human_gate_wait_for_documents --> completeness_check
+  completeness_check -->|"complete"| process_documents_fanout
+  process_documents_fanout --> validate_statements
+  validate_statements -->|"failures"| flag_for_human_verification
+  flag_for_human_verification --> human_gate_field_review
+  human_gate_field_review --> validate_statements
+  validate_statements -->|"ok"| spread_to_template
+  spread_to_template --> compute_ratios
+  compute_ratios --> bank_statement_analytics
+  bank_statement_analytics --> policy_check
+  policy_check --> advisory_score_and_stress
+  advisory_score_and_stress --> structure_options
+  structure_options --> draft_memo
+  draft_memo --> verify
+  verify -->|"fail once"| repair
+  repair --> verify
+  verify -.->|"fail again"| needs_human
+  verify -->|"pass"| human_gate_credit_analyst_review
+  human_gate_credit_analyst_review --> route_to_delegated_authority
+  route_to_delegated_authority --> memo_ready

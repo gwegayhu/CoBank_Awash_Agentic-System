@@ -1,0 +1,517 @@
+meta:
+  prefix: liquidity
+  agent_id: liquidity_forecasting
+  title: Liquidity Forecasting Ontology (Domain 7)
+  base_iri: https://agenticbank.alta.et/ont/liquidity#
+  owner: Group Treasurer / ALCO
+  technical_owner: Treasury Quantitative Analytics
+  status: active
+  version: 2
+  description: "Volume 8 liquidity ontology: positions, cash flows, ensemble forecasts, p10<=p50<=p90, typed
+    limits, Unknown-never-zero, stress scenarios."
+concepts:
+  - local_name: Position
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Point-in-time liquid balance snapshot.
+    source: Volume 8 Seed v2
+  - local_name: CashPosition
+    kind: class
+    parent: Position
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Physical vault/branch cash.
+    source: Volume 8 Seed v2
+  - local_name: NostroBalance
+    kind: class
+    parent: Position
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Correspondent bank Nostro balance.
+    source: Volume 8 Seed v2
+  - local_name: CentralBankAccountBalance
+    kind: class
+    parent: Position
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Reserve/clearing account balance at central bank.
+    source: Volume 8 Seed v2
+  - local_name: CashFlow
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Dated liquidity inflow or outflow.
+    source: Volume 8 Seed v2
+  - local_name: Inflow
+    kind: class
+    parent: CashFlow
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Expected positive liquidity flow.
+    source: Volume 8 Seed v2
+  - local_name: Outflow
+    kind: class
+    parent: CashFlow
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Expected negative liquidity flow.
+    source: Volume 8 Seed v2
+  - local_name: Scheduled
+    kind: enum_value
+    enum_group: flow_nature
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Contractual fixed cash flow.
+    source: Volume 8 Seed v2
+  - local_name: Behavioural
+    kind: enum_value
+    enum_group: flow_nature
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Modelled behavioural cash flow.
+    source: Volume 8 Seed v2
+  - local_name: OneOff
+    kind: enum_value
+    enum_group: flow_nature
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Non-recurring manual or deal flow.
+    source: Volume 8 Seed v2
+  - local_name: CashFlowSource
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Origin category of a cash flow.
+    source: Volume 8 Seed v2
+  - local_name: MaturingDeposit
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: MaturingDeposit."
+    source: Volume 8 Seed v2
+  - local_name: MaturingPlacement
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: MaturingPlacement."
+    source: Volume 8 Seed v2
+  - local_name: LoanRepayment
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: LoanRepayment."
+    source: Volume 8 Seed v2
+  - local_name: LoanDisbursement
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: LoanDisbursement."
+    source: Volume 8 Seed v2
+  - local_name: SettlementFlow
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: SettlementFlow."
+    source: Volume 8 Seed v2
+  - local_name: PayDayFlow
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: PayDayFlow."
+    source: Volume 8 Seed v2
+  - local_name: TaxPayment
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: TaxPayment."
+    source: Volume 8 Seed v2
+  - local_name: CashReplenishment
+    kind: individual
+    parent: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Cash flow source: CashReplenishment."
+    source: Volume 8 Seed v2
+  - local_name: PendingSettlementItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Expected settlement inflow/outflow imported from recon:Break (never treated as settled).
+    source: Volume 8 Seed v2
+  - local_name: CashFlowKey
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Deduplication key (sourceId, valueDate, amount).
+    source: Volume 8 Seed v2
+  - local_name: TimeBucket
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Liquidity gap-ladder bucket (Intraday, T+1..T+7, 30d, 90d).
+    source: Volume 8 Seed v2
+  - local_name: Intraday
+    kind: enum_value
+    enum_group: time_bucket
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Hourly intraday settlement bucket.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: T_plus_1
+        note: Intraday is hourly clearing liquidity; T+1 is next business day.
+  - local_name: T_plus_1
+    kind: enum_value
+    enum_group: time_bucket
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Next business day bucket.
+    source: Volume 8 Seed v2
+  - local_name: D30
+    kind: enum_value
+    enum_group: time_bucket
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 30-day LCR-style horizon bucket.
+    source: Volume 8 Seed v2
+  - local_name: D90
+    kind: enum_value
+    enum_group: time_bucket
+    status: active
+    valid_from: 2026-12-21
+    definition_en: 90-day structural horizon bucket.
+    source: Volume 8 Seed v2
+  - local_name: Horizon
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Forecast horizon definition aligned to buckets.
+    source: Volume 8 Seed v2
+  - local_name: ForecastModel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Statistical or ML model in the ensemble (ETS, ARIMA, GBDT).
+    source: Volume 8 Seed v2
+  - local_name: ForecastRun
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Seeded, reproducible forecast run with backtest metrics.
+    source: Volume 8 Seed v2
+  - local_name: BacktestResult
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rolling-origin backtest accuracy (MAPE/MASE).
+    source: Volume 8 Seed v2
+  - local_name: PredictionInterval
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Probabilistic forecast quantile interval (p10 <= p50 <= p90).
+    source: Volume 8 Seed v2
+  - local_name: Limit
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Typed liquidity limit carrying limitType, source, and effectiveFrom.
+    source: Volume 8 Seed v2
+  - local_name: Regulatory
+    kind: enum_value
+    enum_group: liquidity_limit_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Statutory regulatory floor (IFRR regulatory_hard).
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Internal
+        note: Regulatory limits are statutory; Internal limits are board/ALCO thresholds.
+      - concept: Buffer
+        note: Buffer is an early-warning cushion above hard limits.
+  - local_name: Internal
+    kind: enum_value
+    enum_group: liquidity_limit_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Board/ALCO approved internal limit (IFRR board_approved).
+    source: Volume 8 Seed v2
+  - local_name: Buffer
+    kind: enum_value
+    enum_group: liquidity_limit_type
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Internal early-warning buffer (IFRR internal_buffer).
+    source: Volume 8 Seed v2
+  - local_name: Scenario
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Versioned immutable stress scenario.
+    source: Volume 8 Seed v2
+  - local_name: DepositRunoff
+    kind: individual
+    parent: Scenario
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Stress scenario: DepositRunoff."
+    source: Volume 8 Seed v2
+  - local_name: FundingLineLoss
+    kind: individual
+    parent: Scenario
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Stress scenario: FundingLineLoss."
+    source: Volume 8 Seed v2
+  - local_name: SettlementDelay
+    kind: individual
+    parent: Scenario
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Stress scenario: SettlementDelay."
+    source: Volume 8 Seed v2
+  - local_name: CorrespondentOutage
+    kind: individual
+    parent: Scenario
+    status: active
+    valid_from: 2026-12-21
+    definition_en: "Stress scenario: CorrespondentOutage."
+    source: Volume 8 Seed v2
+  - local_name: StressResult
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Computed impact of a scenario on gap ladder and limits.
+    source: Volume 8 Seed v2
+  - local_name: GapLadder
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Cumulative net cash ladder across time buckets.
+    source: Volume 8 Seed v2
+  - local_name: SurvivalHorizon
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Days remaining before breaching regulatory limit under stress.
+    source: Volume 8 Seed v2
+  - local_name: MitigationOption
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Advisory funding/hedging option with computed cost (no execution).
+    source: Volume 8 Seed v2
+  - local_name: CalendarEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Gregorian or Ethiopian holiday/payday/tax event.
+    source: Volume 8 Seed v2
+  - local_name: DepositClass
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Deposit stability classification.
+    source: Volume 8 Seed v2
+  - local_name: Core
+    kind: enum_value
+    enum_group: deposit_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Stable relationship deposit.
+    source: Volume 8 Seed v2
+    not_confused_with:
+      - concept: Volatile
+        note: Core deposits show lower runoff assumptions than Volatile deposits.
+  - local_name: Volatile
+    kind: enum_value
+    enum_group: deposit_class
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Rate-sensitive or institutional volatile deposit.
+    source: Volume 8 Seed v2
+  - local_name: FeedStatus
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Tri-state input feed freshness (Fresh, Stale, Unknown — never zero).
+    source: Volume 8 Seed v2
+  - local_name: Fresh
+    kind: enum_value
+    enum_group: feed_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Feed within max age SLA.
+    source: Volume 8 Seed v2
+  - local_name: Stale
+    kind: enum_value
+    enum_group: feed_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Feed older than max age SLA; triggers degraded path.
+    source: Volume 8 Seed v2
+  - local_name: Unknown
+    kind: enum_value
+    enum_group: feed_status
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Feed unavailable; must NEVER default to zero.
+    source: Volume 8 Seed v2
+  - local_name: WarningSignal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Published liquidity.warning signal with breach drivers.
+    source: Volume 8 Seed v2
+  - local_name: ForecastSummary
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Summary exported to orchestrator and ALCO reporting.
+    source: Volume 8 Seed v2
+  - local_name: Options
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Recommended mitigation options bundle.
+    source: Volume 8 Seed v2
+  - local_name: fromSource
+    kind: object_property
+    domain: CashFlow
+    range: CashFlowSource
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Source category.
+    source: Volume 8 Seed v2
+  - local_name: inBucket
+    kind: object_property
+    domain: CashFlow
+    range: TimeBucket
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Assigned gap ladder bucket.
+    source: Volume 8 Seed v2
+  - local_name: usesModel
+    kind: object_property
+    domain: ForecastRun
+    range: ForecastModel
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Model used in ensemble.
+    source: Volume 8 Seed v2
+  - local_name: producesInterval
+    kind: object_property
+    domain: ForecastRun
+    range: PredictionInterval
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Generated p10/p50/p90 interval.
+    source: Volume 8 Seed v2
+  - local_name: appliesTo
+    kind: object_property
+    domain: Scenario
+    range: ForecastRun
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Run stressed by scenario.
+    source: Volume 8 Seed v2
+  - local_name: forScenario
+    kind: object_property
+    domain: StressResult
+    range: Scenario
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Scenario producing result.
+    source: Volume 8 Seed v2
+  - local_name: comparedWith
+    kind: object_property
+    domain: Limit
+    range: GapLadder
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Limit compared against net ladder.
+    source: Volume 8 Seed v2
+  - local_name: addresses
+    kind: object_property
+    domain: MitigationOption
+    range: WarningSignal
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Option mitigating warning.
+    source: Volume 8 Seed v2
+  - local_name: influencedBy
+    kind: object_property
+    domain: CashFlow
+    range: CalendarEvent
+    status: active
+    valid_from: 2026-12-21
+    definition_en: Calendar driver affecting flow.
+    source: Volume 8 Seed v2
+edges:
+  - subject: CashFlow
+    predicate: fromSource
+    object: CashFlowSource
+    provenance: vol8-seed
+  - subject: CashFlow
+    predicate: inBucket
+    object: TimeBucket
+    provenance: vol8-seed
+  - subject: ForecastRun
+    predicate: usesModel
+    object: ForecastModel
+    provenance: vol8-seed
+  - subject: ForecastRun
+    predicate: producesInterval
+    object: PredictionInterval
+    provenance: vol8-seed
+  - subject: Scenario
+    predicate: appliesTo
+    object: ForecastRun
+    provenance: vol8-seed
+  - subject: StressResult
+    predicate: forScenario
+    object: Scenario
+    provenance: vol8-seed
+  - subject: Limit
+    predicate: comparedWith
+    object: GapLadder
+    provenance: vol8-seed
+  - subject: MitigationOption
+    predicate: addresses
+    object: WarningSignal
+    provenance: vol8-seed
+  - subject: CashFlow
+    predicate: influencedBy
+    object: CalendarEvent
+    provenance: vol8-seed

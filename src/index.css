@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Core Awash Bank Brand Tokens (sampled from official logo: #010066 & #F69139) */
+  --color-awash-navy: #010066;
+  --color-awash-sidebar-from: #05073a;
+  --color-awash-sidebar-to: #0d1166;
+  --color-awash-sidebar-border: #1e2478;
+  --color-awash-topbar: #060840;
+  --color-awash-hero-from: #040633;
+  --color-awash-hero-via: #090c5e;
+  --color-awash-hero-to: #15218a;
+  --color-awash-blue: #1a2499;
+  --color-awash-blue-deep: #0f1773;
+  --color-awash-orange: #f69139;
+  --color-awash-orange-deep: #c86512;
+  --color-awash-orange-soft: #fdb069;
+
+  /* Back-compatible semantic tokens mapped to Awash Bank navy-orange system */
+  --color-cbe-sidebar-from: #05073a;
+  --color-cbe-sidebar-to: #0d1166;
+  --color-cbe-sidebar-border: #1e2478;
+  --color-cbe-topbar: #060840;
+  --color-cbe-hero-from: #040633;
+  --color-cbe-hero-via: #090c5e;
+  --color-cbe-hero-to: #15218a;
+  --color-cbe-violet: #1a2499;
+  --color-cbe-violet-deep: #0f1773;
+  --color-cbe-gold: #f69139;
+  --color-cbe-gold-soft: #fdb069;
+
+  --color-navy-950: #040633;
+  --color-navy-900: #090c5e;
+  --color-navy-800: #0d1166;
+  --color-enterprise-blue: #1a2499;
+  --color-ai-blue: #f69139;
+  --color-canvas: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-border-hairline: #e4e7f0;
+  --color-ink: #111633;
+  --color-ink-muted: #535a75;
+  --color-success: #0d9468;
+  --color-warning: #d97706;
+  --color-danger: #c83d4b;
+}
+
+:root {
+  color-scheme: light;
+  --awash-navy: #010066;
+  --awash-orange: #f69139;
+  --awash-orange-deep: #c86512;
+  --awash-orange-soft: #fdb069;
+  --cbe-sidebar-from: #05073a;
+  --cbe-sidebar-to: #0d1166;
+  --cbe-sidebar-border: #1e2478;
+  --cbe-topbar: #060840;
+  --cbe-hero-from: #040633;
+  --cbe-hero-via: #090c5e;
+  --cbe-hero-to: #15218a;
+  --cbe-violet: #1a2499;
+  --cbe-gold: #f69139;
+  --cbe-canvas: #f4f6fa;
+  --cbe-surface: #ffffff;
+  --cbe-border: #e4e7f0;
+  --cbe-ink: #111633;
+  --cbe-radius-card: 12px;
+  --cbe-shadow-card: 0 1px 2px rgba(1, 0, 102, 0.05);
+}
+
+html,
+body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--cbe-canvas);
+  color: var(--cbe-ink);
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reusable Awash Bank card & hero surface styles */
+.awash-card,
+.cbe-card {
+  background-color: var(--cbe-surface);
+  border: 1px solid var(--cbe-border);
+  border-radius: var(--cbe-radius-card);
+  box-shadow: var(--cbe-shadow-card);
+}
+
+.awash-hero-surface,
+.cbe-hero-surface {
+  background: linear-gradient(110deg, #040633 0%, #090c5e 56%, #15218a 100%);
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(196, 188, 217, 0.22);
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 188, 217, 0.42);
+}

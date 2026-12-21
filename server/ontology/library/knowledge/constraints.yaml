@@ -1,0 +1,62 @@
+namespace: knowledge
+constraints:
+  - id: KNOW-C01
+    concept: AnswerClaim
+    kind: requires_evidence
+    severity: block
+    message_key: know.claim_requires_citation
+    description: Every AnswerClaim MUST carry >= 1 resolvable Citation.
+    spec:
+      field: citations
+    violating_fixture:
+      citations: []
+  - id: KNOW-C02
+    concept: SourceAuthority
+    kind: negative
+    severity: block
+    message_key: know.separate_official_ai
+    description: OfficialRegulatory text and AIInterpretation MUST never be merged.
+    spec:
+      field: merged_authority
+      forbidden_patterns:
+        - ^true$
+    violating_fixture:
+      merged_authority: "true"
+  - id: KNOW-C03
+    concept: Clause
+    kind: cross_field
+    severity: block
+    message_key: know.modality_preserved
+    description: Clause modality (Obligation/Prohibition/Permission/Recommendation) must be preserved in answers.
+    spec:
+      rule: modality_preserved
+    violating_fixture:
+      source_modality: Obligation
+      answer_modality: Permission
+  - id: KNOW-C04
+    concept: DocumentVersion
+    kind: enum
+    severity: block
+    message_key: know.version_status_enum
+    description: DocumentVersion.status must be in {Draft, InForce, Superseded, Withdrawn}.
+    spec:
+      field: version_status
+      enum_group: version_status
+    violating_fixture:
+      version_status: MaybeActive
+  - id: KNOW-C05
+    concept: AccessPolicy
+    kind: dependency
+    severity: block
+    message_key: know.prefilter_required
+    description: Hybrid retrieval MUST apply access filter inside the query (not post-filter).
+    spec:
+      when_field: retrieval_executed
+      when_values:
+        - true
+      require_field: access_filter_in_query
+      require_values:
+        - true
+    violating_fixture:
+      retrieval_executed: true
+      access_filter_in_query: false

@@ -1,0 +1,86 @@
+description: "Part 7 crosswalk: scamintake -> orch:Signal placeholder until future mule tracing/intervention
+  agents get ontologies."
+crosswalks:
+  - id: CW-SCAM-ORCH-SIGNAL
+    source_ns: scamintake
+    source_concept: Handoff
+    source_field: scam_signal
+    target_ns: orch
+    target_concept: Signal
+    target_field: scam_signal
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: Interim typed payload via orch:Signal until mule tracing/intervention agents have dedicated ontologies.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        signal: scam.reported
+        priority: P1
+        indicators:
+          - "+251911000001"
+      expected:
+        value:
+          signal: scam.reported
+          priority: P1
+          indicators:
+            - "+251911000001"
+        source_ns: scamintake
+        crosswalk_id: CW-SCAM-ORCH-SIGNAL
+  - id: CW-SCAM-ORCH-STATE
+    source_ns: scamintake
+    source_concept: ReportState
+    source_field: scam_state
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: scam_state
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: prefix
+      prefix: "scam:"
+    test_fixture:
+      input: FundsMovingNow
+      expected: scam:FundsMovingNow
+  - id: CW-LIQ-ORCH-LIMIT
+    source_ns: liquidity
+    source_concept: Limit
+    source_field: liquidity_limit_type
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: liquidity_limit_type
+    relation: exactMatch
+    status: approved
+    approved_by: Group Treasurer (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: prefix
+      prefix: "limit:"
+    test_fixture:
+      input: Regulatory
+      expected: limit:Regulatory
+  - id: CW-LIQ-ORCH-SUMMARY
+    source_ns: liquidity
+    source_concept: ForecastSummary
+    source_field: forecast_summary
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: forecast_summary
+    relation: closeMatch
+    status: approved
+    approved_by: Group Treasurer (Seed)
+    approved_on: 2026-12-21
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        lcr_p50: 112.4
+      expected:
+        value:
+          lcr_p50: 112.4
+        source_ns: liquidity
+        crosswalk_id: CW-LIQ-ORCH-SUMMARY

@@ -1,0 +1,466 @@
+namespace: knowledge
+labels:
+  - concept: Document
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Policy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Policy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Procedure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Procedure
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Directive
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Directive
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Circular
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Circular
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Contract
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Contract
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Report
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Report
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Form
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Form
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DocumentVersion
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document Version
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Draft
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Draft
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: InForce
+    lang: en
+    script: Latn
+    label_type: pref
+    text: In Force
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Superseded
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Superseded
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Withdrawn
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Withdrawn
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Clause
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Clause
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Obligation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Obligation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Prohibition
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Prohibition
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Permission
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Permission
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Recommendation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Recommendation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Section
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Section
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Chunk
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Chunk
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: KnowledgeSpace
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Knowledge Space
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AccessPolicy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Access Policy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ClassificationLevel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Classification Level
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Department
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Department
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Owner
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Owner
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Language
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Language
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Script
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Script
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Term
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Term
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AcronymExpansion
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Acronym Expansion
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AmbiguitySet
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ambiguity Set
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Query
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Query
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AnswerClaim
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Answer Claim
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Citation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Citation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Conflict
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Conflict
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ReviewStatus
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Review Status
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: SourceAuthority
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Source Authority
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: OfficialRegulatory
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Official Regulatory
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: InternalPolicy
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Internal Policy
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: InternalProcedure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Internal Procedure
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: ExternalReference
+    lang: en
+    script: Latn
+    label_type: pref
+    text: External Reference
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AIInterpretation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: AIInterpretation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Answerability
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Answerability
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: AnswerWithCitations
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Answer With Citations
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: DocumentVersionRef
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Document Version Ref
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: KnowledgeGap
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Knowledge Gap
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Procedure
+    lang: en
+    script: Latn
+    label_type: alt
+    text: SOP
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Citation
+    lang: en
+    script: Latn
+    label_type: alt
+    text: source citation
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: KnowledgeGap
+    lang: en
+    script: Latn
+    label_type: alt
+    text: unanswered gap
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Directive
+    lang: en
+    script: Latn
+    label_type: alt
+    text: regulatory directive
+    review_status: reviewed
+    reviewer: Platform Architect (Seed)
+    reviewed_on: 2026-12-21
+  - concept: Document
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ሰነድ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Policy
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ፖሊሲ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Procedure
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: አሰራር መመሪያ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Directive
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: መመሪያ / ድንጋጌ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Citation
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ዋቢ / ማጣቀሻ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Policy
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Imaammata
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Citation
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Wabii
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Policy
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ፖሊሲ
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null
+  - concept: Policy
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Siyaasad
+    review_status: machine_draft
+    reviewer: null
+    reviewed_on: null

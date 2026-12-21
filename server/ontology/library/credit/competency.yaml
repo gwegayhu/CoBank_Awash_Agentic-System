@@ -1,0 +1,97 @@
+namespace: credit
+competency_questions:
+  - id: CREDIT-CQ01
+    text: Are all 5 ValidationCheck subclasses present?
+    query_spec:
+      type: subclasses_of
+      concept: ValidationCheck
+    expected:
+      min_count: 5
+  - id: CREDIT-CQ02
+    text: Are all 6 Document subclasses present?
+    query_spec:
+      type: subclasses_of
+      concept: Document
+    expected:
+      min_count: 6
+  - id: CREDIT-CQ03
+    text: Are PolicyClause modalities Must/Should/May/MustNot defined?
+    query_spec:
+      type: enum_members
+      enum_group: clause_modality
+    expected:
+      min_count: 4
+      contains:
+        - Must
+        - Should
+        - May
+        - MustNot
+  - id: CREDIT-CQ04
+    text: "Structural guard: Approved decision concept does NOT exist."
+    query_spec:
+      type: not_exists_concept
+      concept: Approved
+    expected:
+      ok: true
+  - id: CREDIT-CQ05
+    text: "Structural guard: Declined decision concept does NOT exist."
+    query_spec:
+      type: not_exists_concept
+      concept: Declined
+    expected:
+      ok: true
+  - id: CREDIT-CQ06
+    text: Is DSCR distinguished from ICR?
+    query_spec:
+      type: ambiguity_pair
+      concept: DSCR
+      pair_with: ICR
+    expected:
+      ok: true
+  - id: CREDIT-CQ07
+    text: Is IncomeStatement revenue distinguished from bank turnover?
+    query_spec:
+      type: ambiguity_pair
+      concept: IncomeStatement
+      pair_with: CashflowObservation
+    expected:
+      ok: true
+  - id: CREDIT-CQ08
+    text: Is BalanceEquationCheck enforced by constraint?
+    query_spec:
+      type: has_constraint
+      concept: BalanceEquationCheck
+      constraint_kind: cross_field
+    expected:
+      min_count: 1
+  - id: CREDIT-CQ09
+    text: Is RelatedPartyTransaction disclosure enforced?
+    query_spec:
+      type: has_constraint
+      concept: RelatedPartyTransaction
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: CREDIT-CQ10
+    text: Are Amharic draft labels present?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 3
+  - id: CREDIT-CQ11
+    text: Does credit import PolicyClause from knowledge?
+    query_spec:
+      type: has_interface
+      direction: import
+      handoff_field: policy_clause
+    expected:
+      min_count: 1
+  - id: CREDIT-CQ12
+    text: Does credit export advisory credit_memo_ref to orch?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: credit_memo_ref
+    expected:
+      min_count: 1

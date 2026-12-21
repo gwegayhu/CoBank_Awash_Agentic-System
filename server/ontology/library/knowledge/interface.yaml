@@ -1,0 +1,32 @@
+namespace: knowledge
+interfaces:
+  - direction: export
+    concept: Clause
+    handoff_field: clause_modality
+    counterpart_agent: credit_assessment
+    required: true
+    description: Clause with modality mapped Obligation->Must etc.
+  - direction: export
+    concept: Clause
+    handoff_field: liquidity_clause_ref
+    counterpart_agent: liquidity_forecasting
+    required: true
+    description: Policy reference only (values from Limit registry).
+  - direction: export
+    concept: Clause
+    handoff_field: recon_sop_clause
+    counterpart_agent: reconciliation
+    required: true
+    description: SOP break-handling citation.
+  - direction: export
+    concept: Citation
+    handoff_field: knowledge_citation_ref
+    counterpart_agent: orchestrator
+    required: true
+    description: Verified citation reference.
+  - direction: import
+    concept: Query
+    handoff_field: intent
+    counterpart_agent: orchestrator
+    required: true
+    description: Inbound document_policy intent.

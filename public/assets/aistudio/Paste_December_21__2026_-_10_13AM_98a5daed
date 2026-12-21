@@ -1,0 +1,311 @@
+# VOLUME 7: WORKFLOWS AND ONTOLOGY / KNOWLEDGE GRAPH: MASTER PROMPT
+**For:** AI coding agent inside the existing AGENTIC BANK repository
+**Companion file:** `08_PILOT_SEEDS_ORCHESTRATOR_AND_5_AGENTS.md` (seed workflows and ontologies you must start from)
+**Inherits:** Volume 0 (engine, evidence ledger, verifier, policy engine, signal bus), Volume 5 (G1 to G8 fixes), Volume 6 (IFRR panel).
+
+---
+
+## 0. DECISIONS ALREADY MADE (do not reopen)
+| Topic | Decision |
+|---|---|
+| Workflow expression | **Both:** a diagram **and** an executable specification for every workflow, generated from one source so they cannot drift |
+| Ontology role | **Both:** a **runtime semantic layer** that agents and the orchestrator query, **and** a governance artefact with change control and lineage |
+| Graph technology | **PostgreSQL** (already in the stack); no new graph database |
+| Scope of this pass | **Orchestrator + 5 pilot agents:** Reconciliation (1.1), Scam Intake & Triage (11.1), Credit Assessment (6.1), Liquidity Forecasting (7.1), Knowledge Retrieval (9.1). Then scale with the same template |
+| Ontology structure | **Fully separate ontology per agent** (own namespace, own versions, own owner) plus one for the orchestrator |
+| Vocabulary | **Industry standards plus Ethiopian extensions:** BIAN service domains and FIBO concepts as anchors; ISO standards for primitives; NBE terms, local payment rails and calendar; labels in Amharic, Afaan Oromo, Tigrinya, Somali and English |
+
+### 0.1 Consequence of "fully separate ontologies" and how this prompt handles it
+Separate ontologies give clean ownership and independent releases, but the IFRR evaluation (Volume 5) showed the main failure mode in this system is **meaning lost at agent handoffs**. Therefore:
+1. Each agent's ontology is its own **namespace**; agents may not read each other's internal concepts.
+2. Every ontology declares an **Interface**: the concepts it exports and imports in handoffs (these correspond to the typed handoff envelope).
+3. Interfaces are connected only through **governed crosswalks** (SKOS-style `exactMatch`, `closeMatch`, `broadMatch`, `narrowMatch`, plus a transformation rule where units or enums differ). CI fails if a handoff field has no approved crosswalk.
+4. A small shared **Primitive Datatype Library** (Money, Currency, Date, Language, Percentage, Duration, Classification level) is **not an ontology**: it is a set of typed value definitions every namespace may import.
+5. The **orchestrator ontology** is the only one that knows about all agents, tools, intents and plan templates. It is the router's source of truth and does not duplicate agents' internal concepts.
+
+---
+
+## 1. MISSION AND RULES
+Give every pilot agent (and the orchestrator) (a) an **explicit workflow** that is drawn, executable, tested and auditable, and (b) an **ontology-backed knowledge graph** that makes its vocabulary, constraints, handoffs and explanations machine-checkable at runtime.
+
+Rules:
+1. **Audit first** (Section 10, step 0). Reuse existing enums, glossaries, workflows and schemas. Do not duplicate.
+2. **Single source of truth in the repo:** workflows in YAML, ontologies in YAML; PostgreSQL is the **runtime store loaded from those files by versioned releases**. Nobody edits production ontology rows by hand.
+3. **Diagram, executable graph and documentation are generated from the workflow YAML.** CI fails if generated artefacts are out of date.
+4. **No invented standards references.** Every BIAN/FIBO/ISO/NBE anchor is `status: proposed` until a named SME verifies it against the current release and records `verified_by`, `verified_on`, `standard_version`. Unverified anchors never appear in customer-facing text or regulatory output.
+5. **No invented local terms or translations.** Amharic, Afaan Oromo, Tigrinya and Somali labels start as `machine_draft` (usable only for fuzzy matching), become `reviewed` and `approved` only after native-speaker review recorded in the database. Only `approved` labels may appear in customer-facing messages.
+6. **Ontology never replaces permission checks.** It informs routing and validation; the policy engine remains the authority.
+7. **Deterministic where possible:** constraints are enforced in code and database, not only described in prompts.
+8. Mock or placeholder content is labelled `MOCK` or `PROPOSED`.
+
+---
+
+## 2. REPOSITORY LAYOUT (add to existing)
+```
+backend/app/
+  workflows/
+    spec/                      # workflow schema (pydantic), validators
+    compiler/                  # YAML -> LangGraph, YAML -> Mermaid, YAML -> markdown docs
+    runtime/                   # checkpointing (Postgres), interrupts, retries, compensation
+    library/<agent_id>/workflow.yaml
+  ontology/
+    models/ service/ api/ loader/ validators/ crosswalk/ release/
+    library/<namespace>/{ontology.yaml, labels.yaml, constraints.yaml, interface.yaml, competency.yaml, standards.yaml, examples.yaml}
+    crosswalks/<ns_a>__<ns_b>.yaml
+    primitives/ (datatype library)
+docs/workflows/<agent_id>.md   # generated
+docs/ontology/<namespace>.md   # generated
+evals/ontology/ evals/workflows/
+```
+
+---
+
+## 3. WORKFLOW SPECIFICATION STANDARD
+
+### 3.1 Source format (`workflow.yaml`)
+```yaml
+workflow_id: recon.run_batch
+agent_id: reconciliation
+version: 1
+ontology_release_ref: recon@1            # ontology namespace/release this workflow binds to
+state_schema: schemas.ReconState         # pydantic model; every node reads/writes declared keys only
+budgets: {max_steps: 60, max_seconds: 900, max_tokens: 40000, max_cost: CONFIG}
+checkpoint: postgres                     # resumable after crash or human interrupt
+nodes:
+  - id: validate_batch
+    type: tool                           # tool | rule | llm | router | subgraph | human_gate | verifier | parallel_fanout | join | compensate
+    tool: data.query_recon_batch
+    reads: [batch_id]
+    writes: [batch_meta, control_totals]
+    ontology: {concepts_in: [recon:Batch], concepts_out: [recon:ControlTotal]}
+    timeout_s: 60
+    retry: {max: 2, backoff: exponential, only_if: safe_to_retry}
+    on_error: quarantine_batch
+  # ... more nodes
+edges:
+  - {from: validate_batch, to: normalise, when: "state.control_totals.ok"}
+  - {from: validate_batch, to: quarantine_batch, when: "not state.control_totals.ok"}
+interrupts:
+  - {node: approve_proposals, role: recon_checker, sla: PT4H, on_timeout: escalate_to_manager}
+terminals: [report_ready, quarantined, failed_safe, degraded_complete]
+guards: {max_loops: {replan: 2}, forbid_tools: ["action.execute_*"]}
+audit: {emit_on: [enter, exit, error], include: [inputs_hash, outputs_hash, ontology_release_id]}
+tests: tests/workflows/recon_run_batch.yaml
+```
+Node types must be a closed enum. Edge conditions use a restricted expression language (no arbitrary code). Every node declares the ontology concepts it reads and writes so the runtime can validate typed state.
+
+### 3.2 Generated artefacts (one command: `make workflows`)
+1. `workflow.mmd` Mermaid `flowchart` or `stateDiagram-v2` (decision nodes as diamonds; human gates, tool nodes, LLM nodes, verifiers styled differently; error and compensation edges dashed).
+2. `docs/workflows/<agent_id>.md`: node table, edge table, state schema, budgets, interrupts, failure paths, ontology bindings, test coverage.
+3. A **LangGraph** `StateGraph` built by the compiler (not hand-written), with Postgres checkpointer, `interrupt` for human gates, parallel fan-out via the supported API, and retry/timeouts per node.
+4. Test scaffolding (Section 3.4).
+
+### 3.3 Required workflow properties
+- **Every path ends in a declared terminal** that writes an audit record (including failure and kill-switch paths).
+- **Human gates** exist for every proposal type; the agent cannot reach a terminal that implies execution of a financial action.
+- **Compensation nodes** for any step with a reversible side effect (e.g., a temporary hold expires or is cancelled).
+- **Degraded path** for model, connector or feed outage: deterministic-only output with `degraded=true`.
+- **Loop control:** bounded replans/retries; cycle detection; per-node and per-workflow budgets.
+- **Idempotency:** re-running a workflow with the same `execution_key` must not duplicate side effects.
+- **Parallel safety:** fan-out branches write to disjoint state keys; join node merges with explicit conflict policy.
+- **Observability:** every node emits an OpenTelemetry span with ontology release ID.
+
+### 3.4 Workflow tests (generate and extend)
+1. **Structural:** unreachable nodes, dead ends, missing terminals, undeclared state keys, forbidden tools, invalid edge expressions.
+2. **Path coverage:** a test case per edge (mocked tools) and per terminal; report coverage.
+3. **Scenario tests** with golden data and answer keys.
+4. **Fault injection:** tool timeout, partial data, LLM unavailable, stale data, duplicate events, approver timeout, kill switch mid-run, crash and resume from checkpoint.
+5. **Property tests:** bounded loops; no unauthenticated path to `respond`; no path to a terminal without `verify`.
+6. **Diagram sync test:** regenerating Mermaid produces no diff.
+
+---
+
+## 4. ONTOLOGY SPECIFICATION STANDARD
+
+### 4.1 What an agent ontology contains
+For each namespace (e.g., `recon`, `scamintake`, `credit`, `liquidity`, `knowledge`, `orch`):
+1. **Classes** (hierarchy), **object properties** (relations with domain/range), **datatype properties** (with unit, scale, enum or pattern), **individuals** (controlled instances such as source systems, typologies, languages).
+2. **Enumerations as concepts** (every status, class, severity, typology is a concept with an ID; no free strings).
+3. **Definitions** with source, and **"not to be confused with"** pairs for known ambiguities (e.g., value date vs booking date; matched vs proposed match).
+4. **Constraints/axioms:** cardinality, domain/range, mutual exclusion, required evidence, units, formats, state-transition rules, negative constraints (e.g., a customer message must not request a PIN or OTP).
+5. **Labels** per language with type (`pref`, `alt`, `hidden`) and `review_status` (`machine_draft | reviewed | approved`).
+6. **Standards anchors** (BIAN service domain, FIBO class, ISO 20022 element, ISO 4217, ISO 639, ISO 15924, FATF typology, IFRS 9/Basel concept, NBE directive reference) with `match_type` and `verification` fields.
+7. **Interface:** exported and imported concepts with their handoff field names.
+8. **Competency questions:** the questions the ontology must be able to answer; each is an executable test.
+9. **Provenance:** owner, source, created/approved by, effective dates, release.
+
+### 4.2 PostgreSQL schema (implement via Alembic; UUID PKs, tenant_id where applicable, audit columns, RLS)
+```sql
+create extension if not exists pg_trgm; create extension if not exists vector; create extension if not exists ltree;
+
+create table ont_namespace (
+  ns_id uuid primary key, prefix text unique not null, agent_id text not null,
+  base_iri text not null, owner text not null, status text not null check (status in ('draft','active','retired')),
+  created_at timestamptz not null default now());
+
+create table ont_release (            -- immutable snapshot used by executions
+  release_id uuid primary key, ns_id uuid references ont_namespace, version int not null,
+  content_hash text not null, released_at timestamptz not null, approved_by text not null,
+  change_note text, unique (ns_id, version));
+
+create table ont_concept (
+  concept_id uuid primary key, ns_id uuid not null references ont_namespace,
+  local_name text not null,
+  kind text not null check (kind in ('class','object_property','data_property','individual','enum_value','rule')),
+  path ltree,                           -- class hierarchy
+  status text not null check (status in ('proposed','active','deprecated','retired')),
+  valid_from date not null, valid_to date, introduced_in uuid references ont_release,
+  deprecated_in uuid references ont_release, replaced_by uuid references ont_concept,
+  attrs jsonb not null default '{}',    -- unit, scale, pattern, enum_group, etc.
+  unique (ns_id, local_name));
+
+create table ont_label (
+  concept_id uuid references ont_concept, lang text not null,   -- ISO 639: am, om, ti, so, en
+  script text,                                                  -- ISO 15924: Ethi, Latn
+  label_type text not null check (label_type in ('pref','alt','hidden')),
+  text text not null,
+  review_status text not null check (review_status in ('machine_draft','reviewed','approved')),
+  reviewer text, reviewed_on date, embedding vector(1024),
+  primary key (concept_id, lang, label_type, text));
+create index on ont_label using gin (text gin_trgm_ops);
+
+create table ont_definition (concept_id uuid references ont_concept, lang text, text text not null, source text, primary key(concept_id, lang));
+
+create table ont_edge (               -- the graph
+  edge_id uuid primary key, ns_id uuid not null references ont_namespace,
+  subject_id uuid not null references ont_concept, predicate_id uuid not null references ont_concept,
+  object_id uuid references ont_concept, literal jsonb,
+  confidence numeric(3,2) default 1.0, valid_from date not null, valid_to date,
+  provenance text not null, introduced_in uuid references ont_release,
+  check ((object_id is not null) <> (literal is not null)));
+create index on ont_edge (subject_id, predicate_id); create index on ont_edge (object_id, predicate_id);
+
+create table ont_constraint (
+  constraint_id uuid primary key, concept_id uuid references ont_concept,
+  kind text not null check (kind in ('cardinality','domain_range','enum','unit','pattern','mutual_exclusion','requires_evidence','state_transition','negative','dependency')),
+  spec jsonb not null, severity text not null check (severity in ('block','warn')),
+  message_key text not null, introduced_in uuid references ont_release);
+
+create table ont_standard_ref (
+  concept_id uuid references ont_concept, standard text not null,   -- BIAN, FIBO, ISO20022, ISO4217, FATF, NBE, IFRS9, BASEL
+  ref_id text not null, standard_version text, match_type text not null,
+  verification text not null check (verification in ('proposed','verified','rejected')),
+  verified_by text, verified_on date, primary key (concept_id, standard, ref_id));
+
+create table ont_interface (          -- what an agent exports/imports in handoffs
+  interface_id uuid primary key, ns_id uuid references ont_namespace,
+  direction text check (direction in ('export','import')), concept_id uuid references ont_concept,
+  handoff_field text not null, counterpart_agent text, required boolean default true);
+
+create table ont_crosswalk (
+  crosswalk_id uuid primary key, source_concept uuid references ont_concept, target_concept uuid references ont_concept,
+  relation text not null check (relation in ('exactMatch','closeMatch','broadMatch','narrowMatch','relatedMatch')),
+  transform jsonb,                    -- unit/enum/date-type conversion rule
+  status text not null check (status in ('proposed','approved','rejected')), approved_by text, approved_on date,
+  unique (source_concept, target_concept));
+
+create table ont_competency_question (cq_id uuid primary key, ns_id uuid references ont_namespace, text text, query_spec jsonb, expected jsonb);
+create table ont_usage_event (event_id uuid primary key, execution_id uuid, release_id uuid, concept_id uuid, use_type text, at timestamptz default now()); -- runtime lineage
+```
+Traversal uses recursive CTEs over `ont_edge` with depth limits; hierarchies use `ltree`. Per-namespace RLS: an agent's runtime role can read only its namespace plus **approved crosswalk targets listed in its interface**.
+
+### 4.3 Ontology source files and loader
+- Author in YAML (`ontology.yaml`, `labels.yaml`, `constraints.yaml`, `interface.yaml`, `standards.yaml`, `competency.yaml`).
+- `make ontology-release NS=recon` validates (Section 4.5), computes `content_hash`, creates an `ont_release`, loads rows, and tags the release. **Executions record `ontology_release_id`** in the evidence ledger.
+- Backward-compatible changes (new concept, new alt label) minor; renames or removals require deprecation with `replaced_by` and a migration note; breaking changes need approval from the owner and downstream interface owners.
+
+### 4.4 Runtime services (FastAPI `ontology` service + Python client; cache by release ID)
+| Capability | Behaviour |
+|---|---|
+| `resolve_term(text, lang, ns, context)` | Candidate concepts by exact label, trigram, vector similarity; rank by language, context and ambiguity sets; return definition, constraints, "not to be confused with", and confidence. Below threshold → ask or abstain |
+| `get_concept(ns, id)` / `subgraph(ns, concept, depth, predicates)` | Definitions, relations, constraints for prompts, explanations and UI |
+| `validate_output(ns, payload)` | Check an agent's typed output: enum values are concept IDs; units/scales; cardinalities; required evidence; negative constraints. Returns violations with severity; **block** severity stops publication |
+| `validate_transition(ns, from_state, to_state)` | State-machine rules (e.g., a match can go `proposed → confirmed`, never `proposed → posted`) |
+| `glossary_slice(ns, step_id, budget_tokens)` | Compact glossary of exactly the concepts a workflow step binds to, injected **by reference IDs plus short definitions**, token-bounded |
+| `crosswalk_translate(src_ns, dst_ns, payload)` | Translate handoff payloads through approved crosswalks; fail closed if unmapped |
+| `route_intent(request, context)` | Orchestrator only: intent and domain resolution, candidate agents/plan templates, required permissions, mandatory constraints |
+| `explain(execution_id)` | Graph-based explanation: which concepts, constraints and releases shaped the output |
+| `retrieval_tags(concepts)` | Knowledge agent: concept-based metadata pre-filters |
+| `label(concept, lang, purpose)` | Returns `approved` label only for customer-facing purposes; falls back to English plus flag if no approved label |
+
+**Latency:** cached lookups p95 under 20 ms; `resolve_term` p95 under 150 ms; never in the real-time payment-scoring path.
+
+### 4.5 Ontology validation (CI and release gate)
+- **Structural:** unique names; class hierarchy acyclic; every property has domain and range; every enum group has at least 2 values; no orphan concepts.
+- **Semantic:** every constraint references existing concepts; units and scales defined for every numeric property; state-transition graphs have a start and terminals.
+- **Language:** every `class` and `enum_value` has an `en` preferred label and definition; coverage report for am/om/ti/so; no `machine_draft` label used in customer-facing templates (scan templates).
+- **Standards:** anchors present where claimed; none `verified` without `verified_by`.
+- **Interface and crosswalk:** every exported/imported concept has a handoff field; every handoff field has an `approved` crosswalk with the counterpart; type/unit transforms tested with fixtures.
+- **Competency questions** all pass against the loaded graph.
+- **Diff review:** release diff generated for approvers.
+
+---
+
+## 5. HOW THE ENGINE USES WORKFLOWS AND ONTOLOGIES (integration)
+1. **Prompting:** workflow `llm` nodes receive `glossary_slice` for their bound concepts. Enum fields in schemas are generated from ontology enum groups (single source for JSON schema, pydantic and prompts).
+2. **Typed state:** `ExecState` keys carry concept bindings; the runtime rejects writes with undeclared concepts.
+3. **Verification:** the verifier calls `validate_output`; violations map to repair or `needs_human`.
+4. **Handoffs:** the typed envelope (G2) is validated against exporter and importer interfaces; `crosswalk_translate` applied; constraints re-echoed.
+5. **Retrieval:** Knowledge agent uses concept-derived tags and acronym disambiguation sets.
+6. **Orchestrator:** routing and plan templates are queries over the `orch` ontology; the router's choice and the constraints it extracts are recorded as graph facts for the execution.
+7. **IFRR panel:** new rules (Section 9) watch ontology health.
+8. **Audit:** `ont_usage_event` ties each execution to concept versions used.
+
+---
+
+## 6. ORCHESTRATOR WORKFLOW AND ONTOLOGY (summary; full seeds in file 08)
+- Workflow covers: intake, authorisation, session context and language, intent classification, entity and constraint resolution, ambiguity gate (one clarifying question), plan selection (template first), plan policy check, fan-out dispatch of child executions with the typed envelope, join with timeouts, child verification, conflict detection and surfacing, bounded replan, synthesis, final verification, approval gate, response, audit; plus degraded, budget-exceeded and kill-switch paths.
+- Ontology covers: requests, intents, domains, agents, capabilities, tools and scopes, data products, roles and permissions, classification levels, constraint types, plan templates and steps, handoffs, signals, artefacts, approval policies, autonomy levels, escalation rules, budgets and execution records.
+
+---
+
+## 7. GOVERNANCE
+- **Ownership:** each namespace has a business owner and a technical owner; the orchestrator ontology is owned by the platform architect.
+- **Change control:** pull request → automated validation → SME review → maker-checker approval → release. Emergency changes allowed only for blocking defects with retrospective review.
+- **SME verification tasks (tracked in the database, surfaced in the admin console):** standards anchors; local terms; translations by native speakers; regulatory references (verified against the current NBE text by compliance).
+- **Calendar and locale:** model Gregorian and Ethiopian calendar dates and the Ethiopian fiscal-year convention as typed concepts with conversion functions and tests; parameterise, do not hard-code. Verify conventions with the bank's finance team.
+- **Retention and lineage:** releases immutable; usage events retained per policy.
+- **Admin console pages:** ontology browser (graph view, search by label in any language), release diff, label review queue (by language), crosswalk approvals, coverage dashboard, competency-question results, usage heatmap.
+
+---
+
+## 8. TESTING AND ACCEPTANCE
+1. **Competency questions:** at least 12 per pilot ontology and 20 for the orchestrator; all executable and passing.
+2. **Term resolution eval:** labelled set per pilot agent (≥ 100 phrases each, including abbreviations, code-mixed Amharic/Latin text, transliteration variants); report top-1/top-3 accuracy per language; abstention behaviour on unseen terms.
+3. **Constraint enforcement:** every `block` constraint has a violating fixture that is rejected.
+4. **Handoff tests:** for each pilot-to-pilot and pilot-to-orchestrator handoff, run payloads through crosswalks and compare to expected; unmapped fields fail closed.
+5. **Workflow tests:** Section 3.4 for all six workflows; coverage report.
+6. **Replay:** an execution replayed with the same ontology release gives identical validation outcomes.
+7. **Security:** agents cannot read other namespaces except via approved interface crosswalks; customer-facing label tests use `approved` labels only.
+8. **Performance:** latency targets in 4.4; graph traversal depth-limited; cache hit rates reported.
+9. **Documentation:** generated workflow docs and ontology docs present and current.
+10. **Definition of done per pilot:** workflow YAML + generated Mermaid + compiled LangGraph + tests; ontology YAML + loaded release + competency questions passing + interface and crosswalks approved + coverage report + admin console pages working; both integrated with the engine and verified on golden data.
+
+---
+
+## 9. IFRR RULES TO ADD (agent-health lens, Volume 6)
+| Rule | Trigger | Flag | Risk | Recommendation |
+|---|---|---|---|---|
+| OT-01 | Unresolved-term rate > threshold in a namespace | {n} terms unresolved in {ns} this week | Misclassification and semantic drift | Review top unresolved terms; add labels/concepts |
+| OT-02 | Output validation block-violations rising | Constraint violations up in {ns} | Bad outputs reaching users | Inspect constraint {c}; fix prompt/schema |
+| OT-03 | Handoff crosswalk failure (unmapped/failed transform) | {n} handoffs failed {a}→{b} | Dropped constraints or wrong scope | Fix crosswalk {id}; add fixtures |
+| OT-04 | Label coverage gap in a language for a high-use concept | {lang} labels missing for {n} concepts | Poor triage or comprehension in {lang} | Queue native-speaker review |
+| OT-05 | Deprecated concept still used | {n} executions used deprecated {concept} | Inconsistent behaviour | Migrate callers |
+| OT-06 | Standards anchor unverified > N days for concept in production use | {n} unverified anchors in use | Regulatory misalignment | SME verification |
+
+---
+
+## 10. ORDER OF WORK
+0. **Audit:** find existing enums, glossaries, workflow code, state schemas, prompts with embedded vocab; report reuse vs rebuild; stop for review.
+1. **Foundations:** workflow spec + compiler (YAML → Mermaid, LangGraph, docs), Postgres checkpointer, structural tests; ontology schema migrations, loader, validators, service API, client, admin console skeleton.
+2. **Orchestrator:** `orch` ontology, workflow, router integration, plan templates as graph, constraint propagation, tests.
+3. **Pilot 1: Reconciliation.** Pilot 2: Scam Intake & Triage. Pilot 3: Credit Assessment. Pilot 4: Liquidity Forecasting. Pilot 5: Knowledge Retrieval. For each: workflow, ontology, interface and crosswalks with orchestrator and counterpart agents, term-resolution eval, handoff tests, IFRR rules.
+4. **Cross-pilot handoff suite** and orchestrator end-to-end scenarios (e.g., liquidity deterioration explanation using Liquidity + Reconciliation + Knowledge).
+5. **Template pack** for scaling: agent scaffold generator (`make new-agent`), ontology starter, workflow starter, checklists.
+6. Report and propose next agents.
+
+## 11. ITERATION REPORT (after each step)
+Changes; evidence (tests, coverage, competency results, term-resolution accuracy by language); what is still `PROPOSED`/`MOCK`; SME tasks outstanding; risks; next step.
+
+## 12. NEVER
+Invent a standards reference, a regulatory citation or a local-language term and mark it approved; let `machine_draft` labels appear in customer-facing text; let agents read another agent's namespace outside approved interfaces; hand-edit production ontology rows; ship a workflow with no declared terminal or human gate for proposals; let the ontology bypass the policy engine; use free-text statuses where an enum concept exists.

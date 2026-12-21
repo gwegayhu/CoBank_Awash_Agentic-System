@@ -1,0 +1,87 @@
+[
+  {
+    "execution_key": "WF-F1C88A00",
+    "workflow_id": "recon.learn_rules",
+    "agent_id": "reconciliation",
+    "ontology_release_id": "recon@2-a867960d",
+    "current_node": "human_gate",
+    "terminal": null,
+    "status": "paused_human_gate",
+    "degraded": false,
+    "steps_executed": [
+      {
+        "node_id": "load_history",
+        "type": "tool",
+        "status": "ok",
+        "duration_ms": 0.2,
+        "inputs_hash": "1d8fc6ceb1f9",
+        "outputs_hash": "4f966ee2c15d",
+        "ontology_release_id": "recon@2-a867960d",
+        "note": "Completed tool node"
+      },
+      {
+        "node_id": "analyse",
+        "type": "rule",
+        "status": "ok",
+        "duration_ms": 0.2,
+        "inputs_hash": "1d8fc6ceb1f9",
+        "outputs_hash": "dc2817466507",
+        "ontology_release_id": "recon@2-a867960d",
+        "note": "Completed rule node"
+      },
+      {
+        "node_id": "verify",
+        "type": "verifier",
+        "status": "ok",
+        "duration_ms": 0.2,
+        "inputs_hash": "1d8fc6ceb1f9",
+        "outputs_hash": "0cf2066a02b1",
+        "ontology_release_id": "recon@2-a867960d",
+        "note": "Completed verifier node"
+      },
+      {
+        "node_id": "human_gate",
+        "type": "human_gate",
+        "status": "paused",
+        "duration_ms": 0.6,
+        "inputs_hash": "1d8fc6ceb1f9",
+        "outputs_hash": "920e727194d2",
+        "ontology_release_id": "recon@2-a867960d",
+        "note": "Human maker-checker interrupt registered (SLA tracked)."
+      }
+    ],
+    "state": {
+      "control_totals": {
+        "ok": true
+      },
+      "control_totals_ok": true,
+      "schema_ok": true,
+      "policy_ok": true,
+      "steps_denied": false,
+      "verified": true,
+      "ambiguous": false,
+      "needs_clarification": false,
+      "conflict": false,
+      "has_gap": false,
+      "replans": 0,
+      "repair_count": 0,
+      "proposals_exist": false,
+      "approval_needed": false,
+      "llm_ok": true,
+      "kill_switch": false,
+      "requires_human": false,
+      "feed_stale": false,
+      "missing_items": false,
+      "validation_failed": false,
+      "answerable": true,
+      "urgency": "other",
+      "restriction_requested": false,
+      "identity_verified": true,
+      "prob_above_threshold": false,
+      "pass_remaining": false,
+      "evidence_complete": true
+    },
+    "created_at": "2026-12-21T07:49:18.036Z",
+    "updated_at": "2026-12-21T07:49:18.036Z"
+  }
+]

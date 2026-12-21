@@ -1,0 +1,213 @@
+# VOLUME 4: EXPANDED AGENTS AND SOCIAL-ENGINEERING DEFENSE
+**Replaces** Volume 1 §1.7 (Branch Operations), §1.8 (Payment Intelligence) and Volume 2 §5.5 (Customer Relationship). **Adds** a cross-cutting Social-Engineering Defense Programme and five new Domain 11 agents (11.11 to 11.15).
+Inherits Volume 0 (contracts, engine, verifier, policy, evidence, eval). `CONFIG` = versioned configuration with owner, source, effective date.
+
+> **Context note.** The scam typologies below are the ones commonly reported in mobile-money and mobile-banking markets like Ethiopia's. Treat them as hypotheses to **validate against the bank's own case data** during Phase 0 and the first 90 days of shadow mode. Do not present any frequency or loss figure as fact until it is measured from the bank's data.
+
+---
+
+# PART 1. SOCIAL-ENGINEERING DEFENSE PROGRAMME (cross-cutting)
+
+## 1.1 Why it is a platform problem, not one agent
+In social-engineering fraud the **customer or a staff member authorises the transaction**, so rule-based fraud tools that look for unauthorised access miss it. Defence has to work at every stage of the attack and across channels, staff and partners.
+
+## 1.2 Attack chain → defensive control map
+| Stage | What happens (typology-level) | Defensive control | Owning agent(s) |
+|---|---|---|---|
+| 1. Reconnaissance | Attacker gathers phone numbers, names, balances, employer, recent events (loan disbursed, remittance received) | Minimise data exposure; detect enumeration (probing of account-name lookup, repeated wrong-number transfers); watch for leaked-data campaigns | 11.3 Pattern Intel, 4.5 Network |
+| 2. Contact | Call, SMS, Telegram/WhatsApp, fake page, fake agent, fake "bank staff" | Verified-communications registry; caller/sender verification; brand-abuse takedown; customer "Is this a scam?" check | 11.12, 11.7, 11.11 |
+| 3. Pretext | Claims: bank security alert, wrong transfer, prize/loan/job/investment, tax or fee, relative in trouble, "head office" instruction to staff | Typology library with language-specific cues; campaign clustering | 11.3, 11.11 |
+| 4. Pressure | Urgency, fear, authority, secrecy ("do not tell anyone") | Friction at the moment of action; cooling-off; contextual warnings that name the pressure tactic | 11.2, 11.6 |
+| 5. Extraction | Customer discloses OTP/PIN, installs remote-access app, approves transfer, or hands over card/phone; staff overrides control | Step-up auth; remote-access/overlay indicators in app telemetry; staff override controls; SIM-change guard | 11.2, 11.5, 11.13 |
+| 6. Cash-out | Funds move quickly through mule accounts, wallets, agents, ATM withdrawals | Fund-flow tracing; mule scoring; agent-network integrity; ATM/agent velocity controls | 11.4, 11.14 |
+| 7. Laundering and repeat | Funds layered; victim re-targeted ("recovery scam") | AML linkage; victim follow-up and hardening; recovery-scam warning | 4.2, 11.8, 5.5 |
+
+## 1.3 Psychological levers → design responses
+| Lever | Example pressure | Defensive design |
+|---|---|---|
+| Authority | "I am from the bank / NBE / police" | Verified-contact registry; "the bank never asks for PIN/OTP"; call-back to the number on the card or app |
+| Urgency | "Your account closes in 10 minutes" | Mandatory pause screen on risky patterns; delay that cannot be skipped for first-time high-value payees |
+| Fear | Fake fraud alert, threat of arrest | Plain-language reassurance copy; single safe action ("hang up and open the app") |
+| Greed/hope | Prize, loan approved if you pay fee, investment returns | Warning keyed to "fee before loan" and "guaranteed returns" patterns |
+| Trust/reciprocity | "I sent you money by mistake, please return it" | Wrong-transfer return guidance: use the bank's reversal process, never send back directly |
+| Secrecy | "Don't tell the bank or your family" | Message states secrecy demands are a scam signal; trusted-contact option |
+
+## 1.4 Design principles
+1. **Friction at the right moment**, not everywhere. Measure net benefit (Volume 2 §11.10).
+2. **Out-of-band verification** everywhere: the customer can always verify a contact through a channel the attacker does not control.
+3. **Language and literacy first**: Amharic, Afaan Oromo, Tigrinya, Somali, English; short sentences; voice and icon support; USSD-compatible text; no jargon.
+4. **Never blame the customer**; help them act, then recover.
+5. **Staff are targets too**; protect them with controls and make refusal safe.
+6. **One case, many channels**: every touchpoint writes to the same case graph.
+7. **Learn fast**: indicators from a report in one channel reach blocking rules in every channel within minutes (after approval).
+
+## 1.5 Customer-message design rules (applies to all templates)
+- One action per message; imperative verb first; under 40 words in SMS/USSD.
+- Always include the verification step and the verified number placeholder `{verified_contact}` taken from the registry (never typed by an LLM).
+- Never include links in warning SMS unless the link domain is in the registry.
+- State what the bank will never ask.
+- Template skeleton (variables validated, text approved by compliance, translated and back-translated):
+  `"{bank}: Before sending {amount} to {payee_masked}: did someone call or message you asking for this? {bank} never asks for your PIN or OTP. Not sure? Stop and call {verified_contact}."`
+
+## 1.6 Programme metrics (all measured, none assumed)
+Scam attempts intercepted before funds leave; scam losses per 1,000 active customers; time from report to first containment action; funds frozen ÷ funds stolen; warning heed rate (customer cancels after warning); legitimate payments delayed and mean delay (friction cost); repeat-victimisation rate; staff-override anomalies; campaign detection lead time; customer comprehension rate of warnings by language (tested with real users).
+
+## 1.7 Test corpus governance
+Labelled **typology templates** (structure, cues, pressure type, language) written with the bank's fraud team to test detection and message quality. Do not build or store operational scam scripts, victim-targeting material or working attack tooling. Red-team exercises run only with approval, in isolated environments, and use the templates.
+
+---
+
+# PART 2. BRANCH OPERATIONS AGENT (expanded, replaces §1.7)
+
+**Mission:** Make branch operations measurably better and safer: fair performance comparison, early detection of operational and control weaknesses, and in-branch protection of customers from scams.
+**Problems:** P10 (operational/insider risk), P7 (service), P1 (scams reaching the counter and ATM lobby).
+**Triggers:** daily/weekly schedule; `ops.anomaly` by branch; `scam.reported` with branch or ATM location; complaint spike; user request.
+**Inputs:** transactions by branch/channel/hour; teller activity (counts, overrides, voids, reversals); cash position and cash-handling variances; queue/service-time data if captured; staffing roster (role-based, aggregate); complaints; ATM/POS device logs (card retained, cash-out faults); scam reports linked to branch/ATM; audit findings; branch attributes (type, location class, hours, catchment, size).
+
+### Procedure
+1. **Peer grouping.** Cluster branches on structural features (customer count, transaction mix, cash intensity, urban/rural, staff count, opening hours) so comparisons are fair; store group definitions and stability score. Branches with insufficient history are labelled `unclassified`.
+2. **Normalised KPIs** per branch per period: transactions per staff-hour, cash vs digital share, exception rate per 1,000 transactions, reversal/void rate, override rate, queue/service time, complaint rate per 1,000 customers, cash-variance incidents, SLA adherence, digital-migration rate.
+3. **Outlier detection vs peers:** robust z-score (median/MAD) and trend break detection; require persistence (N periods) before flagging to avoid noise.
+4. **Driver attribution:** for each outlier decompose into contributing factors (staffing gaps, product mix, downtime, branch hours, a single recurring exception type) using the same decomposition tools as Financial Analysis.
+5. **Control-health indicators (aggregate by default):** override concentration (share of overrides by role/time), after-hours system access, segregation-of-duties conflicts, unusual voids, dormant-account activity at the branch, large cash with immediate reversals. **No individual staff ranking.** If an indicator crosses CONFIG thresholds, create an **insider-risk case** routed to Internal Audit/Security with evidence, never to the branch manager, and apply the conflict list (exclude the subject's own accounts and relatives from the agent's view).
+6. **In-branch scam protection (see 11.13 for staff side):**
+   a. *Assisted-transaction safety prompt:* when a counter or agent-assisted transaction matches risk patterns (first-time large payee, large cash withdrawal soon after a call-active or SIM-change signal, elderly or flagged-vulnerable customer, repeated visits in one day, customer accompanied and being coached), the teller screen shows a discreet checklist: 3 questions in the customer's language ("Who asked you to do this?", "Did you receive a call or message today?", "Have you been told to keep this secret?"), the next step by answer, and an escalation button to the supervisor. The agent **proposes**; the teller decides; supervisor can place a short, reversible hold (L2, maker-checker).
+   b. *ATM-lobby and card-swap clusters:* cluster card-retained events and customer reports by ATM and time; flag devices with repeated suspicious patterns; recommend physical inspections, lighting/camera checks, guard presence; publish `atm.risk_cluster` signal.
+   c. *Hotspot analysis:* scam-report rate per 10,000 customers by branch catchment vs peers (with confidence intervals); recommend local awareness activity.
+7. **Capacity and staffing:** forecast hourly demand; compare to roster; recommend staffing or hour changes (L1), quantifying wait-time and exception effects with assumptions.
+8. **Training needs from data:** group repeated error types by branch to suggest targeted refreshers (aggregate; no naming).
+9. **Output:** branch scorecard, peer-adjusted rank with uncertainty band, top 3 drivers, control-health summary, scam-protection metrics (assisted-prompt use, interventions, losses prevented), recommended actions with owners and due dates.
+
+### Tools
+`data.query_branch_kpis`, `data.query_teller_activity_agg`, `data.query_atm_events`, `calc.statistical_control_limits`, `calc.variance_pvm`, `ml.cluster_branches`, `ml.score_anomaly`, `graph.neighbors` (for scam clusters), `case.create` (insider-risk, restricted classification), `action.propose_hold` (via assisted-transaction flow), `docs.get_clause` (branch SOPs).
+
+### Output (findings schema)
+`{period, peer_group{id, size, stability}, kpis[{name, value, peer_median, z, trend, confidence}], outliers[{branch_id, metric, drivers[]}], control_health[{indicator, aggregate_value, threshold, status}], insider_risk_case_refs[], scam_protection{prompts_shown, accepted, overridden, interventions, losses_prevented_estimate, assumptions}, atm_clusters[], staffing_recommendations[], limitations[]}`
+
+### Guardrails and escalation
+- Individual-level data visible only inside an insider-risk case with restricted classification and approver.
+- No punitive recommendation on a person; recommendations address process and controls.
+- Scam prompt never accuses the customer; teller can dismiss with a reason code; dismissals are sampled for review.
+- Escalate: repeated override concentration, SoD conflict, cash variance above CONFIG, ATM cluster with confirmed victims.
+**Autonomy:** L1 for analytics; L2 for holds; L3 for showing the teller prompt.
+**Failure modes (test):** small branches with noisy KPIs; holiday/event spikes; mis-assigned transactions across branches; missing roster; teller prompt fatigue (too many prompts); data about a branch manager's own branch; injection in complaint text.
+**Golden data:** 120 synthetic branches in 5 peer groups with planted outliers, 3 control-weakness patterns, 2 ATM clusters, 4 coached-withdrawal scenarios plus legitimate large-cash look-alikes.
+**Metrics:** outlier precision/recall vs planted; peer-group stability; prompt precision (share of prompts leading to confirmed risk) and prompt rate per 1,000 counter transactions (cap CONFIG); confirmed-scam interception at counter; false-friction minutes per legitimate customer.
+
+---
+
+# PART 3. PAYMENT INTELLIGENCE AGENT (expanded, replaces §1.8)
+
+**Mission:** Keep payments flowing, explain every failure class with quantified impact, and detect payment-layer social-engineering patterns.
+**Problems:** P3 (operational), P1/P2 (scams and mule cash-out), P7 (customer experience).
+**Scope (CONFIG list):** RTGS, EthSwitch rails, mobile-money transfers, USSD, mobile and internet banking, ATM/POS, QR payments, agent cash-in/out, bill and utility payments, standing orders.
+**Triggers:** `txn.failed` stream; `payment.initiated`; settlement files; complaint spikes; `scam.reported`; schedule; user request.
+
+### Procedure
+1. **Taxonomy normalisation.** Map every scheme's response/error codes to a bank-wide failure taxonomy: `customer_error`, `insufficient_funds`, `limit_exceeded`, `bank_system`, `scheme_or_switch`, `counterparty_bank`, `telecom_network`, `rules_or_compliance_hold`, `fraud_hold`, `timeout_unknown`. Mapping table is CONFIG with owner; unmapped codes go to a review queue and are counted (target: <1%).
+2. **Funnel metrics** per scheme/channel/bank/hour: initiated → authorised → posted → settled; success rate; timeout-unknown rate (most dangerous class); latency percentiles.
+3. **Change detection:** step-change and drift detection on failure rate by code and counterparty; hysteresis and minimum volume to avoid flapping.
+4. **Attribution:** correlate with deployments (`data.query_change_events`), scheme outages, telecom incidents, limit/rule changes, specific counterparty banks, device/app versions.
+5. **Impact quantification:** failed value, customers affected, repeated-attempt customers, fee leakage, estimated complaint volume, revenue at risk; each with calculation shown.
+6. **Stuck/unknown-state handling:** list transactions in `timeout_unknown` older than CONFIG minutes; request status enquiries from the scheme (tool call); propose reversal or repair via maker-checker; link to Reconciliation.
+7. **Recommendations** as proposals: routing changes, retry policy, timeout settings, limit adjustments, customer messaging during incidents (approved templates).
+
+### Social-engineering and mule-related payment analytics
+8. **Wrong-transfer return pattern.** Detect: inbound credit from an unfamiliar sender followed within minutes–hours by an outbound payment to that sender or to a third party, plus a customer contact (call/SMS signal) in the window. Publish `payment.return_request_pattern`; show the receiving customer a message explaining the bank's reversal route; raise the sender-side case. *(The attacker sends funds by mistake on purpose or via a stolen instrument and gets the victim to "return" clean money, or the funds were themselves stolen and the victim becomes a mule.)*
+9. **Payee-name verification coverage.** Measure share of payments where the payer saw the account-holder name before confirming; correlate name-mismatch warnings with scam outcomes; recommend enforcing name display on all channels including USSD where technically possible.
+10. **Narrative/reference abuse.** Classify free-text references for scam content (fake bank notices, "refund", "prize", links) with multilingual classifier; flag sender accounts; route to Pattern Intelligence.
+11. **QR and merchant integrity.** Compare QR payee names with registered merchant names; detect sudden payee changes at a merchant location, tiny test payments followed by large ones, many small payers to a new "merchant".
+12. **Agent cash-in/out anomalies.** Velocity per agent outlet, structured cash-out patterns after incoming transfers, repeated cash-outs for the same victim-linked wallet; share with 11.14.
+13. **Reversal and dispute abuse.** Track reversal requests per customer/payee; detect serial claimants, collusive patterns, and "reverse after cash-out" attempts.
+14. **Mule cash-out signature.** Rapid in-out within minutes, round-number withdrawals, fan-in then single large out; publish `mule_suspected` into the case graph (consumed by 11.4).
+15. **Channel-risk comparison:** scam rate and loss per 1,000 payments by channel/device/app version/OS; recommend security upgrades (e.g., deprecate vulnerable app versions).
+
+### Tools
+`data.query_payment_funnel`, `data.query_payment_events`, `data.query_change_events`, `calc.statistical_control_limits`, `ml.score_anomaly`, `ml.classify_text` (multilingual), `graph.fund_flow_trace`, `case.*`, `action.propose_reversal`, `action.propose_message`, `notify.send_template`.
+
+### Output
+`{window, scheme_metrics[], taxonomy_breakdown[], step_changes[{metric, from, to, start, probable_causes[{cause, evidence_ids, rank}]}], stuck_items[], impact{value, customers, assumptions}, so_patterns[{type, count, accounts, evidence_ids}], recommendations[{type, expected_effect, cost, owner, proposal_id?}], unmapped_codes, limitations}`
+
+**Escalation:** timeout-unknown above CONFIG; RTGS failure; correlated failures across ≥2 rails; confirmed scam pattern with active victims → immediate to 11.1/11.4.
+**Autonomy:** L1 analytics/recommendations; L3 for templated incident messages to customers; L2 reversals.
+**Failure modes:** unmapped codes mapped wrongly; duplicate events from retries counted as separate failures; holiday volume; timezone mismatches between scheme and core; legitimate rapid in-out by merchants flagged as mules; narrative classifier confused by code-mixed text.
+**Golden data:** synthetic multi-rail event streams with 6 planted incidents (3 outages, 1 limit misconfig, 1 app-release bug, 1 counterparty degradation), 40 wrong-transfer-return cases, 25 QR tampering cases, 3 agent outlets with cash-out anomalies, plus legitimate merchant look-alikes.
+**Metrics:** cause top-3 accuracy; step-change detection delay; unmapped-code rate; stuck-item resolution time; pattern precision/recall; false-flag rate on merchants.
+
+---
+
+# PART 4. CUSTOMER RELATIONSHIP AGENT (expanded, replaces §5.5)
+
+**Mission:** Help relationship managers (RMs) deepen relationships **and** protect customers; make every bank-initiated contact verifiable; give targeted customers proactive safety support.
+**Problems:** P7 (retention/service), P1 (scam exposure), corporate payee-change fraud.
+**Triggers:** RM request; scheduled review; life/financial events (loan disbursement, large deposit, remittance receipt, pension/salary change); `scam.reported`; complaint; segment change.
+**Inputs:** Customer 360 (verified fields only); product holdings; interaction log; complaints; consent and contact preferences; vulnerability flags (consent-based); scam-exposure indicators; corporate profile (authorised signatories, payment approval matrix).
+
+### Procedure
+1. **Pre-meeting brief:** relationship summary, product usage trends, open issues, upcoming maturities, recent alerts the RM is allowed to see, and a **safety section** (contact-verification status, scam exposure, vulnerability flag handling instructions).
+2. **Commitments tracker:** extract promises from meeting notes (assisted by structured note fields), set due dates, notify owners.
+3. **Relationship health score:** transparent formula (CONFIG): engagement, product depth, balance trend, complaint recency, sentiment, payment-behaviour stability; show contributions; no opaque score.
+4. **Next-best-action** (shared with Recommendation Agent constraints): consent, suitability, no marketing to customers in dispute/distress.
+5. **Verified-contact protocol.** Every RM and branch has verified channels in the Verified Communications Registry (11.12). The agent:
+   - adds a "How we will contact you" block to onboarding and review materials in the customer's language;
+   - checks that RM-initiated outreach uses registered channels; unregistered attempts are blocked in CRM and logged;
+   - prompts the RM to confirm the customer's preferred safe-word/phrase or in-app message mirror when making sensitive contacts (CONFIG per segment);
+   - never drafts messages that ask for PIN, OTP, passwords or card details; the verifier blocks them.
+6. **Proactive safety touches** at high-risk moments (windows of heightened targeting): after loan disbursement, large inflow, remittance receipt, retirement payout, new account opening, SIM change. Choose approved template and language; deliver via in-app message or SMS from the registry; RM sees that it was sent.
+7. **Trusted-contact option.** With explicit customer consent, record a trusted person to be informed or called for high-risk holds (never to share balances); manage consent lifecycle; revoke easily.
+8. **Vulnerable customers.** Support consent-based flags (age, health, recent bereavement, limited literacy/language need). The flag changes the *process* (call-back by a human, slower friction, plain language), not the customer's access.
+9. **Corporate customers: payee-change and impersonation fraud.** For corporate relationships the agent: tracks authorised signatory list; flags requests to change beneficiary bank details or approval limits; enforces **call-back to the registered number** (from the registry, not from the request) and dual approval per payment matrix; prepares an RM checklist. Hands to 11.15 for scoring.
+10. **Post-incident care.** After a scam report: schedule RM follow-up within CONFIG hours; confirm hardening steps (device, credentials, trusted contact, limits); watch for re-targeting ("recovery scam") for N months; record satisfaction.
+11. **Attrition protection:** link churn risk and recent incident; ensure victims receive priority service.
+
+### Tools
+`data.query_customer360`, `data.query_interactions`, `docs.search` (product and SOP), `ml.score_churn`, `case.link`, `notify.send_template`, `action.propose_message`, `data.query_registry_contacts`.
+
+### Output
+`{brief{summary, products[], trends[], issues[], maturities[]}, health{score, components[]}, safety{contact_verified, vulnerability_handling, exposure_flags[], recommended_touches[]}, commitments[], next_best_actions[{action, reason, consent_ok, suitability_ok}], corporate_checks[], limitations}`
+
+**Guardrails:** consent and purpose limitation; vulnerability flags never used for marketing; no disclosure of other customers' data; every customer-facing message from approved templates.
+**Escalation:** unregistered outreach attempt; corporate payee-change request failing call-back; vulnerable customer in an active scam case; RM conflicts of interest.
+**Autonomy:** L1 for briefs; L3 for templated safety touches within frequency caps.
+**Failure modes:** stale contact registry; duplicate customer identities; RM adding unverifiable notes; over-messaging; wrong language; trusted-contact abuse (coercive relative) → human review for any hold override involving a trusted contact.
+**Golden data:** 500 synthetic customers with life-event windows, 30 corporate customers with 12 planted payee-change attempts, 15 unregistered-outreach attempts, 20 vulnerable-customer scenarios.
+**Metrics:** safety-touch delivery rate and subsequent scam-report rate vs control group; corporate payee-change interception; RM brief accuracy; complaint reduction; message comprehension by language.
+
+---
+
+# PART 5. NEW DOMAIN 11 AGENTS (11.11 to 11.15)
+
+## 11.11 SCAM CHECK ASSISTANT (customer-facing "Is this a scam?")
+**Mission:** Let customers check a suspicious call, SMS, link, number, account or offer *before* acting.
+**Channels:** app, USSD short menu, Telegram/WhatsApp bot, call centre, branch kiosk. Voice and text in the five languages.
+**Procedure:** 1) Customer submits text, forward, number, link, account number, screenshot, or description. 2) Extract indicators (phone, URL, account/wallet IDs, claimed organisation, requested action). 3) Check the **Verified Communications Registry** (is this number/sender/link official?), indicator database (reported campaigns), payee reports, domain similarity to bank brands. 4) Classify typology and pressure tactic with the multilingual classifier. 5) Respond with a graded verdict from approved templates: `official_confirmed`, `known_scam`, `high_risk_patterns`, `cannot_verify` (never "safe" unless it is a registry-confirmed official contact). 6) Always include the one safe next step and the verified number. 7) Offer to file a report; log the check as a signal (even when the customer does not report).
+**Guardrails:** never say a message is safe on the basis of absence of evidence; never ask for credentials; do not store screenshots longer than retention CONFIG; resist indicator-submission abuse (rate-limit, anti-poisoning).
+**Autonomy:** L3 (templated responses).
+**Failure modes:** code-mixed text; new campaign not yet indicated; attacker testing the tool to refine messages; false "known scam" for legitimate marketing → human review queue.
+**Metrics:** verdict precision per class; "cannot_verify" rate; customers acting after "known_scam" verdict; abuse detection rate.
+
+## 11.12 VERIFIED COMMUNICATIONS REGISTRY AND CALLER-VERIFICATION AGENT
+**Mission:** Maintain the single source of truth for how the bank legitimately contacts customers and enable customers/staff to verify.
+**Registry content:** official phone numbers and short codes, SMS sender IDs, WhatsApp/Telegram handles, domains, app identifiers, branch/RM contact points, email domains; each with owner, status, valid-from/to, approval.
+**Procedure:** 1) Change control (maker-checker) for registry edits. 2) Publish verification endpoints (in-app "Verify contact", USSD menu, IVR). 3) Detect lookalikes against registry entries. 4) For outbound calls: support **call-back verification** (customer hangs up and calls the registry number; or in-app "bank is calling you" authenticated banner). 5) Monitor use: unregistered outbound attempts by staff or vendors are blocked and logged. 6) Coordinate with telecom partners on sender-ID protection where agreements exist.
+**Failure modes:** stale numbers; vendor/collection agency calls outside registry; registry compromised → strict access, signed entries, audit.
+**Metrics:** registry coverage of actual outbound traffic; verification lookups; lookalike detection precision; unregistered outbound attempts.
+
+## 11.13 STAFF AND CALL-CENTRE SOCIAL-ENGINEERING GUARD AGENT
+**Mission:** Prevent attackers from manipulating employees into overrides, SIM/phone/PIN resets, limit increases or disclosures.
+**Procedure:** 1) Monitor high-risk *service requests* (phone number change, device re-binding, PIN/password reset, limit increase, statement or balance disclosure, account unfreeze) with verification-step compliance (did the staff follow the caller-authentication checklist?). 2) Score request risk (new request after recent failed authentication, requests clustered from one caller number, request outside customer's pattern). 3) Display agent-assist prompts: required verification steps, red-flag questions, approved refusal script (so staff can say no safely), supervisor escalation. 4) Detect staff-targeting campaigns ("head office" or "IT" impersonation attempts) and push alerts. 5) Log bypasses and unusual override patterns into aggregate control-health (see Branch agent) and, above CONFIG, into an insider-risk case. 6) Staff awareness: scenario-based micro-training from real (anonymised) cases.
+**Guardrails:** no automated punishment; refusing a suspicious request is never penalised; individual-level insights restricted to insider-risk cases.
+**Failure modes:** prompt fatigue; genuine urgent customer requests; staff under pressure from supervisors.
+**Metrics:** verification-step compliance rate; blocked fraudulent resets (planted); staff-reported attempts; time added to genuine requests.
+
+## 11.14 AGENT-BANKING NETWORK INTEGRITY AGENT
+**Mission:** Protect customers from fake/compromised agents and detect agent-outlet cash-out of scam proceeds.
+**Procedure:** 1) Outlet registry validation (licence, location, status). 2) Detect fake agents: customers reporting unknown outlets, transactions to unregistered identifiers presented as "agent". 3) Outlet behaviour monitoring: cash-in/out velocity, repeated large cash-outs of incoming transfers, split transactions, customers visiting with phone-in-hand patterns (where telemetry exists), unusual hours, float anomalies. 4) Link outlets to mule clusters and scam victims via the case graph. 5) Recommend outlet actions (visit, training, limits, suspension proposal via maker-checker). 6) Customer-side: show verified-agent confirmation in app/USSD before cash-in.
+**Failure modes:** busy legitimate outlets near markets; seasonal peaks; missing outlet geo data.
+**Metrics:** planted-outlet detection precision/recall; time to suspension proposal; fake-agent report resolution.
+
+## 11.15 CORPORATE PAYEE-CHANGE (BEC) GUARD AGENT
+**Mission:** Stop business-email-compromise and invoice-redirection fraud against corporate customers.
+**Procedure:** 1) Monitor beneficiary additions/changes, large first-time payments, changes to signatories/limits, and instructions that arrive via email/fax. 2) Compare new payee details with invoice history, vendor master (if shared), and graph risk. 3) Score risk; enforce policy: call-back to the registered number (from registry/KYC file, not from the request), cooling-off for high-value first-time payee, dual authorisation. 4) Provide the checker a verification checklist and evidence; record outcomes. 5) Corporate education: periodic safety brief to finance teams.
+**Failure modes:** legitimate urgent supplier changes; compromised registered phone → require independent confirmation via a second registered contact for high-value.
+**Metrics:** planted BEC interception; false-hold minutes for genuine corporate payments; call-back completion rate.

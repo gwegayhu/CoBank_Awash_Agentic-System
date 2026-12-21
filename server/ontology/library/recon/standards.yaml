@@ -1,0 +1,38 @@
+namespace: recon
+standards:
+  - concept: SourceRecord
+    standard: BIAN
+    ref_id: BIAN-Reconciliation-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Verify exact BIAN service domain with enterprise architect.
+  - concept: ReferenceType
+    standard: ISO20022
+    ref_id: pacs.008.EndToEndId/TxId
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Align reference cleansing tags.
+  - concept: Tolerance
+    standard: ISO4217
+    ref_id: ISO-4217
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: ETB and multi-currency code anchor.
+  - concept: DateType
+    standard: ISO8601
+    ref_id: ISO-8601
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: Timestamp normalization standard.

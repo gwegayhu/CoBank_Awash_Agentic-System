@@ -1,0 +1,105 @@
+namespace: scamintake
+competency_questions:
+  - id: SCAM-CQ01
+    text: Are all 15 scam typologies defined?
+    query_spec:
+      type: subclasses_of
+      concept: Typology
+    expected:
+      min_count: 15
+      contains:
+        - BankImpersonation
+        - OTPHarvesting
+        - SIMSwap
+        - MuleRecruitment
+  - id: SCAM-CQ02
+    text: Are all 7 intake channels defined?
+    query_spec:
+      type: subclasses_of
+      concept: ReportChannel
+    expected:
+      min_count: 7
+      contains:
+        - App
+        - USSD
+        - CallCentre
+  - id: SCAM-CQ03
+    text: Are all 5 ReportState enum values defined?
+    query_spec:
+      type: enum_members
+      enum_group: scam_state
+    expected:
+      min_count: 5
+      contains:
+        - FundsMovingNow
+        - CredentialsShared
+  - id: SCAM-CQ04
+    text: Are P1..P4 priority levels defined?
+    query_spec:
+      type: enum_members
+      enum_group: priority_level
+    expected:
+      min_count: 4
+  - id: SCAM-CQ05
+    text: Does P1 dependency guard FundsMovingNow?
+    query_spec:
+      type: has_constraint
+      concept: ReportState
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: SCAM-CQ06
+    text: Do PaymentHold/ChannelFreeze require authenticated verification?
+    query_spec:
+      type: has_constraint
+      concept: ContainmentAction
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: SCAM-CQ07
+    text: Is PIN/OTP/Password request blocked by negative constraint?
+    query_spec:
+      type: has_constraint
+      concept: ApprovedTemplate
+      constraint_kind: negative
+    expected:
+      min_count: 1
+  - id: SCAM-CQ08
+    text: Is "safe" verdict prohibited?
+    query_spec:
+      type: has_constraint
+      concept: Typology
+      constraint_kind: negative
+    expected:
+      min_count: 1
+  - id: SCAM-CQ09
+    text: Are FundsSentRecently and FundsMovingNow distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: FundsSentRecently
+      pair_with: FundsMovingNow
+    expected:
+      ok: true
+  - id: SCAM-CQ10
+    text: Are Victim and Payee distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Victim
+      pair_with: Payee
+    expected:
+      ok: true
+  - id: SCAM-CQ11
+    text: Are Amharic draft labels present (blocked for customers)?
+    query_spec:
+      type: has_label_lang
+      lang: am
+    expected:
+      min_count: 5
+  - id: SCAM-CQ12
+    text: Does scamintake export typed scam_signal handoff?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: scam_signal
+    expected:
+      min_count: 1

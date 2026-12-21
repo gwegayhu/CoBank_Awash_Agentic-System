@@ -1,0 +1,293 @@
+DYNAMIC IFRR PANEL (Insights · Flags · Risks · Recommendations)
+
+Feature: a live IFRR strip at the top of every intelligence-domain page (and agent detail page) in AGENTIC BANK. It shows what is going well, what is drifting, what that could cost, and what to do, and it appears, updates and clears only when triggered.
+Inherits: Volume 0 (contracts, evidence ledger, verifier, policy engine, signal bus, eval) and the data dictionary and handoff envelope from Volume 5 (G1 to G8).
+Audience: AI coding agent working in the existing repo. Audit the current page layout and component library first; reuse the design system (navy #102F50, blue #1769AA, accent #3998E8, success #16845B, warning #D99A25, danger #C83D4B).
+
+1. PRODUCT BEHAVIOUR (what the user experiences)
+Placement: a sticky, collapsible strip directly under the page header on every domain page (Operations, Financial, Risk, Fraud & Financial Crime, Customer, Credit, Treasury, Regulatory, Knowledge, Strategic, Scam Defense, Copilot, Agent Management) and on each agent's detail page. The Executive Cockpit shows a cross-domain roll-up.
+Four cards: Insights (blue), Flags (amber), Risks (red), Recommendations (navy). Each card shows a count badge, the top-ranked item (title, one-line statement, key metric, severity, age) and "View all".
+Two lenses (toggle):
+Business lens (default): IFRR about the bank's data in this domain.
+Agent-health lens (admins, agent owners, model-risk): IFRR about the agents themselves (semantic drift, verifier failures, unmapped terms, cost). This is the runtime version of the design-level IFRR evaluation.
+Dynamic and quiet: nothing fabricated to fill space. If no rule has fired, each card shows No active {insights|flags|risks|recommendations} plus "evaluated {time}, data as of {time}". Items appear when a trigger fires, change when evidence changes, and auto-clear when the condition ends.
+Chains: a Flag, the Risk it implies and the Recommendation that addresses it are linked (chain_id). Selecting any item highlights its chain.
+Scope-aware: the panel respects page filters (date range, branch, product, scheme, customer segment). Changing a filter re-scopes the items (context trigger).
+Explainable: each item has "Why am I seeing this?" (rule, trigger, threshold, data as-of, evidence drill-through to the evidence ledger and the underlying query/calc).
+Actionable: Acknowledge, Snooze (1 day / 7 days / until condition changes), Assign (owner), Create proposal (opens the maker-checker flow for Recommendations that have a proposal template), Open workbench, Mark useful / not useful (with reason).
+Calm by design: at most 3 items visible per card; severity ordering; no flashing; critical items use an ARIA assertive live region once, all others polite; colour is never the only signal (icon + label); full keyboard and screen-reader support; supports Amharic, Afaan Oromo, Tigrinya, Somali and English UI strings.
+2. DEFINITIONS (to prevent semantic drift; add to the data dictionary G1)
+Category	Definition	Must contain	Must not
+Insight	A verified, noteworthy finding about performance or behaviour (positive, neutral or a learning) that helps understanding or decisions	Metric, comparison basis, size of change, evidence	Speculate or imply a problem
+Flag	A leading indicator or anomaly that has not yet caused a breach or loss	Metric, baseline, deviation, persistence, data-quality note	State impact as certain
+Risk	The quantified consequence if a Flag is not addressed: exposure, likelihood band, time to impact, obligation affected	Exposure amount/units, likelihood, horizon, assumptions	Appear without a parent Flag or a current breach
+Recommendation	A ranked action with owner, expected effect, cost/effort and, where applicable, a ready proposal	Action, owner role, expected effect with range, effort, urgency, linked Flag/Risk	Contain an executable instruction without approval
+3. ARCHITECTURE
+ Triggers ──► Rule Evaluator ──► Evidence Assembler ──► Chain Builder ──► Narrative Writer ──► Verifier
+ (events,       (deterministic)     (typed tools,           (Flag→Risk→Rec,      (template + LLM,      (numbers, claims,
+ thresholds,                         evidence ledger)        Insights)            constrained)           permissions)
+ schedule,                                                                                                  │
+ context)                                                                                                   ▼
+                                    UI ◄── SSE/WebSocket ◄── Prioritiser & Deduper ◄── IFRR Store (append-only events + current view)
+3.1 Trigger types
+Type	Source	Example
+Event	Signal bus topics (recon.break.created, settlement.file.received, scam.campaign.emerging, limit.breached, policy.updated, kpi.deviation)	A late settlement file arrives
+Threshold/Window	Streaming or batch metric evaluator with persistence rule	Failure rate > baseline + 3σ for 10 min
+Schedule	Cron per rule (e.g., hourly, daily 06:00 local)	Daily aged-item check
+Context	Page open, filter change, selected entity (branch, account, case)	User opens Branch X page
+Agent completion	Any agent execution finishing with findings or limitations	Credit memo finishes with exceptions
+On-demand	"Refresh" button, Copilot command "update IFRR"	Executive requests a refresh
+3.2 Components
+Rule Registry (versioned, maker-checker, effective dates, owner, domain, lens, status draft|shadow|active|retired).
+Rule Evaluator: deterministic; evaluates conditions with persistence (N consecutive evaluations), hysteresis, cooldown and minimum-volume guards; honours data freshness (suppresses and emits a data_delay Flag when inputs are stale).
+Evidence Assembler: calls typed tools (data.query_*, calc.*, ml.*, graph.*); every number becomes an EvidenceItem.
+Chain Builder: creates the Flag→Risk→Recommendation chain per rule template; Insights are stand-alone; links causal chains across rules via signals (root-flag detection).
+Narrative Writer: fills the rule's text template with computed variables. An LLM may refine wording and merge related items, but must (a) use only provided variables and evidence, (b) emit claims linked to evidence IDs, (c) never change severity, thresholds or numbers. If the LLM is unavailable or the verifier fails, publish the plain template text (degraded=true).
+Verifier: recomputes numbers, checks claim-evidence linkage, re-checks the viewer's permissions on the final payload, blocks forbidden language (legal conclusions, refund/outcome promises, accusations about named staff).
+Prioritiser and Deduper: score = severity × confidence × exposure × time-sensitivity × relevance(role, page scope); dedupe by dedupe_key; diversity constraint so one rule cannot fill a card; noise budget per page per day (CONFIG); merges equivalent items across agents.
+IFRR Store: append-only ifrr_item_events plus a materialised "current view" for sub-200 ms panel loads.
+Delivery: GET snapshot on page load; SSE/WebSocket stream for changes; background refresh never blocks the UI.
+3.3 Item lifecycle
+
+candidate → shadow (rule in shadow mode, not shown) | new → active → acknowledged | snoozed → resolved (condition cleared for N evaluations) | expired (TTL) | suppressed (owner/maker-checker approved)
+
+Auto-resolve with a resolution note ("condition cleared at {time}, value {x}").
+Re-open with recurrence_count if it fires again within the cooldown window.
+Escalation: unacknowledged High/Critical items escalate to the owner's manager after the SLA (CONFIG), via approved notification templates.
+Recommendations convert to proposals only through action.propose_* and maker-checker; the panel never executes.
+3.4 Permissions and privacy
+Every item has a classification and scope (branch, department, tenant). The query layer filters by the viewer's scope before counting or ranking.
+Restricted items (SAR/investigation, insider-risk, staff-related, VIP) appear only to authorised roles. For others the panel shows nothing, not even a count or an "access restricted" placeholder.
+Customer-identifying fields masked by default; reveal requires permission and is audited.
+The panel is not a back channel: Recommendations mentioning individuals are forbidden unless inside a restricted case view.
+4. DATA CONTRACTS
+python
+class IFRRItem(BaseModel):
+    item_id: UUID; tenant_id: str
+    domain: str; agent_id: str | None; page_scope: dict          # {"branch":"B012","range":"7d"}
+    lens: Literal["business","agent_health"]
+    category: Literal["insight","flag","risk","recommendation"]
+    chain_id: UUID | None; parent_item_id: UUID | None
+    rule_id: str; rule_version: int; trigger: TriggerRef
+    title: str; statement: str                                    # localised variants stored per language
+    variables: dict                                               # values used in the template
+    severity: Literal["info","low","medium","high","critical"]
+    confidence: float; likelihood_band: Literal["low","medium","high"] | None
+    exposure: Money | dict | None; horizon: timedelta | None
+    evidence_ids: list[UUID]; claims: list[Claim]
+    data_as_of: datetime; created_at: datetime; updated_at: datetime
+    status: Literal["new","active","acknowledged","snoozed","resolved","expired","suppressed"]
+    owner_role: str | None; owner_user: str | None
+    proposal_template: str | None; proposal_id: UUID | None
+    classification: Literal["public","internal","confidential","restricted"]
+    dedupe_key: str; recurrence_count: int; ttl_seconds: int
+    degraded: bool; language: str
+
+class IFRRRule(BaseModel):
+    rule_id: str; domain: str; lens: str; version: int
+    status: Literal["draft","shadow","active","retired"]
+    owner: str; source: str; effective_from: date
+    triggers: list[TriggerSpec]
+    condition: ConditionSpec                    # metric, comparator, window, baseline, persistence, min_volume, cooldown
+    outputs: list[OutputSpec]                   # one per category produced, with templates (all languages), severity mapping
+    evidence_queries: list[ToolCallSpec]
+    visibility: VisibilitySpec                  # roles, classification, scopes
+    proposal_template: str | None
+4.1 Rule definition example (YAML)
+yaml
+rule_id: OPS-01
+domain: operations
+lens: business
+version: 3
+status: active
+owner: head_of_reconciliation
+triggers: [{type: schedule, cron: "0 */1 * * *"}, {type: event, topic: recon.batch.completed}]
+condition:
+  metric: recon.aged_unmatched_value        # defined in the data dictionary
+  filters: {age_days_gt: 3}
+  comparator: pct_change_wow_gte
+  threshold: 20
+  persistence: 2            # consecutive evaluations
+  min_volume: 50            # items
+  cooldown: PT12H
+  stale_data_max_age: PT3H
+outputs:
+  flag:
+    severity_map: {">=20": medium, ">=40": high}
+    title: "Aged unmatched value rising on {pair}"
+    template: "Aged (>3d) unmatched value on {pair} is {value} ({pct}% week on week), mainly {top_cause} ({cause_share}% of value)."
+  risk:
+    template: "If the trend continues, aged value reaches about {projection} by {date}; {n_near_limit} items approach the {limit_days}-day ageing limit."
+  recommendation:
+    template: "Assign the {n_oldest} oldest items to {team}; review {top_cause}."
+    proposal_template: reassign_exceptions
+evidence_queries: [data.query_recon_aging, calc.projection_linear]
+visibility: {roles: [recon_analyst, recon_manager, ops_head], classification: confidential}
+4.2 API (REST, versioned)
+GET /api/v1/ifrr/panel?domain=&agent_id=&lens=&scope={json}&language= → current items grouped by category, counts, evaluated_at, data_as_of.
+GET /api/v1/ifrr/stream (SSE) → item.created|updated|resolved events filtered by viewer scope.
+GET /api/v1/ifrr/items/{id} → full item with evidence refs and "why".
+POST /api/v1/ifrr/items/{id}/acknowledge | snooze | assign | feedback | promote.
+POST /api/v1/ifrr/refresh (rate-limited) → on-demand evaluation for a scope.
+GET/POST /api/v1/ifrr/rules (registry, maker-checker), POST /rules/{id}/simulate (backtest on history), POST /rules/{id}/shadow.
+Admin: GET /api/v1/ifrr/metrics (precision, firing rate, noise, latency).
+4.3 Tables (PostgreSQL; UUID PKs, tenant_id, audit columns, RLS)
+
+ifrr_rules, ifrr_rule_versions, ifrr_items, ifrr_item_events, ifrr_item_evidence, ifrr_item_translations, ifrr_feedback, ifrr_suppressions, ifrr_subscriptions (user/role notification prefs), ifrr_rule_metrics (daily firing, precision, acknowledgements).
+
+5. GENERATION RULES (quality and safety)
+Deterministic first. Severity, thresholds, exposure and numbers come from rules and calc tools. The LLM only phrases and merges.
+No Risk without a Flag or live breach; no Recommendation without a parent Flag/Risk or Insight. Enforced by the chain builder.
+Quantify or omit. A Risk without an exposure estimate and assumptions is downgraded to a Flag.
+Honest uncertainty. Items carry confidence and data_as_of; when inputs are stale or partial they say so and are capped at medium unless the staleness itself is the Flag.
+Tri-state signals: missing feeds are unknown, never negative (e.g., SIM-change feed down → Flag, not "no SIM swaps").
+No false comfort: Insights never contain the words "safe", "secure" or "no risk"; they state measured changes.
+Language: statements are generated in the user's language from approved templates (all supported languages, back-translated). Free LLM translation is not allowed for Critical/High items.
+Injection-safe: retrieved text (documents, complaint text, references) never enters the narrative prompt except as quoted evidence inside the untrusted block.
+Noise budgets: CONFIG caps per page per day; rules exceeding budget are throttled and reported to the rule owner; persistent noisy rules (precision < threshold) are auto-demoted to shadow with owner notification.
+Candidate-rule discovery (shadow only): a background agent may propose new candidate Flags from anomalies and agent limitations; candidates stay in shadow until a human approves a rule (maker-checker).
+6. PRIORITISATION SCORE
+
+score = w1·severity + w2·confidence + w3·log(exposure) + w4·urgency(time_to_impact) + w5·relevance(role, scope) + w6·recurrence_boost − w7·fatigue_penalty Weights are CONFIG with owner. Tie-break by recency. Display rank explanations in the "Why" drawer.
+
+7. UI SPECIFICATION
+Strip layout (desktop ≥ 1200px): four equal cards in a row; tablet: 2×2; mobile: tabs with badges. Collapsed state shows only counts and the single highest-severity title.
+Card anatomy: icon + title; count badge; top item: severity pill, 1-line statement, key number, age, owner; footer: "View all (n)".
+Detail drawer: statement; variables table; "Why am I seeing this?" (rule ID/version, trigger, threshold, persistence, data as-of); evidence list with drill-through; chain view (Flag → Risk → Recommendation); actions; history timeline; feedback.
+Visual states: new (subtle highlight 3 s), updated, acknowledged (muted), snoozed (hidden with "snoozed until"), resolved (collapsible "recently resolved").
+Empty/degraded/offline states: explicit text; "evaluating…" skeleton; "partial: {source} unavailable" banner.
+Cockpit roll-up: top items across domains deduped by chain with a "root flag" label (e.g., liquidity flag ← settlement delay ← switch incident).
+Telemetry: impression, open, acknowledge, action, dismiss reason, time-to-ack, to measure usefulness.
+8. RULE PACKS BY DOMAIN
+
+Notation: variables in {braces}; — means the rule produces no item in that category. Every threshold is CONFIG (owner, source, effective date). Each rule lists its trigger and what it produces. "Rec →" in brackets names a proposal template when one exists.
+
+8.1 Operations Intelligence (Reconciliation, Transaction Monitoring, Payment Intelligence, Branch Operations, Settlement)
+Rule	Trigger / condition	Insight	Flag	Risk	Recommendation
+OPS-01	Aged (>3d) unmatched value +20% WoW, 2 evaluations, min 50 items	—	Aged unmatched value rising on {pair} ({pct}% WoW)	Aged value ≈ {projection} by {date}; {n} items near ageing limit	Assign {n} oldest items to {team}; review top cause {cause} [reassign_exceptions]
+OPS-02	Auto-match rate ≥ +2 pp vs 4-week mean	Auto-match rate {x}% (+{pp} pp) since {change}	—	—	Promote rule-change request {id} (+{n} matches, {fm} false matches in backtest) [approve_rule_change]
+OPS-03	Settlement file later than expected by > {m} min or count/value short	—	{scheme} file {min} min late / {pct}% short	Net position {amt} unfunded; cut-off {time} at risk	Request retransmission; notify Treasury; pre-position {amt} [propose_prefund]
+OPS-04	Channel success rate < baseline − 3σ for {m} min and data lag within limit	—	{channel} success {x}% vs {base}%	Failed value {amt}, {cust} customers affected	Check change event {id}; consider failover; send incident message [propose_message]
+OPS-05	Timeout-unknown items older than {m} min above {n}	—	{n} payments in unknown state	Possible double debit/lost funds {amt}	Run status enquiry; propose repair/reversal [propose_reversal]
+OPS-06	Wrong-transfer-return pattern count > baseline + 3σ	—	Return-request pattern up {pct}% on {rail}	Victim and mule exposure {amt}; complaint load	Send guidance template; open linked cases; brief fraud team [send_template]
+OPS-07	Branch KPI outlier ≥ 2.5 robust-z vs peers for 3 periods	Branch {b} has best {metric} in peer group {g} (positive case)	Branch {b} {metric} {z}σ off peers	Control or service weakness; SLA {x}%	Process review of {driver} (aggregate); no staff naming [create_review_task]
+OPS-08	Teller safety prompts: confirmed interventions ≥ 1 in period	{n} counter interventions; est. loss avoided {amt} (assumptions shown)	—	—	Share anonymised case in training; keep prompt budget {x}/hr
+OPS-09	Process mining: bottleneck > {h} hours/week	Bottleneck {activity}: {h} h/week	—	Wasted cost {amt}/month	Automation candidate {x}; expected saving {range}
+8.2 Financial Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+FIN-01	Opex variance vs budget > {pct} with decomposed driver	Opex driver breakdown: {top_driver} {share}%	Opex {pct}% over budget at {unit}	Year-end overrun ≈ {range} if run-rate holds	Request owner explanation; review {driver} [request_explanation]
+FIN-02	Budget breach probability ≥ {p}	—	{unit} run-rate implies breach by {date}	Breach {amt}, probability {p}%	Reforecast or reallocate; notify owner [send_template]
+FIN-03	NII/fee income above forecast beyond interval	NII {pct}% above forecast; volume {v}, rate {r}, mix {m} effects	—	—	Validate sustainability of {driver}
+FIN-04	Profitability top-3 ranking changes under alternative allocation	—	Ranking of {entity} unstable under alt. allocation	Decisions on {entity} may reverse	Review allocation drivers; hold decisions until owner confirms
+FIN-05	Forecast backtest error up > {x}% vs last quarter	—	Forecast accuracy degraded on {line}	Planning error ≈ {amt}	Retrain/review drivers; widen intervals
+FIN-06	Report requested for period not closed	—	Period {p} not closed; figures provisional	Misstated pack	Delay or label as provisional
+8.3 Risk Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+RSK-01	KRI utilisation ≥ 80% of limit and rising	—	{kri} at {u}% of limit	Breach in ≈ {days} days at current trend	Prepare playbook; review exposure [open_playbook]
+RSK-02	≥ 2 domains deteriorate with causal link (signals)	Root flag: {root} drives {n} indicators	Correlated deterioration across {domains}	Combined exposure {amt}	Convene review; assign owners per chain
+RSK-03	Scenario run breaches a limit	—	Scenario {s} breaches {limit}	Shortfall {amt} in {horizon}	Review mitigation options with cost [open_options]
+RSK-04	Limit actively breached	—	—	Active breach {limit}: {amt} over	Execute playbook {id}; notify owners [notify_owners]
+RSK-05	KRI data older than {h}	—	{kri} data stale ({age})	Blind spot on {risk_type}	Fix feed; mark KRI provisional
+RSK-06	KRI improved after action	KRI {kri} improved {pct}% since action {a}	—	—	Record effectiveness; consider closing action
+8.4 Fraud & Financial Crime
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+FC-01	Alert volume > baseline + 3σ (segment)	—	Alert volume up {pct}% in {segment}	Queue backlog; investigation SLA breach in {h} h	Surge allocation; check rule {r} [reassign_cases]
+FC-02	Rule false-positive rate > {x}% for 4 weeks	Precision of rule {r}: {p}%	Rule {r} generating {fp} false positives	Analyst hours wasted ≈ {h}/wk; fatigue	Propose threshold change (backtest: −{fp}%, −{tp} true) [rule_change_request]
+FC-03	Ring detected by network agent (confidence ≥ {c})	—	Linked cluster of {n} accounts via {link_types}	Possible layering {amt}	Open consolidated case; consider freeze proposals [propose_freeze]
+FC-04	Regulatory filing deadline in ≤ {d} days with open draft	—	{n} cases approaching reporting deadline	Late filing exposure	Prioritise cases {ids}; assign reviewers
+FC-05	Model PSI > {x} or recall drop on labelled sample	—	Fraud model drift detected	Missed fraud ≈ {range}	Trigger challenger evaluation; review features
+FC-06	Screening review queue age > {h}	—	{n} screening hits unreviewed > {h} h	Unscreened onboarding/payments blocked or released wrongly	Add reviewers; escalate
+8.5 Customer Protection & Scam Defense (Domain 11)
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+SC-01	Campaign velocity > {x} reports/hr, change-point detected	—	Emerging campaign "{label}" ({n} reports, {geo})	Exposure ≈ {customers} customers; est. loss {range}	Approve indicators for blocklist; send safety message to audience {a} [approve_indicators, send_template]
+SC-02	Daily friction rate above budget or legit-delayed minutes > cap	—	Friction on genuine payments {pct}% (budget {b}%)	Complaints and abandonment	Review thresholds with simulation; adjust segment {s} [rule_change_request]
+SC-03	Interception rate up vs 4-week mean (measured outcomes)	Interception {x}% (+{pp} pp); losses prevented {amt}	—	—	Retain config {v}; share learning
+SC-04	SIM-change or telecom feed unavailable	—	SIM-change signal unknown for {h} h	Takeover detection degraded	Switch to device/behaviour-only mode; fix feed
+SC-05	Traced stolen funds still held in bank accounts with balance ≥ {amt}	—	—	{amt} recoverable now in {n} accounts; each hour reduces recovery	Review freeze proposals {ids}; contact receiving banks [propose_freeze]
+SC-06	Reports in language L with classifier accuracy < target	—	Coverage gap in {language} ({n} reports)	Slow or wrong triage for {language} speakers	Add examples; route to human; test with native reviewers
+SC-07	Registry entry expiring ≤ {d} days or unregistered outbound attempts	—	{n} verified contacts expire soon / {m} unregistered outbound attempts	Customers cannot verify legitimate contact; impersonation easier	Renew entries; block unregistered senders [approve_registry_change]
+SC-08	Repeat victim (same customer or linked) within {d} days	—	{n} customers re-targeted after a scam	Recovery-scam losses	Prioritise follow-up; hardening steps; human call [assign_follow_up]
+SC-09	Scam Check Assistant "cannot_verify" share > {x}%	Top unverified patterns: {list}	—	—	Review for new campaign indicators
+8.6 Customer Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+CU-01	Complaint topic spike > baseline + 3σ and linked incident	Spike aligns with {incident}	Complaints about {topic} up {pct}%	Churn and escalation; SLA breaches	Route to owner; send status message [send_template]
+CU-02	Churn probability concentration in high-value segment	—	{n} high-value customers at churn risk > {p}	Revenue at risk ≈ {amt}	Assign RMs; retention options with expected value
+CU-03	Vulnerable/active-scam customer without human contact in SLA	—	{n} customers awaiting human follow-up	Harm and complaint risk	Assign call-backs [assign_follow_up]
+CU-04	Segment drift (membership change > {x}%)	Segment "{s}" composition changed	Segment definition drifting	Campaign targeting errors	Review model version; freeze labels
+CU-05	Outreach attempts outside verified channels	—	{n} unregistered outreach attempts by {team}	Impersonation cover; trust erosion	Register or stop channel; train team
+CU-06	Retention action cohort outperforms control	Retention uplift {x}% (n={n})	—	—	Scale action to segment {s} if uplift holds
+8.7 Credit Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+CR-01	Watchlist inflow > {x}% vs trailing mean	—	Early-warning inflow up in {sector}	Stage migration; provisions ≈ {range}	Review top {n} accounts; owner actions [assign_reviews]
+CR-02	Stage 2→3 migration rate ↑ beyond interval	—	Migration to Stage 3 up {pp} pp	NPL ratio {x}% → {y}% in {h} months	Run recovery triage; update ECL overlay review
+CR-03	HHI or single-obligor concentration ≥ {u}% of limit	—	Concentration in {sector/borrower} at {u}%	Limit breach; correlated losses	Pause new exposure; diversify options
+CR-04	Collateral valuation older than {m} months	—	{n} loans with aged valuations ({amt})	Overstated coverage; provisioning error	Order revaluations; apply haircut meanwhile
+CR-05	Application pipeline SLA breach risk	Pipeline cycle time {d} days	{n} applications near SLA	Customer loss; backlog	Rebalance assessors
+CR-06	Extraction confidence low or footing failure in a pack	—	Pack {id}: {n} fields below confidence; statements do not foot	Wrong ratios if used	Human verification of listed fields; request corrected documents
+CR-07	Recovery rate improving	Recovery rate {x}% (+{pp})	—	—	Replicate strategy on cohort {c}
+8.8 Treasury Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+TR-01	P(breach liquidity limit within horizon) ≥ {p}	—	Liquidity breach probability {p}% in {h}	Shortfall {range} on {date}	Review options with cost: {options} [open_options]
+TR-02	Settlement forecast net outflow > buffer	—	Expected net settlement {amt} exceeds buffer	Intraday overdraft/penalty	Pre-fund; delay discretionary payments
+TR-03	FX NOP ≥ {u}% of limit	—	NOP {ccy} at {u}%	Loss ≈ {range} for ±{x}% move	Hedging options with cost
+TR-04	Nostro balance exceeds target by > {x}% for {d} days	Idle balance {amt} (cost {c}/day)	—	—	Reduce target to {t}; schedule transfer [propose_transfer]
+TR-05	Forecast interval width > {x}% above normal	—	Forecast uncertainty widened for {horizon}	Planning blind spot	Check data feeds; widen buffers
+TR-06	ATM cash-out probability ≥ {p} within {h}	—	{n} ATMs likely to run out	Service failure	Re-schedule replenishment [propose_schedule]
+8.9 Regulatory & Compliance
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+CO-01	Report due in ≤ {d} days and validation failures open	—	{report} due {date}; {n} validations failing	Late/incorrect filing	Assign fixes; prepare dry run
+CO-02	New/changed directive detected with unmapped obligations	—	Directive {id} changes {n} obligations; {m} unmapped	Compliance gap from {effective_date}	Map obligations; assign policy owners
+CO-03	Control test failure	—	Control {c} failed on {n}/{N} samples	Finding exposure; repeat failure	Remediate; retest plan
+CO-04	Policy–regulation gap detected	—	Policy {p} lacks coverage of {clause}	Non-compliance risk	Draft amendment (owner)
+CO-05	Open issues overdue	—	{n} compliance issues overdue (oldest {d} days)	Escalation, regulator attention	Escalate to {role}
+CO-06	Control pass rate trend ↑	Pass rate {x}% (+{pp})	—	—	Consider reducing test frequency for {controls}
+8.10 Knowledge Intelligence
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+KN-01	Document past review date and high usage	Top-used docs: {list}	{n} high-use documents overdue for review	Staff follow outdated guidance	Assign review to owners
+KN-02	Conflicting versions/policies detected	—	Conflict between {docA} and {docB} on {topic}	Inconsistent decisions	Owner to resolve; mark superseded
+KN-03	Cluster of unanswerable queries	Frequent gaps: {topics}	{n} queries abstained on {topic}	Staff workarounds	Add/update documents
+KN-04	OCR/extraction confidence below threshold rate	—	{pct}% of recent scans below confidence	Wrong extractions	Re-scan; manual check queue
+KN-05	Denied-access query spike	—	Unusual denied queries by {role/dept}	Possible probing	Review with security
+KN-06	Citation accuracy and answerability metrics	Answer accuracy {x}% (n={n})	—	—	Maintain; sample audit
+8.11 Strategic Intelligence / Executive Cockpit
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+ST-01	Top-5 issue list changed vs previous	New top issue: {issue} (impact {amt})	—	—	Review briefing; assign owner
+ST-02	KPI off-track vs plan beyond tolerance	—	{kpi} {pct}% off plan	Strategic target miss {range}	Request recovery plan
+ST-03	Initiative benefits slip	—	{init}: benefits {x}% behind	Return shortfall {amt}	Re-baseline or intervene
+ST-04	Causal chain across ≥ 2 domains	Root flag: {root} → {effects}	—	Combined {amt}	Single owner for root flag
+ST-05	Domain data older than {h}	—	{domain} feeds stale	Briefing incomplete	Mark provisional; fix feed
+ST-06	Target achieved	{kpi} target achieved ({x} vs {t})	—	—	Reset target or reallocate effort
+8.12 Agent-health lens (all agent pages, admin/model-risk)
+Rule	Trigger	Insight	Flag	Risk	Recommendation
+AH-01	Verifier failure rate > {x}% or rising	Verifier pass {x}%	Verifier failures up on {agent}	Unsupported claims could reach users	Inspect failing claim types; roll back prompt {v}
+AH-02	Abstention rate shift > ±{x}%	—	Abstention {up/down} {x}% on {agent}	Over-refusal or over-confidence	Review thresholds on golden set
+AH-03	Citation accuracy < target on sampled outputs	—	Citation accuracy {x}%	Hallucinated policy claims	Tighten retrieval filter; re-index
+AH-04	Tool/connector error rate > {x}%	—	{tool} error rate {x}%	Degraded outputs	Failover; incident
+AH-05	Cost/latency over budget	—	{agent} cost {x}% over budget; p95 {ms}	Token bloat; slow pages	Compact context; cache; cheaper model for classification
+AH-06	Unmapped terms/codes rate ↑ (dictionary gaps)	—	{n} unmapped {codes/terms} this week	Semantic drift; misclassification	Extend data dictionary; review mappings
+AH-07	Handoff constraint-echo failures	—	Constraints dropped in {n} handoffs ({from}→{to})	Wrong scope/time window in outputs	Fix envelope mapping
+AH-08	Proposal rejection rate by approvers > {x}%	—	{agent} proposals rejected {x}%	Wasted review effort; poor quality	Review rationale categories; retrain/prompt fix
+AH-09	Delegation depth/loop guard triggered	—	{n} delegation loops blocked	Runaway cost	Inspect plan templates
+AH-10	New prompt/model version regression on eval	New version improved {metric} +{x}	Regression on {metric} −{x}	Quality drop in production	Hold promotion; investigate
+9. IMPLEMENTATION ORDER
+Audit the existing pages, component library, event infrastructure and any current "insights" widgets. Report reuse vs rebuild.
+Schema + registry + evaluator + store + API (Sections 3 to 4), with maker-checker for rules.
+UI strip and drawer (Section 7) with a mock data adapter, then connect to the store; accessibility and i18n from day one.
+First rule packs: Operations (OPS-01 to OPS-06), Knowledge (KN-01 to KN-03), Scam Defense (SC-01, SC-02, SC-04, SC-05), Agent-health (AH-01 to AH-06). Run in shadow mode against synthetic and replayed data for at least one cycle before activation.
+Remaining domain packs in the order of the milestone plan; cockpit roll-up and causal chaining last.
+Feedback loop, noise budgets, auto-demotion, rule-metrics dashboard.
+10. TESTING AND ACCEPTANCE
+Rule unit tests: each rule has fixtures (fires, does not fire, boundary, stale data, below min volume, persistence, cooldown, recurrence).
+Replay/backtest: run each rule over historical synthetic data; report firing rate, precision against planted events, mean time-to-detect, and items per page per day. Gate: noise budget respected.
+Chain integrity: no Risk without parent; no Recommendation without parent; proposal templates valid.
+Verifier tests: every number in a published item recomputes; forbidden language blocked; degraded template path works when LLM disabled.
+Permission tests: restricted items invisible to unauthorised roles including counts; cross-tenant/department leakage = 0; masked fields respected; SSE stream filtered.
+Performance: panel snapshot p95 < 200 ms; stream latency from trigger to UI p95 < 10 s (excluding LLM phrasing, which is async: show template text first, upgrade in place).
+UX/accessibility: keyboard navigation, screen-reader announcements, colour-independent cues, RTL/script rendering for Ethiopic scripts, mobile layout.
+i18n: every approved template present in all supported languages; back-translation review recorded.
+Resilience: LLM down, tool down, stale feeds, signal bus lag, duplicate events, clock skew.
+Governance: rule changes audited; shadow→active transitions require recorded backtest and approver; kill switch per rule, per domain and global.
+Success metrics (measure, don't assume): acknowledgement rate, "useful" rate, time from trigger to acknowledgement, share of Recommendations converted to approved proposals, reduction in time-to-detect for planted incidents, noise per page per day, rule precision by owner review.
+11. NEVER
+
+Show a Risk without a quantified basis; hide a data-staleness problem; expose restricted cases through counts or placeholders; let the LLM change severity or numbers; execute any action from the panel without maker-checker; fill empty cards with generic advice; present synthetic-data IFRR items without the "SYNTHETIC DATA" label.

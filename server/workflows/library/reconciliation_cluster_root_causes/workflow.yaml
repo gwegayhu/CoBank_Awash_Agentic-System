@@ -1,0 +1,110 @@
+workflow_id: recon.cluster_root_causes
+agent_id: reconciliation
+title: Cluster Systemic Root Causes
+version: 2
+ontology_release_ref: recon@2
+state_schema: contracts.ReconBatchState
+state_keys:
+  - input_ready
+  - proposal
+  - verified
+budgets:
+  max_steps: 20
+  max_seconds: 90
+  max_tokens: 10000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: load_history
+nodes:
+  - id: load_history
+    label: Load Resolved Break History
+    type: tool
+    reads:
+      - input_ready
+    writes:
+      - input_ready
+    ontology:
+      concepts_in:
+        - recon:Resolution
+      concepts_out:
+        - recon:Resolution
+    timeout_s: 30
+  - id: analyse
+    label: Cluster Systemic Root Causes
+    type: rule
+    reads:
+      - input_ready
+    writes:
+      - proposal
+    ontology:
+      concepts_in:
+        - recon:Resolution
+      concepts_out:
+        - recon:RootCauseCluster
+    timeout_s: 30
+  - id: verify
+    label: Verify Proposals & Holdout Metrics
+    type: verifier
+    reads:
+      - proposal
+    writes:
+      - verified
+    ontology:
+      concepts_in:
+        - recon:RootCauseCluster
+      concepts_out:
+        - recon:RootCauseCluster
+    timeout_s: 30
+  - id: human_gate
+    label: Maker-Checker Review
+    type: human_gate
+    reads:
+      - proposal
+    writes:
+      - proposal
+    ontology:
+      concepts_in:
+        - recon:RootCauseCluster
+      concepts_out:
+        - recon:RootCauseCluster
+    timeout_s: 30
+edges:
+  - from: load_history
+    to: analyse
+    kind: normal
+  - from: analyse
+    to: verify
+    kind: normal
+  - from: verify
+    to: human_gate
+    kind: normal
+    when: state.verified
+  - from: verify
+    to: needs_human
+    kind: error
+    when: not state.verified
+  - from: human_gate
+    to: proposal_ready
+    kind: normal
+interrupts:
+  - node: human_gate
+    role: recon_checker
+    sla: P2D
+    on_timeout: escalate_to_head_of_ops
+terminals:
+  - proposal_ready
+  - needs_human
+guards:
+  max_loops:
+    verify: 2
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id
