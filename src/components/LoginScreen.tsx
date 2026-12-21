@@ -52,18 +52,35 @@ export function LoginScreen({ onLogin, loading, error }: LoginScreenProps) {
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-12 bg-[#040633]">
       {/* Left Architectural Hero */}
-      <div className="relative hidden lg:flex lg:col-span-7 flex-col justify-between p-12 overflow-hidden">
+      <div className="relative hidden lg:flex lg:col-span-7 flex-col justify-between p-12 overflow-hidden bg-gradient-to-br from-[#040633] via-[#0B125E] to-[#0A1845]">
+        {/* Ambient blurred sky/tower fill matching Awash Bank tower tones */}
         <img
-          src="/assets/aistudio/image_5750920d.png"
-          alt="Awash Bank headquarters tower at dusk"
-          className="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105"
+          src="/assets/aistudio/image_d4470d6e.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-top scale-110 blur-2xl opacity-45"
         />
-        {/* Awash Bank Branding Color Overlay: Deep Navy (#010066) & Vibrant Orange (#F69139) */}
-        <div className="absolute inset-0 bg-[#010066]/68 mix-blend-color" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#040633]/94 via-[#090C5E]/65 to-[#040633]/48" />
-        <div className="absolute inset-0 bg-gradient-to-tr from-[#010066]/45 via-transparent to-[#F69139]/28" />
+        {/* Crisp full-height Awash Bank headquarters tower on the right */}
+        <div className="absolute inset-y-0 right-0 w-[62%] flex items-center justify-end pointer-events-none">
+          <img
+            src="/assets/aistudio/image_d4470d6e.png"
+            alt="Awash Bank headquarters tower"
+            className="h-full w-auto max-w-full object-contain object-right brightness-95 contrast-105"
+          />
+        </div>
+        {/* Clean edge-blending navy scrims keeping left text legible and tower colors true */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(95deg, #040633 0%, rgba(4,6,51,0.92) 38%, rgba(4,6,51,0.38) 64%, rgba(4,6,51,0.06) 100%)',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#040633]/88 via-transparent to-[#040633]/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-[#010066]/35 via-transparent to-[#F69139]/14 pointer-events-none" />
 
-        <div className="relative z-10 flex items-center justify-end">
+        <div className="relative z-10 flex items-center justify-start">
           <span className="text-xs font-medium text-[#FDB069] tracking-wide">
             Enterprise Banking Intelligence
           </span>

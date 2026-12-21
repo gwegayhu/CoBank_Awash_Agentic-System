@@ -540,12 +540,11 @@ export function ExecutiveCockpitView({ snapshot, onNavigate, onProposalCreated, 
         {/* Bottom-Right Promo Card */}
         <div className="lg:col-span-2 relative rounded-xl overflow-hidden min-h-[190px] flex flex-col justify-end p-4 bg-[#040633] border border-[#1E2478]/60">
           <img
-            src="/assets/aistudio/image_5750920d.png"
+            src="/assets/aistudio/image_d4470d6e.png"
             alt="Awash Bank headquarters"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 bg-[#010066]/60 mix-blend-color" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#040633]/96 via-[#090C5E]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#040633]/95 via-[#090C5E]/58 to-[#040633]/12" />
           <div className="relative z-10">
             <div className="w-8 h-8 rounded-full bg-white p-[2px] mb-2 shadow-sm">
               <img
