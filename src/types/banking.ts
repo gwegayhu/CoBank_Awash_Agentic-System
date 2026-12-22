@@ -16,6 +16,8 @@ export type NavRoute =
   | 'traces'
   | 'ontology'
   | 'reports'
+  | 'infra'
+  | 'appdb'
   | 'admin';
 
 export type UserRole =

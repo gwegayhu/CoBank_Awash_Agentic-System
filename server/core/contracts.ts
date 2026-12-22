@@ -117,10 +117,23 @@ export interface Signal {
     | 'policy.updated'
     | 'atm.risk_cluster'
     | 'payment.return_request_pattern'
-    | 'data_delay';
+    | 'data_delay'
+    | 'infra.incident.opened'
+    | 'infra.incident.updated'
+    | 'infra.incident.resolved'
+    | 'service.degraded'
+    | 'atm.fleet.degraded'
+    | 'pos.terminal.cluster_offline'
+    | 'batch.sla.at_risk'
+    | 'db.health.warning'
+    | 'app.slo.burn'
+    | 'change.high_risk'
+    | 'cyber.incident.suspected'
+    | 'cyber.credential_attack';
   version: number;
   subject: Record<string, string>;
   severity: 'info' | 'low' | 'medium' | 'high' | 'critical';
+  classification?: Classification;
   payload: Record<string, unknown>;
   evidence_ids: string[];
   producer: string;

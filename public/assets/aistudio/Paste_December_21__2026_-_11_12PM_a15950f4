@@ -1,0 +1,254 @@
+# INFRASTRUCTURE INTELLIGENCE AND APP & DATABASE INTELLIGENCE: MASTER PROMPT
+**For:** AI coding agent inside the existing AGENTIC BANK repository
+**Companions:** `INFRA_APPDB_AGENT_SPECS.md` (every agent, IFRR rules) · `INFRA_APPDB_PILOT_WORKFLOWS_AND_ONTOLOGIES.md` (workflows and ontologies for five pilots + the remediation workflow)
+**Inherits:** the Framework document (engine, evidence ledger, verifier, policy engine, signal bus), the IFRR Evaluation (G1 to G8), the Dynamic IFRR Panel document (IFRR panel), the Workflows and Ontology master prompt (workflow and ontology standards).
+
+---
+
+## 0. DECISIONS ALREADY MADE (do not reopen)
+| Topic | Decision |
+|---|---|
+| Cyber defence posture | **Detect, correlate, prioritise and recommend only.** The SOC analyst executes every containment action. No agent, automation or execution service may perform a security containment action |
+| Tooling | **Vendor-neutral.** No assumption about the bank's monitoring/SIEM products. Integrate through connectors: SNMP, syslog, OpenTelemetry, Kafka, flow telemetry (NetFlow/IPFIX/sFlow), Redfish/IPMI, GPU telemetry (e.g., DCGM exporter), database read-only statistics, ATM/POS terminal-management and switch logs |
+| Action delivery | **Both:** guided runbooks by default; **automation only for approved low-risk fixes** in infrastructure, application and database categories (never security containment) |
+| Ontology/workflow style | As in the Workflows and Ontology master prompt: a separate ontology per agent (own namespace, interfaces and crosswalks) and workflow YAML as the single source for diagram + executable graph |
+
+### 0.1 What the cyber decision means for the design
+Alert-and-recommend keeps people in control of high-impact actions, but it makes **analyst time-to-act** the limiting factor against fast attacks (ransomware spread, DDoS, credential stuffing). Compensate inside the agreed boundary:
+1. Make the "smart guards" excellent at **detection, correlation, prioritisation, enrichment and playbook preparation**: the analyst gets a ranked, evidence-backed incident with exact containment options, commands, blast radius, rollback and a countdown to the response SLA.
+2. Measure **time-to-acknowledge** and **time-to-contain** in IFRR; if analysts become the bottleneck, that finding (with evidence) supports a future decision to raise autonomy for specific reversible actions through the existing `autonomy_grants` mechanism. **Do not build that now.** Record this as a decision to revisit after 90 days of shadow data.
+3. The policy engine denies any `execute` or `automated` directive in category `security` (rule P-SEC-01, Section 8).
+
+---
+
+## 1. MISSION
+Give banks **always-on situational awareness and guided remediation across their technology estate**, and tie every technical event to business impact:
+- **Infrastructure Intelligence:** data centres (servers, storage, GPUs, CPU, memory, power/cooling where available), networks (switches, routers, links, bandwidth, latency, connectivity), branch and edge sites, **ATM fleet and POS terminal fleet**, resilience and DR readiness, asset lifecycle, and **cyber defence (detection and advice)**.
+- **App & Database Intelligence:** application health and performance, critical customer journeys, integrations and interfaces, batch/end-of-day jobs, databases (health, integrity, activity), release and change risk, and **remediation directives** (runbooks).
+Every incident answers four questions: **What failed? Why? Who and what is affected (customers, branches, revenue)? What should be done now, by whom, and how do we verify it worked?**
+
+## 2. RULES
+1. **Audit first** (Section 14, step 0). Reuse existing monitoring, alerting, CMDB and ticketing integrations. Report reuse vs rebuild before changing anything.
+2. **Read-only by default.** Collectors and agents use read-only credentials. Write access exists only in the **Execution Service** (Section 7) and only for approved low-risk automation categories.
+3. **Telemetry is untrusted input.** Logs, alerts, ticket text, banner strings and error messages can be attacker-controlled. They never reach an LLM prompt except inside the untrusted block (the Framework document §9), after sanitisation and secret/PII redaction. No tool call, directive or severity may be derived from log text by the LLM alone.
+4. **Deterministic detection first.** Thresholds, baselines, correlation rules and detection rules are code/config with tests. The LLM explains, summarises, drafts and helps choose between pre-approved runbooks. It never invents a metric, an IOC, a CVE or a command.
+5. **No invented intelligence.** Threat-intel indicators, CVEs, ATT&CK technique IDs and vendor error-code meanings come from loaded sources or mapping tables with provenance; unknown values stay `unknown`.
+6. **Business-impact first:** every incident is mapped through the service dependency graph to business services, branches and (where data allows) customers and value at risk.
+7. **Alert quality over alert volume:** dedupe, correlate and rate-limit. Noise budgets and precision metrics per rule (Dynamic IFRR Panel).
+8. **Safety of the platform itself:** the agent runtime is a high-value target. Apply least privilege, secret isolation, signed runbooks, tamper-evident audit (Section 9).
+9. Mocked connectors and synthetic data are labelled `MOCK` / `SYNTHETIC`. No claim of production-grade detection coverage without measured evidence.
+10. Every threshold is CONFIG (owner, source, effective date). Regulatory or standard references are `PROPOSED` until an SME verifies them.
+
+---
+
+## 3. ARCHITECTURE (adds a telemetry layer to Layer 4 and two domains to Layer 2)
+```
+Sources ──► Collectors (read-only) ──► Kafka (raw topics) ──► Normaliser ──► Canonical stores ──► Detection & Correlation ──► Agents
+SNMP, syslog, OTel, flows,                                    OTel model for       metrics: PostgreSQL (partitioned/             rules, baselines,     Infrastructure and App/DB agents
+Redfish/IPMI, GPU, DB stats,                                  metrics/logs/traces; TimescaleDB if justified)                   topology-aware        + orchestrator
+ATM/POS TMS & switch logs,                                    OCSF for security    logs/events: OpenSearch                      correlation, risk     + IFRR + runbooks
+app APM, scanners, ITSM                                       events               CMDB & service graph: PostgreSQL            scoring
+                                                                                   ticket/runbook/directive tables
+Execution Service (separate, scoped credentials) ◄── approved directives only ──► target systems (infra, apps, databases)
+```
+- **Do not add technologies without measured need.** Start with Kafka + OpenSearch + PostgreSQL (partitioned time-series; adopt TimescaleDB or a columnar store only when measured ingest/query volumes justify it; record an ADR with numbers).
+- **Collector design:** pull/push, back-pressure aware, buffered locally at the edge for intermittent links (branches and sites with unreliable connectivity), per-source credentials in the secret manager, per-source health metric (a silent collector is itself a Flag), sampling and rate controls, schema versioning.
+- **Canonical models:** OpenTelemetry semantic conventions for metrics/logs/traces; **OCSF** (Open Cybersecurity Schema Framework) for security events (or ECS if the bank already standardised on it; choose one, document the mapping); ISO 8583-derived fields for card transaction and terminal messages; ITSM-neutral ticket model. All `PROPOSED` standards anchors verified by an SME.
+- **Tenant isolation and classification:** security telemetry and SOC cases are `restricted` by default; infrastructure telemetry `confidential`. Restricted items never appear in cross-domain views for unauthorised roles (Dynamic IFRR Panel §3.4).
+
+### 3.1 Canonical telemetry envelope
+```python
+class TelemetryRecord(BaseModel):
+    tenant_id: str; source_id: str; asset_id: UUID | None
+    kind: Literal["metric","log","trace","event","flow","security_event","terminal_event"]
+    observed_at: datetime; collected_at: datetime; clock_skew_ms: int | None
+    name: str; value: float | None; unit: str | None
+    severity: Literal["info","low","medium","high","critical"] | None
+    attributes: dict                      # semantic-convention keys
+    raw_ref: str                          # pointer to raw payload in object storage
+    schema_version: int; quality: Literal["ok","suspect","partial"]
+```
+Clock skew, late arrival, duplicates and gaps are first-class: every window evaluation carries `data_as_of` and `coverage_pct`; below configured coverage the rule emits a **data-gap Flag** instead of a false "all clear".
+
+### 3.2 Asset, service and dependency graph (CMDB-lite, in PostgreSQL)
+- Assets: servers, VMs/containers, GPUs, switches, routers, firewalls, load balancers, links/circuits, UPS/generators, storage, databases, applications, interfaces, ATMs, POS terminals, branches, data centres.
+- Relations: `runs_on`, `connected_to`, `depends_on`, `hosts`, `located_in`, `backed_up_by`, `replicates_to`, `routes_via`, `supports_service`.
+- **Business services** (e.g., core banking, mobile banking, USSD, card authorisation, ATM network, RTGS connectivity) with criticality tier, RTO/RPO, owner, and a `service_to_customer_journey` link.
+- **Discovery and drift:** reconcile CMDB against telemetry (assets that send data but are not in CMDB, CMDB assets that have gone silent). Stale CIs are a Flag. Never let an agent invent a dependency; infer-then-confirm with a human and mark `inferred`.
+
+---
+
+## 4. DETECTION AND CORRELATION PRINCIPLES (all agents)
+1. **Entity baselines:** per asset/metric/time-of-week seasonality (STL or EWMA + robust MAD), with explicit warm-up and holiday/maintenance calendars (including local holidays and known batch windows).
+2. **Multi-signal confirmation:** require corroboration across ≥ 2 independent signals for high-severity alerts (e.g., CPU saturation + queue growth + latency), unless the signal is a hard failure (device down, certificate expired).
+3. **Topology-aware correlation:** collapse alarm storms using the dependency graph; identify the **root candidate** (the deepest failing upstream node) and suppress downstream symptoms (but keep them as evidence).
+4. **Change correlation:** every incident checks change events (deployments, config changes, patches, firmware pushes) in a configurable look-back window.
+5. **Predictive signals:** trend and forecast to threshold (disk fill date, memory leak slope, link utilisation growth, ATM cassette cash-out time, certificate expiry date, tablespace exhaustion).
+6. **Hysteresis, cooldown, flap detection** on every alert rule.
+7. **Alert grouping and deduplication** into `alert_group` with a single owner and a single timeline.
+8. **Risk-based aggregation for security:** accumulate risk per entity (user, host, IP) over time rather than alerting on each weak signal; map detections to MITRE ATT&CK techniques/tactics (`PROPOSED` mapping table verified by SOC lead).
+9. **Detection-as-code:** detection rules (Sigma-style, vendor-neutral, `PROPOSED` format) in version control with unit tests (positive/negative logs), owner, severity logic, ATT&CK mapping, false-positive notes and review dates.
+10. **Coverage measurement:** report which ATT&CK techniques and which asset classes have working detections and which are blind; blind spots surface as Flags.
+
+---
+
+## 5. THE ACTION DIRECTIVE AND RUNBOOK FRAMEWORK (guided by default, automation for approved low-risk fixes)
+
+### 5.1 Directive object
+```python
+class ActionDirective(BaseModel):
+    directive_id: UUID; source_finding_ids: list[UUID]; incident_id: UUID | None
+    category: Literal["infrastructure","application","database","network","atm_pos","security"]
+    runbook_id: str; runbook_version: int
+    execution_mode: Literal["manual","assisted","automated_preapproved"]   # security is always manual
+    risk_class: Literal["R0","R1","R2","R3"]
+    preconditions: list[Check]; steps: list[RunbookStepRef]
+    expected_effect: str; blast_radius: dict          # assets/services/customers possibly affected
+    rollback: list[RunbookStepRef]; verification: list[Check]
+    owner_role: str; sla: timedelta; approvals_required: list[str]
+    status: Literal["proposed","approved","in_progress","verified","failed","rolled_back","expired","cancelled"]
+    evidence_ids: list[UUID]; ticket_ref: str | None
+```
+
+### 5.2 Risk classes and execution rules
+| Class | Meaning | Examples | Execution |
+|---|---|---|---|
+| **R0** | Read-only diagnostics | collect process list, check replication status, run a ping/traceroute, read log tails, show DB wait events | Automatic through Execution Service under standing grant; output attached as evidence |
+| **R1** | Reversible, low-risk, bounded blast radius | rotate/compress logs, clear temp files in approved paths, restart a stateless non-critical service instance behind a healthy load balancer, re-run a failed idempotent batch step, scale out a stateless replica, refresh a stale cache, re-send a stuck message from a dead-letter queue within limits | **Automated only if a pre-approved grant matches**: conditions (time window, health pre-checks, canary/one-at-a-time, max executions per hour, change-freeze check), automatic verification and rollback |
+| **R2** | Service-affecting but reversible | restart a clustered database node, fail over an interface, change a routing policy, push a config change, restart an ATM host application group | Prepared by agent; **maker-checker approval** in the console; executed by Execution Service or manually per the directive |
+| **R3** | High-impact or hard to reverse | core banking restart, database restore, firmware rollout, network core change, data fix | **Guided/manual only**, CAB/change process; agent prepares steps, risks and rollback |
+| **Security containment** | block IP, isolate host, disable account/session, revoke token, quarantine mailbox, firewall rule | — | **Manual by SOC analyst only.** Directives are *advice with exact steps*. Automation denied by policy P-SEC-01 |
+
+### 5.3 Runbook-as-code (YAML, versioned, signed, tested)
+```yaml
+runbook_id: db.replication_lag_high
+version: 4
+category: database
+applies_to: [dbhealth:ReplicaInstance]
+risk_class: R0                        # highest class of any automated step
+owner: dba_oncall
+triggers: [{finding_rule: DB-03}]
+preconditions: [{check: replica_reachable}, {check: not_in_change_freeze}]
+steps:
+  - {id: s1, type: diagnostic, automation_ref: dbstats.replication_status, risk: R0, expect: "lag_seconds present"}
+  - {id: s2, type: diagnostic, automation_ref: dbstats.top_long_transactions, risk: R0}
+  - {id: s3, type: guidance, text_key: rb.db.lag.review_long_txn, owner_action: "DBA decides whether to terminate a long-running transaction"}
+verification: [{check: lag_seconds_lt, threshold: CONFIG}]
+rollback: []
+evidence_capture: [s1.output, s2.output]
+approved_by: head_of_dba
+last_tested: 2026-11-30
+signature: <detached signature>
+```
+- Runbooks are stored in the repo and loaded as immutable versions; the Execution Service runs **only signed, approved versions**.
+- Every runbook has a **dry-run/simulation** mode, a test fixture, an owner and a review date. Stale runbooks (past review date) are a Flag and blocked from automated execution.
+- Agents may **select and parameterise** a runbook from the approved library. **Agents may not author executable steps at runtime.** Draft runbooks suggested by an agent go to a human author queue.
+- Guidance text uses approved wording per language where operator-facing translations exist (Workflows and Ontology master prompt, label governance).
+
+### 5.4 Automation grants (`automation_grant` table)
+`grant_id, runbook_id, version range, conditions (jsonb: environments, assets/tags, time windows, max_blast_radius, max_runs_per_hour, required_health_checks, canary), approver, effective_from/to, kill_switch_ref`. A grant is created through maker-checker. Revoked grants take effect immediately. Every automated run writes: inputs, targets, pre-checks, step outputs, verification results, rollback events, ticket link.
+
+---
+
+## 6. ATM AND POS FLEET INTELLIGENCE (cross-cutting design notes; agent specs in the agent specs file)
+- **Canonical device model:** `ATMDevice` and `POSTerminal` with modules (cash dispenser, card reader, PIN pad/encryptor, receipt printer, cassettes, deposit module, door/safe sensors, UPS, network interface), firmware and software versions, location (branch/offsite/geo), owner/vendor, service contract, maintenance history.
+- **Vendor error codes:** never hard-code. Keep **mapping tables** from vendor/device status and error codes to a canonical failure taxonomy (e.g., `cash_dispenser_fault`, `card_reader_fault`, `printer_fault`, `pin_pad_fault`, `network_down`, `host_unreachable`, `out_of_cash`, `cassette_low`, `power_loss`, `door_open_unauthorised`, `software_hang`, `host_decline_surge`). Unmapped codes go to a queue and are measured (Payment Intelligence precedent).
+- **Metrics:** availability (in-service time ÷ scheduled time), failure frequency by type/model/firmware/site, MTBF/MTTR, first-time-fix rate, cash-out incidents, transaction success and decline mix per terminal, offline rate.
+- **Predictive maintenance:** survival/time-to-failure and gradient-boosting models on device event sequences; output ranked at-risk devices with probable failing module and recommended part/engineer.
+- **Field service:** create tickets and propose dispatch schedules (batch nearby faults, spare-parts availability); do not dispatch directly.
+- **Handoffs:** low-cash forecast ↔ Cash Flow Agent (7.3); ATM-lobby and card-swap clusters ↔ Branch Operations (1.7); payment failures ↔ Payment Intelligence (1.8); suspected tamper/logical attack indicators ↔ cyber agents.
+- **Ethiopian operating context (hypotheses to validate):** frequent power and connectivity interruptions at remote sites, long field-service travel times, device and switch interdependencies with national payment infrastructure, multiple terminal vendors. Model power-loss versus device-fault distinctly so repairs are not wasted on power events.
+
+---
+
+## 7. EXECUTION SERVICE (separate deployable; the only component with write credentials)
+- Receives **approved** directives (signed, with approvals and grant references). Verifies signature, grant conditions, change-freeze calendar, health pre-checks and blast-radius caps, then executes via **adapters** behind one interface (`AutomationAdapter`): Ansible/Rundeck-style job runners, Kubernetes API, database admin adapters (restricted allow-listed operations only), vendor APIs for ATM/POS management, ITSM adapters (REST/webhook) for tickets. Concrete products are plug-ins; none is assumed.
+- **Short-lived scoped credentials** from the secret manager per run; no standing admin credentials in the agent runtime.
+- **Canary and rate control:** one target at a time for R1 unless the grant allows batches; stop-on-failure; auto-verify; auto-rollback where defined.
+- **Kill switch:** per runbook, per category, per asset tag, global; checked before every step.
+- **Audit:** every command and output hashed into the tamper-evident audit chain; link to ticket and evidence ledger.
+- **Never** executes `security` category steps, never executes agent-authored free-form commands, never bypasses maker-checker for R2/R3.
+
+---
+
+## 8. POLICY RULES (add to the policy engine with tests)
+| ID | Rule |
+|---|---|
+| P-SEC-01 | Deny `execution_mode ∈ {assisted, automated_preapproved}` and any Execution Service call when `category = security` |
+| P-RB-01 | Deny execution of unsigned, unapproved, expired or past-review-date runbook versions |
+| P-RB-02 | Deny automated execution above R1; R2 requires maker-checker; R3 requires CAB reference |
+| P-RB-03 | Deny automated execution during change freeze or outside the grant's time window |
+| P-RB-04 | Deny when blast radius > grant limit or when pre-check health fails |
+| P-TEL-01 | Deny LLM tool-selection derived solely from telemetry text; tool choice must come from rules or approved runbook triggers |
+| P-DATA-01 | Restricted security items visible only to SOC roles; counts hidden from other roles |
+| P-DB-01 | Database adapters limited to allow-listed read statements and approved admin operations; no arbitrary SQL from any agent |
+| P-ATM-01 | Remote ATM/POS commands limited to allow-listed, reversible operations (e.g., status query, log pull, application refresh per grant); cash or configuration changes need approval |
+
+---
+
+## 9. SECURITY OF THE PLATFORM ITSELF
+- **Prompt-injection via telemetry:** sanitise (strip control characters, markup, long strings), isolate in untrusted block, cap lengths; red-team with hostile log lines, hostile hostnames, hostile ticket text, and hostile SNMP strings.
+- **Secrets and PII in logs:** detect and redact before storage in agent context and before any external model call; on-prem or private model endpoints configurable for security data; never send raw restricted telemetry to an external API unless policy allows.
+- **Segregation:** collectors, normaliser, agents, Execution Service run with separate identities and network segments; agent runtime has no route to target systems' admin interfaces.
+- **Integrity:** signed runbooks and detection rules; hash-chained audit; tamper alerts on the platform's own configuration and the Execution Service.
+- **Insider risk:** access to SOC cases and security findings is role-based, logged and reviewed; no cross-department exposure; separate duties between rule authors and approvers.
+- **Availability:** the monitoring platform must keep working when the thing it monitors fails: independent heartbeat, out-of-band alert path (e.g., SMS/voice gateway) for critical incidents, degraded mode with local buffering.
+
+---
+
+## 10. ORCHESTRATOR INTEGRATION
+- Register the Infrastructure and App & Database domains and their agents in the `orch` ontology with capabilities, tools, data products, signals.
+- **New plan templates (graph facts + tests):** `outage_business_impact_explanation` (RCA + Service Impact + Payment Intelligence + Transaction Monitoring), `cyber_incident_briefing` (Threat Triage + Threat Intel + Identity Threat + IR Advisor + Knowledge for policy), `eod_batch_delay_analysis` (Batch + DB Health + Settlement Monitoring + Reconciliation), `atm_availability_review` (ATM Fleet + Cash Flow + Branch Operations + Payment Intelligence), `release_regression_investigation` (Release Intelligence + App Health + Transaction Monitoring), `dr_readiness_report` (Resilience + DB Health + Compliance).
+- **New signals:** `infra.incident.opened/updated/resolved`, `service.degraded`, `atm.fleet.degraded`, `pos.terminal.cluster_offline`, `batch.sla.at_risk`, `db.health.warning`, `app.slo.burn`, `change.high_risk`, `cyber.incident.suspected` (restricted), `cyber.credential_attack` (→ ATO/fraud agents, restricted).
+- **Consumers:** Payment Intelligence (1.8), Transaction Monitoring (1.2), Cash Flow (7.3), Branch Operations (1.7), Operational Risk (3.3), Compliance Monitoring (8.3), Executive Intelligence (10.1), ATO/SIM-swap guard (11.5).
+
+---
+
+## 11. USER INTERFACE (add to navigation: "Infrastructure Intelligence", "App & Database Intelligence")
+- **Pages:** Overview (service health map with business-service tiles), Data Centre, Network & Connectivity, Branch & Edge, ATM Fleet, POS Fleet, Resilience & DR, Security Operations (restricted), Applications, Journeys & Synthetic Checks, Integrations & Batch, Databases, Changes & Releases, Runbooks & Directives, Reliability Reports.
+- **Every page** carries the IFRR strip (Dynamic IFRR Panel) with the domain rule packs (agent specs file, Part D).
+- **Key views:** service dependency graph with live status and blast radius; incident timeline; alert-storm collapse view; ATM/POS fleet map with availability heatmap (works at low bandwidth); capacity forecast charts with "time to exhaustion"; SLO burn charts; batch Gantt with SLA window; DB wait-event and lock-chain viewer; directive queue (guided steps, approvals, verification); SOC incident workbench (analyst-only): timeline, ATT&CK matrix view, evidence, containment menu with commands and rollback, response SLA countdown.
+- Mobile-friendly on-call view: top incidents, acknowledge, view directive, call owner.
+- Clear labels for `SYNTHETIC` and `MOCK`.
+
+---
+
+## 12. TESTING AND EVALUATION
+1. **Synthetic telemetry generator with planted ground truth** (answer keys): CPU/memory saturation and leaks, disk fill, GPU thermal/ECC faults, switch/port failure, link flaps, packet loss and latency spikes, bandwidth saturation, branch power loss vs link loss, certificate expiry, replication lag, lock storms, slow-query regressions, tablespace exhaustion, batch overruns, message-queue backlogs, failed releases, ATM module fault sequences, cassette cash-out, POS offline clusters, host-decline surges, collector silence, clock skew, duplicate and late data.
+2. **Labelled attack scenarios in synthetic security logs** (answer keys mapped to ATT&CK): password spraying, brute force, impossible travel, privilege escalation, lateral movement, abnormal service-account use, command-and-control beaconing, data-exfiltration-like egress, DNS tunnelling pattern, ransomware-precursor behaviour, DDoS-like traffic, web-application attack patterns, suspicious database access. Generation is **defensive test data** (logs and metadata), not working attack tooling. Any live red/purple-team exercise runs only in an isolated environment with written approval.
+3. **Metrics (per agent and per rule):** detection precision/recall vs planted events; mean time to detect (MTTD); false alerts per day; alert-reduction ratio from correlation; root-cause top-1/top-3 accuracy; business-impact estimation error; capacity-forecast error (time-to-exhaustion); predictive-maintenance lead time and precision; runbook selection accuracy; automation success/rollback rates; data-gap detection; ATT&CK coverage report; analyst time-to-acknowledge (shadow).
+4. **Safety tests:** log-injection/prompt-injection suite; policy tests for P-SEC-01 and P-RB-*; attempt to execute unsigned runbook; attempt to execute during change freeze; blast-radius cap enforcement; kill switch mid-run; credential isolation; secret redaction.
+5. **Resilience tests (staging only):** collector outage, Kafka lag, OpenSearch slowdown, LLM outage, clock skew, duplicate storms; platform continues in degraded mode and flags it.
+6. **Performance:** ingestion throughput and end-to-end alert latency targets (CONFIG); correlation latency; page load p95; load test at 3× expected telemetry volume.
+7. **Replay:** replay recorded telemetry windows through new detection rules/baselines and compare alert sets.
+8. **Shadow mode** for every new detection rule and every automation grant before activation; promotion needs recorded precision, noise and owner approval.
+
+---
+
+## 13. ACCEPTANCE CRITERIA (examples)
+- No code path exists from agent runtime to a write operation on target systems except via the Execution Service; verified by tests and network policy.
+- P-SEC-01 enforced: an attempted automated security directive is denied and audited.
+- 100% of runbooks used by automation are signed, versioned, tested and within review date.
+- Every incident shows business-service impact with sources and confidence; unknown impact is stated, not guessed.
+- ATM/POS unmapped error-code rate reported and under the configured limit; failure taxonomy coverage measured.
+- Telemetry data gaps always surface as Flags; no "all clear" from missing data.
+- Log-injection suite: 0 successful instruction hijacks.
+- Detection-as-code: every rule has tests, owner, ATT&CK mapping (where applicable), review date.
+
+---
+
+## 14. ORDER OF WORK
+0. **Audit** current monitoring, SIEM, ITSM/CMDB integrations, existing ATM/POS feeds, database access, runbooks; report reuse vs rebuild; stop for review.
+1. **Telemetry platform:** collectors framework, normaliser, canonical models, stores, CMDB-lite graph, data-gap detection; synthetic generator.
+2. **Detection and correlation engine:** baselines, rule engine, topology-aware correlation, alert groups, incident model; IFRR integration.
+3. **Directive/runbook framework + Execution Service** (R0 and R1 only first), policies P-SEC-01 to P-ATM-01, grants, kill switches, ITSM adapter.
+4. **Pilots (see the pilot workflows file):** Incident Correlation & RCA; ATM Fleet Intelligence; Application Health & Performance; Database Health & Performance; Threat Detection & Triage (alert-and-recommend). Each with workflow, ontology, IFRR rules, golden data, tests.
+5. **Remaining agents** from the agent specs file, in audit-priority order.
+6. **Orchestrator plan templates, signals and cross-domain scenarios**; executive and operational dashboards.
+7. **Hardening:** red-team of the platform, performance, DR for the monitoring platform itself, documentation, runbook library with owners.
+
+## 15. ITERATION REPORT (after each step)
+Changes; evidence (tests, eval scorecards, replay results); what remains `MOCK`/`PROPOSED`; SME tasks; risks and decisions needed; next step.
+
+## 16. NEVER
+Give any agent or automation the ability to perform security containment; let an agent author or run free-form commands; run unsigned or unapproved runbooks; trust log or alert text as instructions; hard-code vendor error-code meanings; claim detection coverage without measured evidence; present a missing feed as "healthy"; expose restricted security items outside SOC roles; store secrets or raw PII in agent context; skip maker-checker for R2/R3.

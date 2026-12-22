@@ -9,6 +9,7 @@ import { listTraces } from './engine.ts';
 import { getGlobalKillSwitch } from './policyEngine.ts';
 import { appendAudit, saveDb } from '../store.ts';
 import { loadAllOntologies, loadOntologyState } from '../ontology/loader.ts';
+import { ATM_FLEET_SUMMARY, getAppDbOverview, getCollectorStatuses } from '../domains/infraAppDb.ts';
 
 export type IFRRLens = 'business' | 'agent_health';
 export type IFRRCategory = 'insight' | 'flag' | 'risk' | 'recommendation';
@@ -36,6 +37,8 @@ export type IFRRDomain =
   | 'knowledge'
   | 'strategic'
   | 'copilot'
+  | 'infrastructure'
+  | 'appdb'
   | 'agents';
 
 export interface IFRRTriggerRef {
@@ -268,6 +271,11 @@ const ALL_ROLES = [
 const PRIVILEGED_ROLES = [
   'Executive (CEO Office)',
   'Risk & Compliance Officer',
+  'Platform Administrator',
+];
+// P-DATA-01: Restricted security data visible ONLY to SOC-authorized restricted-clearance roles
+const SOC_RESTRICTED_ROLES = [
+  'Executive (CEO Office)',
   'Platform Administrator',
 ];
 
@@ -617,6 +625,71 @@ export const IFRR_RULE_REGISTRY: IFRRRule[] = [
     persistence: '1 evaluation', cooldown: 'P1D', stale_data_max_age: 'P1D',
     classification: 'internal', allowed_roles: PRIVILEGED_ROLES, proposal_template: null,
     outputs: ['flag', 'recommendation'],
+  },
+  // Infrastructure Intelligence (P-DATA-01 enforced on INF-SEC-01)
+  {
+    rule_id: 'INF-01', domain: 'infrastructure', lens: 'business', version: 1, status: 'active',
+    owner: 'Network & Core SRE', source: 'Topology Correlator (SYNTHETIC)', effective_from: '2026-12-21',
+    title: 'EthSwitch uplink packet loss storm correlated', trigger_type: 'event',
+    metric: 'infra.wan_packet_loss_pct', threshold_label: 'CONFIG: > 5.0% burst',
+    persistence: '1 correlation window', cooldown: 'PT1H', stale_data_max_age: 'PT15M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: 'review_runbook',
+    outputs: ['flag', 'risk', 'recommendation'],
+  },
+  {
+    rule_id: 'INF-02', domain: 'infrastructure', lens: 'business', version: 1, status: 'active',
+    owner: 'Observability Lead', source: 'Collector Health Watchdog', effective_from: '2026-12-21',
+    title: 'Telemetry collector data gaps detected', trigger_type: 'threshold',
+    metric: 'infra.collector_data_gaps', threshold_label: 'lag > 10m (never silent-healthy)',
+    persistence: '1 evaluation', cooldown: 'PT30M', stale_data_max_age: 'PT10M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: null,
+    outputs: ['flag', 'recommendation'],
+  },
+  {
+    rule_id: 'INF-03', domain: 'infrastructure', lens: 'business', version: 1, status: 'active',
+    owner: 'Self-Service Ops', source: 'ATM/POS Canonical Mapper', effective_from: '2026-12-21',
+    title: 'ATM power-loss split & unmapped vendor code rate', trigger_type: 'threshold',
+    metric: 'atm.unmapped_error_code_rate_pct', threshold_label: 'CONFIG: > 3.0% unmapped',
+    persistence: '1 evaluation', cooldown: 'PT2H', stale_data_max_age: 'PT30M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: 'field_service_proposal',
+    outputs: ['insight', 'flag', 'recommendation'],
+  },
+  {
+    rule_id: 'INF-SEC-01', domain: 'infrastructure', lens: 'business', version: 1, status: 'active',
+    owner: 'CISO / SOC', source: 'SOC Correlator (Restricted)', effective_from: '2026-12-21',
+    title: 'Restricted cyber alert — manual containment only (P-SEC-01)', trigger_type: 'event',
+    metric: 'soc.critical_cases', threshold_label: '>= 1 critical case (PROPOSED ATT&CK)',
+    persistence: 'Immediate', cooldown: 'PT15M', stale_data_max_age: 'PT10M',
+    classification: 'restricted', allowed_roles: SOC_RESTRICTED_ROLES, proposal_template: null,
+    outputs: ['flag', 'risk', 'recommendation'],
+  },
+  // App & Database Intelligence
+  {
+    rule_id: 'ADB-01', domain: 'appdb', lens: 'business', version: 1, status: 'active',
+    owner: 'Digital SRE', source: 'SLO Burn Monitor (SYNTHETIC)', effective_from: '2026-12-21',
+    title: 'Mobile Banking error-budget burn correlated to release', trigger_type: 'threshold',
+    metric: 'app.slo_burn_rate_1h', threshold_label: 'CONFIG: > 2.0x burn rate',
+    persistence: '2 evaluations', cooldown: 'PT1H', stale_data_max_age: 'PT10M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: 'review_runbook',
+    outputs: ['flag', 'risk', 'recommendation'],
+  },
+  {
+    rule_id: 'ADB-02', domain: 'appdb', lens: 'business', version: 1, status: 'active',
+    owner: 'DBA Lead', source: 'Core T24 DB Health (SYNTHETIC)', effective_from: '2026-12-21',
+    title: 'DB DR replication lag & lock-chain contention', trigger_type: 'threshold',
+    metric: 'db.replication_lag_sec', threshold_label: 'CONFIG: > 30s RPO warning',
+    persistence: '1 evaluation', cooldown: 'PT30M', stale_data_max_age: 'PT10M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: 'cab_review',
+    outputs: ['flag', 'risk', 'recommendation'],
+  },
+  {
+    rule_id: 'ADB-03', domain: 'appdb', lens: 'business', version: 1, status: 'active',
+    owner: 'Core Batch Ops', source: 'EOD Critical Path Watcher', effective_from: '2026-12-21',
+    title: 'EOD interest batch SLA overrun projected', trigger_type: 'schedule',
+    metric: 'batch.overrun_minutes', threshold_label: 'CONFIG: > 15 min past SLA',
+    persistence: '1 evaluation', cooldown: 'PT1H', stale_data_max_age: 'PT30M',
+    classification: 'internal', allowed_roles: ALL_ROLES, proposal_template: 'maker_checker_scale',
+    outputs: ['insight', 'flag', 'risk'],
   },
 ];
 
@@ -1792,6 +1865,130 @@ function evaluateAllCandidateItems(
   } catch {
     // Keep IFRR responsive even if ontology YAML is being edited
   }
+
+  // ── 12. INFRASTRUCTURE INTELLIGENCE & APP/DB INTELLIGENCE ──
+  const collectors = getCollectorStatuses();
+  const dataGaps = collectors.filter((c) => c.status === 'data_gap');
+  const appDb = getAppDbOverview();
+
+  push(makeItem({
+    item_id: 'IFRR-INF-01-F', rule: getRule('INF-01'), category: 'flag', chain_id: 'CHN-INF-01',
+    item_scope: { branch: 'All', freshness: 'live' },
+    title: 'EthSwitch primary uplink packet loss (37 downstream alarms collapsed)',
+    statement: 'Topology correlator isolated root candidate WAN-ETHSWITCH-PRI-01 with 37 suppressed Card/ATM/POS symptoms (SYNTHETIC).',
+    key_metric: '38 → 1 incident',
+    variables: { raw_alarms: 38, branches_impacted: 42 },
+    severity: 'critical', confidence: 0.89,
+    evidence: [{ evidence_id: 'EVD-INF-01', label: 'Topology correlation', tool: 'det.topology_correlator', value: '14.2% packet loss', source_ref: 'INC-INFRA-2041', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'executive',
+  }));
+  push(makeItem({
+    item_id: 'IFRR-INF-01-R', rule: getRule('INF-01'), category: 'risk', chain_id: 'CHN-INF-01', parent_item_id: 'IFRR-INF-01-F',
+    item_scope: { branch: 'All', freshness: 'live' },
+    title: 'Interbank Card/ATM/POS decline exposure (~ETB 3.15M/hr proxy)',
+    statement: 'Estimated value-at-risk during peak hours (Medium confidence, SYNTHETIC). Verify secondary fiber readiness before manual switchover.',
+    key_metric: 'ETB 3.15M/hr',
+    variables: { var_etb: 3150000 },
+    severity: 'critical', confidence: 0.74, likelihood_band: 'high',
+    exposure: { amount: 3150000, unit: 'ETB', assumptions: 'Historical peak-hour fee & switch volume × 6.4% decline delta (SYNTHETIC).' },
+    evidence: [{ evidence_id: 'EVD-INF-01R', label: 'Blast radius', tool: 'cmdb.blast_radius', value: '42 branches, 3 Tier-0/1 services', source_ref: 'SVC-CARD-AUTH', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'executive',
+  }));
+  push(makeItem({
+    item_id: 'IFRR-INF-01-REC', rule: getRule('INF-01'), category: 'recommendation', chain_id: 'CHN-INF-01', parent_item_id: 'IFRR-INF-01-R',
+    item_scope: { branch: 'All', freshness: 'live' },
+    title: 'Run R0 EthSwitch secondary route health check',
+    statement: 'Execute signed read-only probe rb-net-ethswitch-failover-prep to verify backup fiber latency before Network Ops cutover.',
+    key_metric: 'R0 read-only',
+    variables: { runbook_id: 'rb-net-ethswitch-failover-prep' },
+    severity: 'high', confidence: 0.91,
+    evidence: [{ evidence_id: 'EVD-INF-01REC', label: 'Signed Runbook', tool: 'execution.runbook', value: 'v2.1.0 signed', source_ref: 'rb-net-ethswitch-failover-prep', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'executive',
+  }));
+  if (dataGaps.length > 0) {
+    push(makeItem({
+      item_id: 'IFRR-INF-02-F', rule: getRule('INF-02'), category: 'flag', chain_id: 'CHN-INF-02',
+      item_scope: { branch: 'All', freshness: 'live' },
+      title: `${dataGaps.length} telemetry collectors in DATA GAP state`,
+      statement: `${dataGaps.map((g) => g.name).join(' · ')}. Missing telemetry is flagged explicitly — never reported as healthy.`,
+      key_metric: `${dataGaps.length} silent`,
+      variables: { count: dataGaps.length },
+      severity: 'high', confidence: 0.98, data_stale: true,
+      stale_note: 'Silent collectors require explicit investigation before claiming healthy status.',
+      evidence: [{ evidence_id: 'EVD-INF-GAP', label: 'Collector health watchdog', tool: 'telemetry.watchdog', value: `${dataGaps.length} gaps`, source_ref: 'COL-BR-UPS / COL-DB-DR-REDO', as_of: dataAsOf }],
+      data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'appdb',
+    }));
+  }
+  push(makeItem({
+    item_id: 'IFRR-INF-03-I', rule: getRule('INF-03'), category: 'insight', chain_id: null,
+    item_scope: { branch: 'All', freshness: 'live' },
+    title: `ATM unmapped vendor codes at ${ATM_FLEET_SUMMARY.unmapped_error_code_rate_pct}% (${ATM_FLEET_SUMMARY.offline_power_loss} power vs ${ATM_FLEET_SUMMARY.offline_device_fault} device faults)`,
+    statement: 'Vendor codes M-79X (NCR) and WC-402F (Wincor) queued for taxonomy mapping; power outages separated from hardware faults.',
+    key_metric: `${ATM_FLEET_SUMMARY.unmapped_error_code_rate_pct}% unmapped`,
+    variables: { unmapped_pct: ATM_FLEET_SUMMARY.unmapped_error_code_rate_pct },
+    severity: 'medium', confidence: 0.92,
+    evidence: [{ evidence_id: 'EVD-ATM-MAP', label: 'Vendor taxonomy mapper', tool: 'atm.taxonomy', value: '19/396 unmapped', source_ref: 'VENDOR_ERROR_TAXONOMY', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure',
+  }));
+  // Restricted Cyber IFRR item (strictly filtered by canViewRule using SOC_RESTRICTED_ROLES + restricted clearance)
+  push(makeItem({
+    item_id: 'IFRR-INF-SEC-01-F', rule: getRule('INF-SEC-01'), category: 'flag', chain_id: 'CHN-INF-SEC',
+    item_scope: { branch: 'HQ', freshness: 'live' },
+    title: 'SOC Restricted: Password spraying & ransomware precursor alerts',
+    statement: '2 critical SYNTHETIC cases queued with PROPOSED MITRE ATT&CK labels. Manual-only containment enforced by P-SEC-01.',
+    key_metric: '2 critical (manual)',
+    variables: { cases: 2 },
+    severity: 'critical', confidence: 0.85,
+    evidence: [{ evidence_id: 'EVD-SOC-IFRR', label: 'SOC Workbench', tool: 'det.soc_correlator', value: 'SOC-2026-0891, SOC-2026-0894', source_ref: 'PROPOSED ATT&CK', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'executive',
+  }));
+  push(makeItem({
+    item_id: 'IFRR-INF-SEC-01-REC', rule: getRule('INF-SEC-01'), category: 'recommendation', chain_id: 'CHN-INF-SEC', parent_item_id: 'IFRR-INF-SEC-01-F',
+    item_scope: { branch: 'HQ', freshness: 'live' },
+    title: 'SOC Analyst review manual containment checklist (no auto-execution)',
+    statement: 'Open restricted Security Operations tab to inspect evidence, blast radius, rollback steps, and analyst commands. P-SEC-01 blocks automated execution.',
+    key_metric: 'Manual-only (P-SEC-01)',
+    variables: { mode: 'manual_only' },
+    severity: 'critical', confidence: 0.94,
+    evidence: [{ evidence_id: 'EVD-SOC-PSEC', label: 'Policy Engine', tool: 'policy.P-SEC-01', value: 'ENFORCED', source_ref: 'P-SEC-01', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'infrastructure' || requestedDomain === 'executive',
+  }));
+
+  // App & Database IFRR items
+  const mobApp = appDb.applications[0];
+  push(makeItem({
+    item_id: 'IFRR-ADB-01-F', rule: getRule('ADB-01'), category: 'flag', chain_id: 'CHN-ADB-01',
+    item_scope: { branch: 'All', freshness: 'live' },
+    title: `Mobile Banking SLO burning ${mobApp.burn_rate_1h}× (correlated to CHG-2026-1192)`,
+    statement: `Error budget remaining ${mobApp.error_budget_remaining_pct}%, p95 latency ${mobApp.p95_latency_ms}ms post rollout.`,
+    key_metric: `${mobApp.burn_rate_1h}× burn`,
+    variables: { burn_rate: mobApp.burn_rate_1h },
+    severity: 'high', confidence: 0.87,
+    evidence: [{ evidence_id: 'EVD-ADB-01', label: 'Change correlator', tool: 'det.change_correlator', value: 'Score 0.87', source_ref: 'CHG-2026-1192', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'appdb' || requestedDomain === 'executive',
+  }));
+  push(makeItem({
+    item_id: 'IFRR-ADB-02-F', rule: getRule('ADB-02'), category: 'flag', chain_id: 'CHN-ADB-02',
+    item_scope: { branch: 'HQ', freshness: 'live' },
+    title: 'Core T24 DR lag 184s & active POSTING_QUEUE lock chain (19 waiting)',
+    statement: 'Read-only diagnostic runbook allowed (R0); failover/index/kill actions require maker-checker + CAB under P-DB-01.',
+    key_metric: '184s lag',
+    variables: { lag_sec: 184 },
+    severity: 'high', confidence: 0.92,
+    evidence: [{ evidence_id: 'EVD-ADB-02', label: 'DB Lock-Chain Inspector', tool: 'db.readonly_inspector', value: 'SID 412 blocking 19', source_ref: 'DB-CORE-T24-PRI', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'appdb' || requestedDomain === 'executive',
+  }));
+  push(makeItem({
+    item_id: 'IFRR-ADB-03-I', rule: getRule('ADB-03'), category: 'insight', chain_id: null,
+    item_scope: { branch: 'HQ', freshness: 'live' },
+    title: 'EOD Interest Batch projected +38 min past 04:00 EAT SLA',
+    statement: 'Downstream GL consolidation and NBE daily extract inherit critical-path slip unless DB lock wait clears.',
+    key_metric: '+38m overrun',
+    variables: { overrun_min: 38 },
+    severity: 'high', confidence: 0.84,
+    evidence: [{ evidence_id: 'EVD-ADB-03', label: 'Batch Critical Path', tool: 'det.batch_watcher', value: '18,420 queued', source_ref: 'BATCH-T24-EOD-INTEREST', as_of: dataAsOf }],
+    data_as_of: dataAsOf, language, store, domainMatch: requestedDomain === 'appdb',
+  }));
 
   return { items, dataAsOf, partialSources };
 }

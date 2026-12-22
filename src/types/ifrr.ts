@@ -24,6 +24,8 @@ export type IFRRDomain =
   | 'knowledge'
   | 'strategic'
   | 'copilot'
+  | 'infrastructure'
+  | 'appdb'
   | 'agents';
 
 export interface IFRRTriggerRef {

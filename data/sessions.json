@@ -33,5 +33,20 @@
     "role": "Executive (CEO Office)",
     "createdAt": 1797854072156,
     "expiresAt": 1797940472156
+  },
+  "7f92e190d5e5488fa118dd58c3351481725a5b989a33fcabfc6a1e841a660b2c": {
+    "role": "Operations Officer",
+    "createdAt": 1797884454190,
+    "expiresAt": 1797970854190
+  },
+  "64cd6c100e30fc292ac5ce222b1aac0c179a2b9b3ec086836907c4cb46f0ccf2": {
+    "role": "Risk & Compliance Officer",
+    "createdAt": 1797884454217,
+    "expiresAt": 1797970854217
+  },
+  "2c1b46af32c60109032ef839177386b90f26cf299954913ed4c5e8c11e95bacc": {
+    "role": "Executive (CEO Office)",
+    "createdAt": 1797884454261,
+    "expiresAt": 1797970854261
   }
 }

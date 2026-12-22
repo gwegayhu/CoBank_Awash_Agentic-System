@@ -85,6 +85,67 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplateDef[] = [
       { step_id: 's5', goal: 'Synthesize executive narrative with evidence claims', tool: 'model.synthesize', depends_on: ['s1', 's2', 's3', 's4'], expected_evidence: 'Verified AgentOutput' },
     ],
   },
+  {
+    id: 'outage_business_impact_explanation',
+    label: 'Outage Business Impact Explanation',
+    description: 'Topology-aware root cause, suppressed downstream alarm summary, affected branches/journeys, and executive blast-radius briefing.',
+    steps: [
+      { step_id: 's1', goal: 'Inspect active infrastructure incident & topology signals', tool: 'signal.list_active', depends_on: [], expected_evidence: 'Correlated infra signals' },
+      { step_id: 's2', goal: 'Query affected business service KPIs & transaction flow', tool: 'query.executive_snapshot', depends_on: [], expected_evidence: 'Service & value-at-risk snapshot' },
+      { step_id: 's3', goal: 'Retrieve incident escalation & DR SOPs', tool: 'rag.search_docs', depends_on: [], expected_evidence: 'In-force SOPs' },
+      { step_id: 's4', goal: 'Synthesize evidence-linked business impact & next steps', tool: 'model.synthesize', depends_on: ['s1', 's2', 's3'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
+  {
+    id: 'cyber_incident_briefing',
+    label: 'Cyber Incident Briefing (SOC Restricted)',
+    description: 'Alert-and-recommend SOC briefing with PROPOSED ATT&CK mapping, blast radius, and manual containment checklist (P-SEC-01 enforced).',
+    steps: [
+      { step_id: 's1', goal: 'Read restricted cyber signals (P-DATA-01 clearance enforced)', tool: 'signal.list_active', depends_on: [], expected_evidence: 'Authorized security signals' },
+      { step_id: 's2', goal: 'Check security governance policy (manual-only P-SEC-01)', tool: 'aml.check_guidance', depends_on: [], expected_evidence: 'Restricted security SOP' },
+      { step_id: 's3', goal: 'Synthesize analyst briefing & manual containment options only', tool: 'model.synthesize', depends_on: ['s1', 's2'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
+  {
+    id: 'eod_batch_delay_analysis',
+    label: 'EOD Batch Delay Analysis',
+    description: 'End-of-day batch critical path, SLA overrun risk, DB lock-chain evidence, and reconciliation handoff forecast.',
+    steps: [
+      { step_id: 's1', goal: 'Inspect batch SLA & database warning signals', tool: 'signal.list_active', depends_on: [], expected_evidence: 'Batch & DB signals' },
+      { step_id: 's2', goal: 'Check open reconciliation dependencies', tool: 'query.open_exceptions', depends_on: [], expected_evidence: 'Recon queue dependencies' },
+      { step_id: 's3', goal: 'Draft EOD critical-path briefing & escalation note', tool: 'model.synthesize', depends_on: ['s1', 's2'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
+  {
+    id: 'atm_availability_review',
+    label: 'ATM & POS Availability Review',
+    description: 'Power-loss vs device-fault decomposition, vendor error taxonomy coverage, predictive maintenance ranking, and field-service proposals.',
+    steps: [
+      { step_id: 's1', goal: 'Inspect ATM and POS cluster degradation signals', tool: 'signal.list_active', depends_on: [], expected_evidence: 'Fleet cluster signals' },
+      { step_id: 's2', goal: 'Check operational SLA policy guidance', tool: 'rag.search_docs', depends_on: [], expected_evidence: 'Branch/ATM SLA standards' },
+      { step_id: 's3', goal: 'Synthesize regional fleet review & proposed maintenance tickets', tool: 'model.synthesize', depends_on: ['s1', 's2'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
+  {
+    id: 'release_regression_investigation',
+    label: 'Release Regression Investigation',
+    description: 'Correlates SLO burn spikes and error rates against recent change tickets, recommends rollback runbook review.',
+    steps: [
+      { step_id: 's1', goal: 'Inspect app SLO burn & high-risk change signals', tool: 'signal.list_active', depends_on: [], expected_evidence: 'SLO & change signals' },
+      { step_id: 's2', goal: 'Retrieve release & change-freeze policies', tool: 'rag.search_docs', depends_on: [], expected_evidence: 'Change management policy' },
+      { step_id: 's3', goal: 'Synthesize regression timeline & rollback recommendation', tool: 'model.synthesize', depends_on: ['s1', 's2'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
+  {
+    id: 'dr_readiness_report',
+    label: 'DR Readiness Report',
+    description: 'Replication lag vs RPO, RTO drill currency, backup immutability verification, and failover gap assessment.',
+    steps: [
+      { step_id: 's1', goal: 'Inspect DB replication lag & infra degradation signals', tool: 'signal.list_active', depends_on: [], expected_evidence: 'DR/DB health signals' },
+      { step_id: 's2', goal: 'Retrieve banking resilience & NBE continuity standards', tool: 'rag.search_docs', depends_on: [], expected_evidence: 'Continuity directives' },
+      { step_id: 's3', goal: 'Synthesize DR readiness scorecard & gap actions', tool: 'model.synthesize', depends_on: ['s1', 's2'], expected_evidence: 'Verified AgentOutput' },
+    ],
+  },
 ];
 
 const traceBuffer: ExecutionTrace[] = [];

@@ -19,6 +19,8 @@ import {
   ClipboardCheck,
   Network,
   HelpCircle,
+  Server,
+  Database,
 } from 'lucide-react';
 import type { AuthUser, NavRoute, PlatformSnapshot, UserRole } from './types/banking';
 import { apiFetch, setApiToken, setUnauthorizedHandler } from './lib/api';
@@ -42,10 +44,14 @@ import { AdminView } from './components/views/AdminView';
 import { ScamDefenseView } from './components/views/ScamDefenseView';
 import { TracesEvalsView } from './components/views/TracesEvalsView';
 import { OntologyWorkflowView } from './components/views/OntologyWorkflowView';
+import { InfraIntelligenceView } from './components/views/InfraIntelligenceView';
+import { AppDbIntelligenceView } from './components/views/AppDbIntelligenceView';
 
 const NAV_PRIMARY: NavItemConfig[] = [
   { id: 'executive', route: 'executive', label: 'Executive Cockpit', icon: Home },
   { id: 'operations', route: 'operations', label: 'Operations Intelligence', icon: Cog },
+  { id: 'infra', route: 'infra', label: 'Infrastructure Intelligence', icon: Server },
+  { id: 'appdb', route: 'appdb', label: 'App & Database Intelligence', icon: Database },
   { id: 'financial', route: 'financial', label: 'Financial Intelligence', icon: LineChart },
   { id: 'risk', route: 'risk', label: 'Risk Intelligence', icon: Shield },
   { id: 'fraud', route: 'fraud', label: 'Fraud & Financial Crime', icon: ShieldAlert },
@@ -253,6 +259,18 @@ export default function App() {
             snapshot={snapshot}
             onExceptionsChange={(exceptions) => setSnapshot((s) => (s ? { ...s, exceptions } : s))}
             onAuditRefresh={refreshBootstrap}
+          />
+        )}
+        {route === 'infra' && (
+          <InfraIntelligenceView
+            onAuditRefresh={refreshBootstrap}
+            onToast={showToast}
+          />
+        )}
+        {route === 'appdb' && (
+          <AppDbIntelligenceView
+            onAuditRefresh={refreshBootstrap}
+            onToast={showToast}
           />
         )}
         {route === 'financial' && <FinancialView snapshot={snapshot} />}

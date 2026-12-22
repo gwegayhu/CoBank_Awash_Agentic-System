@@ -20,13 +20,34 @@ import {
 } from './server/knowledge/vectorStore.ts';
 import { listTraces, runOrchestratedExecution, WORKFLOW_TEMPLATES } from './server/core/engine.ts';
 import {
+  canAccessRestrictedSecurity,
   getGlobalKillSwitch,
+  getUserClearance,
   listAutonomyGrants,
   setAgentKillSwitch,
   setGlobalKillSwitch,
   updateAutonomyLevel,
   verifyMakerChecker,
 } from './server/core/policyEngine.ts';
+import {
+  acknowledgeIncident,
+  getAppDbOverview,
+  getInfraOverview,
+  getSocWorkbenchData,
+} from './server/domains/infraAppDb.ts';
+import {
+  approveDirective,
+  createAutomationGrant,
+  dryRunDirective,
+  executeDirective,
+  getExecutionControls,
+  listAutomationGrants,
+  listDirectives,
+  listRunbooks,
+  revokeAutomationGrant,
+  runSafetyAndDetectionEvalSuite,
+  updateExecutionControls,
+} from './server/domains/executionService.ts';
 import { listSignals } from './server/core/signalBus.ts';
 import { runGoldenReconciliation } from './server/domains/reconEngine.ts';
 import {
@@ -436,8 +457,8 @@ app.get('/api/framework/traces', requireAuth, (_req, res) => {
   res.json({ traces: listTraces(40), templates: WORKFLOW_TEMPLATES });
 });
 
-app.get('/api/framework/signals', requireAuth, (_req, res) => {
-  res.json({ signals: listSignals(40) });
+app.get('/api/framework/signals', requireAuth, (req: AuthedRequest, res) => {
+  res.json({ signals: listSignals(40, getUserClearance(req.user!.role)) });
 });
 
 app.get('/api/framework/governance', requireAuth, (_req, res) => {
@@ -1685,7 +1706,7 @@ app.post('/api/admin/connectors/:id/sync', requireAuth, (req: AuthedRequest, res
 const IFRR_DOMAINS: readonly IFRRDomain[] = [
   'executive', 'operations', 'financial', 'risk', 'fraud', 'scam',
   'customer', 'credit', 'treasury', 'regulatory', 'knowledge', 'strategic',
-  'copilot', 'agents',
+  'copilot', 'infrastructure', 'appdb', 'agents',
 ];
 const refreshRateMap = new Map<string, number>();
 
@@ -2318,6 +2339,182 @@ app.patch('/api/v1/workflows/:agentId/nodes/:nodeId', requireAuth, (req: AuthedR
   });
   saveDb(db);
   res.json({ ok: true, spec: result.spec, mermaid: result.mermaid, issues: result.issues, auditLogs: db.auditLogs });
+});
+
+// ---- Infrastructure Intelligence, App & Database Intelligence, SOC (P-DATA-01) & Execution Service ----
+
+app.get('/api/infra/overview', requireAuth, (req: AuthedRequest, res) => {
+  // NEVER leak restricted SOC cases or counts in this response (P-DATA-01)
+  res.json({
+    ...getInfraOverview(),
+    soc_authorized: canAccessRestrictedSecurity(req.user!.role),
+  });
+});
+
+app.get('/api/infra/assets', requireAuth, (_req: AuthedRequest, res) => {
+  const overview = getInfraOverview();
+  res.json({ assets: overview.assets, relations: overview.relations, cmdb_drift: overview.cmdb_drift });
+});
+
+app.get('/api/infra/atm-pos', requireAuth, (_req: AuthedRequest, res) => {
+  const overview = getInfraOverview();
+  res.json({
+    atm_fleet: overview.atm_fleet,
+    pos_fleet: overview.pos_fleet,
+    vendor_error_taxonomy: overview.vendor_error_taxonomy,
+  });
+});
+
+app.post('/api/infra/incidents/:id/ack', requireAuth, (req: AuthedRequest, res) => {
+  const incId = String(req.params.id ?? '').slice(0, 64);
+  const inc = acknowledgeIncident(incId, req.user!.name);
+  if (!inc) {
+    res.status(404).json({ error: 'Incident not found.' });
+    return;
+  }
+  const db = loadDb();
+  appendAudit(db, {
+    actor: req.user!.name,
+    role: req.user!.role,
+    action: 'INFRA_INCIDENT_ACKNOWLEDGED',
+    domain: 'Infrastructure Intelligence',
+    target: inc.incident_id,
+    outcome: 'Success',
+    detail: `Acknowledged ${inc.title} (root CI: ${inc.root_ci}).`,
+  });
+  saveDb(db);
+  res.json({ incident: inc, auditLogs: db.auditLogs });
+});
+
+app.get('/api/soc/workbench', requireAuth, (req: AuthedRequest, res) => {
+  // Strict P-DATA-01 restricted-security isolation — zero leakage to non-SOC roles
+  if (!canAccessRestrictedSecurity(req.user!.role)) {
+    const db = loadDb();
+    appendAudit(db, {
+      actor: req.user!.name,
+      role: req.user!.role,
+      action: 'SOC_ACCESS_DENIED_P_DATA_01',
+      domain: 'Security Operations',
+      target: '/api/soc/workbench',
+      outcome: 'Denied',
+      detail: `Blocked restricted security workbench access for role '${req.user!.role}' (requires restricted clearance).`,
+    });
+    saveDb(db);
+    res.status(403).json({
+      error: 'DENIED_BY_P_DATA_01: Restricted security telemetry requires SOC-authorized clearance.',
+    });
+    return;
+  }
+  res.json(getSocWorkbenchData());
+});
+
+app.get('/api/appdb/overview', requireAuth, (_req: AuthedRequest, res) => {
+  res.json(getAppDbOverview());
+});
+
+app.get('/api/directives', requireAuth, (_req: AuthedRequest, res) => {
+  res.json({
+    runbooks: listRunbooks(),
+    directives: listDirectives(),
+    controls: getExecutionControls(),
+    grants: listAutomationGrants(),
+  });
+});
+
+app.post('/api/directives/:id/approve', requireAuth, (req: AuthedRequest, res) => {
+  const result = approveDirective(String(req.params.id ?? '').slice(0, 64), req.user!);
+  if (!result.ok) {
+    res.status(result.error?.includes('P_SEC_01') ? 403 : 400).json({ error: result.error, directive: result.directive });
+    return;
+  }
+  res.json({ directive: result.directive });
+});
+
+app.post('/api/directives/:id/dry-run', requireAuth, (req: AuthedRequest, res) => {
+  const result = dryRunDirective(String(req.params.id ?? '').slice(0, 64), req.user!);
+  if (!result.ok) {
+    res.status(403).json({ error: result.error, directive: result.directive });
+    return;
+  }
+  res.json({ directive: result.directive });
+});
+
+app.post('/api/directives/:id/execute', requireAuth, (req: AuthedRequest, res) => {
+  const result = executeDirective(String(req.params.id ?? '').slice(0, 64), req.user!);
+  if (!result.ok) {
+    res.status(403).json({ error: result.error, directive: result.directive });
+    return;
+  }
+  res.json({ directive: result.directive });
+});
+
+app.get('/api/execution/grants', requireAuth, (_req: AuthedRequest, res) => {
+  res.json({ grants: listAutomationGrants() });
+});
+
+const createGrantSchema = z.object({
+  runbook_id: z.string().min(2).max(80),
+  scope_pattern: z.string().min(1).max(80),
+  max_runs_per_hour: z.number().int().min(1).max(30),
+  canary_pct: z.number().int().min(5).max(100),
+  expires_at: z.string().min(8).max(32),
+  conditions: z.string().min(3).max(200),
+});
+
+app.post('/api/execution/grants', requireAuth, (req: AuthedRequest, res) => {
+  if (!canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: 'Only Executive or Platform Administrator roles can issue automation grants.' });
+    return;
+  }
+  const parsed = createGrantSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+    return;
+  }
+  const result = createAutomationGrant(parsed.data, req.user!);
+  if (!result.ok) {
+    res.status(403).json({ error: result.error });
+    return;
+  }
+  res.status(201).json({ grant: result.grant, grants: listAutomationGrants() });
+});
+
+app.patch('/api/execution/grants/:id/revoke', requireAuth, (req: AuthedRequest, res) => {
+  if (!canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: 'Only Executive or Platform Administrator roles can revoke automation grants.' });
+    return;
+  }
+  const grant = revokeAutomationGrant(String(req.params.id ?? '').slice(0, 64), req.user!);
+  if (!grant) {
+    res.status(404).json({ error: 'Grant not found.' });
+    return;
+  }
+  res.json({ grant, grants: listAutomationGrants() });
+});
+
+const controlsSchema = z.object({
+  global_kill_switch: z.boolean().optional(),
+  change_freeze: z.boolean().optional(),
+  category_kill_switch: z.object({ category: z.string().min(2).max(32), halted: z.boolean() }).optional(),
+  runbook_kill_switch: z.object({ runbook_id: z.string().min(2).max(80), halted: z.boolean() }).optional(),
+});
+
+app.post('/api/execution/controls', requireAuth, (req: AuthedRequest, res) => {
+  if (!canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: 'Only Executive or Platform Administrator roles can change kill switches or change freezes.' });
+    return;
+  }
+  const parsed = controlsSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+    return;
+  }
+  const controls = updateExecutionControls(parsed.data, req.user!);
+  res.json({ controls });
+});
+
+app.post('/api/infra-eval/run', requireAuth, (_req: AuthedRequest, res) => {
+  res.json(runSafetyAndDetectionEvalSuite());
 });
 
 async function start() {
