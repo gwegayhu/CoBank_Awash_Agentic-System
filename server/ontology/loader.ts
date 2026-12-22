@@ -23,8 +23,23 @@ const CROSSWALKS_DIR = path.join(ONT_ROOT, 'crosswalks');
 const PRIMITIVES_FILE = path.join(ONT_ROOT, 'primitives', 'datatypes.yaml');
 const STATE_FILE = path.resolve(process.cwd(), 'data', 'ontology-state.json');
 
-export const PILOT_NAMESPACES = ['orch', 'recon', 'scamintake', 'credit', 'liquidity', 'knowledge'] as const;
+export const PILOT_NAMESPACES = [
+  'orch',
+  'recon',
+  'scamintake',
+  'credit',
+  'liquidity',
+  'knowledge',
+  'rca',
+  'atm',
+  'threat',
+  'apphealth',
+  'dbhealth',
+  'remediation',
+] as const;
 export type PilotNamespace = (typeof PILOT_NAMESPACES)[number];
+export const RESTRICTED_NAMESPACES = new Set<string>(['threat']);
+export const RESTRICTED_WORKFLOW_IDS = new Set<string>(['threat.triage_stream', 'threat']);
 
 let cachedOntologies: Map<string, LoadedOntology> | null = null;
 let cachedCrosswalks: OntCrosswalkEntry[] | null = null;

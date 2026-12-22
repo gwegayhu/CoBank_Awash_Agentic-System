@@ -1,0 +1,302 @@
+namespace: threat
+labels:
+  - concept: SecurityEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Security Event
+    review_status: approved
+  - concept: Entity
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Entity
+    review_status: approved
+  - concept: UserAccount
+    lang: en
+    script: Latn
+    label_type: pref
+    text: User Account
+    review_status: approved
+  - concept: ServiceAccount
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Service Account
+    review_status: approved
+  - concept: Host
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Host
+    review_status: approved
+  - concept: IPAddress
+    lang: en
+    script: Latn
+    label_type: pref
+    text: IPAddress
+    review_status: approved
+  - concept: Domain
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Domain
+    review_status: approved
+  - concept: Application
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Application
+    review_status: approved
+  - concept: DatabaseAccount
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Database Account
+    review_status: approved
+  - concept: DetectionRule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Detection Rule
+    review_status: approved
+  - concept: Detection
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Detection
+    review_status: approved
+  - concept: EntityBaseline
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Entity Baseline
+    review_status: approved
+  - concept: RiskScore
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Risk Score
+    review_status: approved
+  - concept: Incident
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Incident
+    review_status: approved
+  - concept: AttackTactic
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Attack Tactic
+    review_status: approved
+  - concept: AttackTechnique
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Attack Technique
+    review_status: approved
+  - concept: T1110_003
+    lang: en
+    script: Latn
+    label_type: pref
+    text: T1110 003
+    review_status: approved
+  - concept: T1071_001
+    lang: en
+    script: Latn
+    label_type: pref
+    text: T1071 001
+    review_status: approved
+  - concept: T1005
+    lang: en
+    script: Latn
+    label_type: pref
+    text: T1005
+    review_status: approved
+  - concept: T1190
+    lang: en
+    script: Latn
+    label_type: pref
+    text: T1190
+    review_status: approved
+  - concept: KillChainStage
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Kill Chain Stage
+    review_status: approved
+  - concept: Indicator
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Indicator
+    review_status: approved
+  - concept: ThreatIntelSource
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Threat Intel Source
+    review_status: approved
+  - concept: AssetCriticality
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Asset Criticality
+    review_status: approved
+  - concept: Tier1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tier1
+    review_status: approved
+  - concept: Tier2
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tier2
+    review_status: approved
+  - concept: Tier3
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tier3
+    review_status: approved
+  - concept: Tier4
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tier4
+    review_status: approved
+  - concept: Confidence
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Confidence
+    review_status: approved
+  - concept: Severity
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Severity
+    review_status: approved
+  - concept: AnalystDecision
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Analyst Decision
+    review_status: approved
+  - concept: TruePositive
+    lang: en
+    script: Latn
+    label_type: pref
+    text: True Positive
+    review_status: approved
+  - concept: FalsePositive
+    lang: en
+    script: Latn
+    label_type: pref
+    text: False Positive
+    review_status: approved
+  - concept: BenignTruePositive
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Benign True Positive
+    review_status: approved
+  - concept: NeedsMoreInformation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Needs More Information
+    review_status: approved
+  - concept: Escalated
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Escalated
+    review_status: approved
+  - concept: ContainmentOption
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Containment Option
+    review_status: approved
+  - concept: BlockIndicator
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Block Indicator
+    review_status: approved
+  - concept: IsolateHost
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Isolate Host
+    review_status: approved
+  - concept: DisableAccount
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Disable Account
+    review_status: approved
+  - concept: RevokeSession
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Revoke Session
+    review_status: approved
+  - concept: RotateCredential
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Rotate Credential
+    review_status: approved
+  - concept: RestrictNetworkSegment
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Restrict Network Segment
+    review_status: approved
+  - concept: EvidencePreservationItem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Evidence Preservation Item
+    review_status: approved
+  - concept: ResponseSLA
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Response SLA
+    review_status: approved
+  - concept: RedactionRecord
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Redaction Record
+    review_status: approved
+  - concept: PageEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Page Event
+    review_status: approved
+  - concept: Incident
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የደህንነት አጋጣሚ
+    review_status: machine_draft
+  - concept: ContainmentOption
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የመቆጣጠሪያ አማራጭ (በሰው ብቻ)
+    review_status: machine_draft
+  - concept: AnalystDecision
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የተንታኝ ውሳኔ
+    review_status: machine_draft

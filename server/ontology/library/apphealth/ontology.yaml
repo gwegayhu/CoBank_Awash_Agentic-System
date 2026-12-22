@@ -1,0 +1,395 @@
+meta:
+  prefix: apphealth
+  agent_id: apphealth
+  title: Application Health & Performance Ontology (13.1)
+  base_iri: https://agenticbank.alta.et/ont/apphealth#
+  owner: Head of Digital Channels & SRE
+  technical_owner: Application Observability Team
+  status: active
+  version: 1
+  description: "Pilot namespace for apphealth.evaluate_service: Golden Signals,
+    SLO burn rate, corroboration rules, test-identity synthetic probes, and
+    closed failure taxonomy."
+concepts:
+  - local_name: Service
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Digital or core banking application service carrying tier, owner, and RTO.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: SLI
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Service Level Indicator (availability, latency, correctness).
+    source: Pilot Workflows & Ontologies Part 4
+    not_confused_with:
+      - concept: SLO
+        note: SLI is the measured metric; SLO is the declared objective target.
+  - local_name: SLO
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Service Level Objective declaring objective, window, and SLI.
+    source: Pilot Workflows & Ontologies Part 4
+    not_confused_with:
+      - concept: SLI
+        note: SLO sets the target objective; SLI is the measurement.
+  - local_name: ErrorBudget
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Allowable failure budget derived from SLO objective and window.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: BurnRate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Rate of error budget consumption across fast and slow windows.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: GoldenSignal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Core observability signal category.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Latency
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: golden_signal
+    definition_en: Request latency distribution (p50/p95/p99).
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Traffic
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: golden_signal
+    definition_en: Request volume / throughput.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Errors
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: golden_signal
+    definition_en: Technical error rate (distinct from business declined tx).
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Saturation
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: golden_signal
+    definition_en: Resource utilization pressure.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Release
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Software deployment or configuration change record.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: ReleaseCorrelation
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Lookback correlation between Finding and Release with confidence.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Trace
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Distributed OpenTelemetry request trace.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Span
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Individual hop inside a distributed trace.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: ServiceDependency
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Upstream/downstream runtime dependency between services.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Journey
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: End-to-end customer banking journey.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: JourneyStep
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Atomic step inside a customer journey.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: SyntheticProbe
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Test-identity synthetic journey check tagged to exclude from fraud engines.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Regression
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Post-release degradation versus baseline.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: FailureClass
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Closed enum of application failure classifications.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: CodeDefect
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Code Defect."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: ConfigError
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Config Error."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: DependencyFailure
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Dependency Failure."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: CapacitySaturation
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Capacity Saturation."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: CertificateOrCredential
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Certificate Or Credential."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: DataIssue
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Data Issue."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: InfrastructureFault
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Infrastructure Fault."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: ExternalPartner
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: External Partner."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Unknown
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: app_failure_class
+    definition_en: "Application failure class: Unknown."
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Finding
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Corroborated application health finding exported to remediation/RCA.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: Corroboration
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Evidence record proving >= 2 independent signals (unless hard failure).
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: hasSLO
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Service
+    range: SLO
+    definition_en: Service declares SLO objective.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: measuredBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: SLO
+    range: SLI
+    definition_en: SLO measured by SLI metric.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: dependsOn
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Service
+    range: Service
+    definition_en: Service depends on another Service.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: comprises
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Journey
+    range: JourneyStep
+    definition_en: Journey comprises ordered JourneySteps.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: servedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: JourneyStep
+    range: Service
+    definition_en: JourneyStep served by Service.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: about
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Finding
+    range: Service
+    definition_en: Finding concerns Service.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: correlatedWith
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Finding
+    range: Release
+    definition_en: Finding correlated with Release (not proven causation).
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: exercises
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: SyntheticProbe
+    range: Journey
+    definition_en: SyntheticProbe exercises Journey using test identity.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: objective
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: SLO
+    range: xsd:decimal
+    unit: "%"
+    definition_en: SLO objective percentage.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: windowDays
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: SLO
+    range: xsd:integer
+    unit: days
+    definition_en: Rolling SLO window length.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: burnRate
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BurnRate
+    range: xsd:decimal
+    definition_en: Error budget burn multiplier.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: errorRate
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: GoldenSignal
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Error rate percentage.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: p95LatencyMs
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: GoldenSignal
+    range: xsd:decimal
+    unit: ms
+    definition_en: p95 latency in milliseconds.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: throughput
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: GoldenSignal
+    range: xsd:decimal
+    unit: rpm
+    definition_en: Requests per minute.
+    source: Pilot Workflows & Ontologies Part 4
+  - local_name: coveragePct
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Service
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Telemetry coverage percentage.
+    source: Pilot Workflows & Ontologies Part 4
+edges:
+  - subject: Service
+    predicate: hasSLO
+    object: SLO
+    provenance: infra-appdb-pilot-v1
+  - subject: SLO
+    predicate: measuredBy
+    object: SLI
+    provenance: infra-appdb-pilot-v1
+  - subject: Service
+    predicate: dependsOn
+    object: Service
+    provenance: infra-appdb-pilot-v1
+  - subject: Journey
+    predicate: comprises
+    object: JourneyStep
+    provenance: infra-appdb-pilot-v1
+  - subject: JourneyStep
+    predicate: servedBy
+    object: Service
+    provenance: infra-appdb-pilot-v1
+  - subject: Finding
+    predicate: about
+    object: Service
+    provenance: infra-appdb-pilot-v1
+  - subject: Finding
+    predicate: correlatedWith
+    object: Release
+    provenance: infra-appdb-pilot-v1
+  - subject: SyntheticProbe
+    predicate: exercises
+    object: Journey
+    provenance: infra-appdb-pilot-v1

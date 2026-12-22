@@ -1,0 +1,376 @@
+workflow_id: rca.manage_incident
+agent_id: rca
+title: Incident Correlation & Root Cause (12.6)
+version: 1
+ontology_release_ref: rca@1
+state_schema: contracts.RcaIncidentState
+state_keys:
+  - alert_groups
+  - incident
+  - data_quality
+  - root_candidates
+  - changes
+  - impact
+  - hypotheses
+  - severity_high
+  - directives
+  - ticket
+  - recovered
+  - verified
+budgets:
+  max_steps: 45
+  max_seconds: 120
+  max_tokens: 10000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: ingest_alert_groups
+nodes:
+  - id: ingest_alert_groups
+    label: Ingest Alert Groups
+    type: tool
+    reads:
+      - alert_groups
+    writes:
+      - alert_groups
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:AlertGroup
+    timeout_s: 30
+  - id: merge_into_incident
+    label: Merge Into Incident
+    type: rule
+    reads:
+      - alert_groups
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Incident
+    timeout_s: 30
+  - id: data_quality_check
+    label: Data Quality Check
+    type: rule
+    reads:
+      - incident
+    writes:
+      - data_quality
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:DataQuality
+    timeout_s: 30
+  - id: flag_data_gap
+    label: Flag Data Gap
+    type: rule
+    reads:
+      - data_quality
+    writes:
+      - data_quality
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:DataQuality
+    timeout_s: 30
+  - id: enrich_context_cmdb_graph
+    label: Enrich Context (CMDB Graph)
+    type: tool
+    reads:
+      - incident
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Asset
+        - rca:Dependency
+    timeout_s: 30
+  - id: topology_root_candidates
+    label: Topology Root Candidates
+    type: rule
+    reads:
+      - incident
+    writes:
+      - root_candidates
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:RootCandidate
+        - rca:Symptom
+    timeout_s: 30
+  - id: change_correlation
+    label: Change Correlation
+    type: tool
+    reads:
+      - root_candidates
+    writes:
+      - changes
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:ChangeEvent
+    timeout_s: 30
+  - id: business_impact_estimation
+    label: Business Impact Estimation
+    type: tool
+    reads:
+      - root_candidates
+    writes:
+      - impact
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:BusinessImpact
+        - rca:BlastRadius
+    timeout_s: 30
+  - id: rank_hypotheses
+    label: Rank Hypotheses
+    type: llm
+    reads:
+      - root_candidates
+      - changes
+      - impact
+    writes:
+      - hypotheses
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Hypothesis
+    timeout_s: 30
+    on_error: template_hypotheses
+  - id: template_hypotheses
+    label: Template Hypotheses (Fallback)
+    type: rule
+    reads:
+      - root_candidates
+    writes:
+      - hypotheses
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Hypothesis
+    timeout_s: 30
+  - id: severity_one_or_two
+    label: Sev1 or Sev2?
+    type: router
+    reads:
+      - impact
+    writes:
+      - severity_high
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Severity
+    timeout_s: 30
+  - id: human_gate_incident_commander_ack
+    label: "Human Gate: Incident Commander Ack"
+    type: human_gate
+    reads:
+      - hypotheses
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: request_directives
+    label: Request Directives (Subgraph)
+    type: subgraph
+    reads:
+      - hypotheses
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:DirectiveRef
+    timeout_s: 30
+  - id: open_or_update_ticket
+    label: Open / Update Ticket
+    type: tool
+    reads:
+      - directives
+    writes:
+      - ticket
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Ticket
+    timeout_s: 30
+  - id: monitor_for_recovery
+    label: Monitor For Recovery
+    type: rule
+    reads:
+      - ticket
+    writes:
+      - recovered
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:RecoveryCriteria
+    timeout_s: 30
+  - id: escalate_to_manager
+    label: Escalate To Manager
+    type: tool
+    reads:
+      - ticket
+    writes:
+      - ticket
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Ticket
+    timeout_s: 30
+  - id: verify_resolution
+    label: Verify Resolution
+    type: rule
+    reads:
+      - recovered
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:RecoveryCriteria
+    timeout_s: 30
+  - id: close_and_seed_post_incident
+    label: Close & Seed Post-Incident
+    type: tool
+    reads:
+      - verified
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:PostIncidentSeed
+    timeout_s: 30
+  - id: verify_and_audit
+    label: Verify & Audit
+    type: verifier
+    reads:
+      - incident
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - rca:Incident
+    timeout_s: 30
+edges:
+  - from: ingest_alert_groups
+    to: merge_into_incident
+    kind: normal
+  - from: merge_into_incident
+    to: data_quality_check
+    kind: normal
+  - from: data_quality_check
+    to: flag_data_gap
+    kind: normal
+    when: state.has_gap
+    label: coverage low
+  - from: data_quality_check
+    to: enrich_context_cmdb_graph
+    kind: normal
+    when: not state.has_gap
+    label: ok
+  - from: flag_data_gap
+    to: enrich_context_cmdb_graph
+    kind: normal
+  - from: enrich_context_cmdb_graph
+    to: topology_root_candidates
+    kind: normal
+  - from: topology_root_candidates
+    to: change_correlation
+    kind: normal
+  - from: change_correlation
+    to: business_impact_estimation
+    kind: normal
+  - from: business_impact_estimation
+    to: rank_hypotheses
+    kind: normal
+  - from: rank_hypotheses
+    to: template_hypotheses
+    kind: error
+    when: not state.llm_ok
+    label: llm unavailable
+  - from: rank_hypotheses
+    to: severity_one_or_two
+    kind: normal
+    when: state.llm_ok
+  - from: template_hypotheses
+    to: request_directives
+    kind: normal
+  - from: severity_one_or_two
+    to: human_gate_incident_commander_ack
+    kind: normal
+    when: state.requires_human
+    label: yes
+  - from: severity_one_or_two
+    to: request_directives
+    kind: normal
+    when: not state.requires_human
+    label: no
+  - from: human_gate_incident_commander_ack
+    to: request_directives
+    kind: normal
+  - from: request_directives
+    to: open_or_update_ticket
+    kind: normal
+  - from: open_or_update_ticket
+    to: monitor_for_recovery
+    kind: normal
+  - from: monitor_for_recovery
+    to: escalate_to_manager
+    kind: error
+    label: sla_breach
+  - from: escalate_to_manager
+    to: monitor_for_recovery
+    kind: normal
+  - from: monitor_for_recovery
+    to: verify_resolution
+    kind: normal
+    label: recovered
+  - from: verify_resolution
+    to: rank_hypotheses
+    kind: loop
+    when: not state.verified
+    label: fails
+  - from: verify_resolution
+    to: close_and_seed_post_incident
+    kind: normal
+    when: state.verified
+    label: ok
+  - from: close_and_seed_post_incident
+    to: verify_and_audit
+    kind: normal
+  - from: verify_and_audit
+    to: incident_closed
+    kind: normal
+interrupts:
+  - node: human_gate_incident_commander_ack
+    role: Incident Commander
+    sla: PT10M
+    on_timeout: escalate_to_manager
+terminals:
+  - incident_closed
+  - needs_human
+guards:
+  max_loops:
+    monitor_for_recovery: 5
+    rank_hypotheses: 3
+  cycle_detection: strict_hash
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

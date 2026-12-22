@@ -1,0 +1,74 @@
+namespace: apphealth
+constraints:
+  - id: APP-C01
+    concept: SLO
+    kind: requires_evidence
+    severity: block
+    message_key: app.slo_complete
+    description: Every SLO must declare objective, window, and SLI definition.
+    spec:
+      field: sli_definition
+    violating_fixture:
+      objective: 99.9
+      window_days: 30
+      sli_definition: ""
+  - id: APP-C02
+    concept: Corroboration
+    kind: dependency
+    severity: block
+    message_key: app.corroboration_sev
+    description: Findings above Sev3 require >= 2 independent signals unless hard failure.
+    spec:
+      when_field: high_severity_non_hard
+      when_values:
+        - true
+      require_field: corroborated
+      require_values:
+        - true
+    violating_fixture:
+      high_severity_non_hard: true
+      corroborated: false
+  - id: APP-C03
+    concept: SyntheticProbe
+    kind: dependency
+    severity: block
+    message_key: app.probe_test_identity
+    description: SyntheticProbe must use designated test identity tagged X-Synthetic-Probe.
+    spec:
+      when_field: probe_run
+      when_values:
+        - true
+      require_field: test_identity
+      require_values:
+        - true
+    violating_fixture:
+      probe_run: true
+      test_identity: false
+  - id: APP-C04
+    concept: FailureClass
+    kind: enum
+    severity: block
+    message_key: app.closed_failure_enum
+    description: Failure class must be from the closed enum (Unknown allowed).
+    spec:
+      field: failure_class
+      enum_group: app_failure_class
+    violating_fixture:
+      failure_class: MadeUpClass
+  - id: APP-C05
+    concept: Service
+    kind: dependency
+    severity: block
+    message_key: app.no_data_not_healthy
+    description: Telemetry coverage gap must emit data_gap_flag instead of reporting
+      healthy.
+    spec:
+      when_field: coverage_below_threshold
+      when_values:
+        - true
+      require_field: data_gap_flag
+      require_values:
+        - true
+    violating_fixture:
+      coverage_below_threshold: true
+      data_gap_flag: false

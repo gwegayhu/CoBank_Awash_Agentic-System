@@ -1,0 +1,20 @@
+namespace: remediation
+standards:
+  - concept: Directive
+    standard: ITIL
+    ref_id: ITIL4-Change-Enablement-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — align with CAB workflow.
+  - concept: Category
+    standard: ISO27001
+    ref_id: ISO27001-ChangeMgmt-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — security segregation.

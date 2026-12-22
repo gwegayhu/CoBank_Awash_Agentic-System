@@ -1,0 +1,285 @@
+workflow_id: apphealth.evaluate_service
+agent_id: apphealth
+title: Application Health & Performance (13.1)
+version: 1
+ontology_release_ref: apphealth@1
+state_schema: contracts.AppHealthState
+state_keys:
+  - signals
+  - coverage_gap
+  - burn
+  - corroborated
+  - traces
+  - releases
+  - journeys
+  - finding
+  - directives
+  - recovered
+  - verified
+budgets:
+  max_steps: 30
+  max_seconds: 60
+  max_tokens: 4000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: collect_golden_signals
+nodes:
+  - id: collect_golden_signals
+    label: Collect Golden Signals
+    type: tool
+    reads:
+      - signals
+    writes:
+      - signals
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:GoldenSignal
+    timeout_s: 30
+  - id: coverage_check
+    label: Coverage Check
+    type: rule
+    reads:
+      - signals
+    writes:
+      - coverage_gap
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Service
+    timeout_s: 30
+  - id: emit_data_gap_flag
+    label: Emit Data-Gap Flag
+    type: rule
+    reads:
+      - coverage_gap
+    writes:
+      - coverage_gap
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Service
+    timeout_s: 30
+  - id: baseline_and_slo_burn_eval
+    label: Baseline & SLO Burn Eval
+    type: rule
+    reads:
+      - signals
+    writes:
+      - burn
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:SLO
+        - apphealth:BurnRate
+    timeout_s: 30
+  - id: corroborated_or_hard_failure
+    label: Corroborated or Hard Failure?
+    type: router
+    reads:
+      - burn
+    writes:
+      - corroborated
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Corroboration
+    timeout_s: 30
+  - id: watch_only
+    label: Watch Only
+    type: rule
+    reads:
+      - burn
+    writes:
+      - finding
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Finding
+    timeout_s: 30
+  - id: trace_dependency_analysis
+    label: Trace Dependency Analysis
+    type: tool
+    reads:
+      - burn
+    writes:
+      - traces
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Trace
+        - apphealth:Span
+    timeout_s: 30
+  - id: release_change_correlation
+    label: Release Change Correlation
+    type: tool
+    reads:
+      - traces
+    writes:
+      - releases
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:ReleaseCorrelation
+    timeout_s: 30
+  - id: journey_impact_check
+    label: Journey Impact Check
+    type: tool
+    reads:
+      - releases
+    writes:
+      - journeys
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Journey
+        - apphealth:SyntheticProbe
+    timeout_s: 30
+  - id: classify_failure
+    label: Classify Failure
+    type: rule
+    reads:
+      - traces
+      - releases
+      - journeys
+    writes:
+      - finding
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:FailureClass
+    timeout_s: 30
+  - id: request_directives_subgraph
+    label: Request Directives (Subgraph)
+    type: subgraph
+    reads:
+      - finding
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Finding
+    timeout_s: 30
+  - id: notify_owner_and_ticket
+    label: Notify Owner & Ticket
+    type: human_gate
+    reads:
+      - directives
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: monitor_recovery
+    label: Monitor Recovery
+    type: rule
+    reads:
+      - directives
+    writes:
+      - recovered
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:SLO
+    timeout_s: 30
+  - id: verify_and_audit
+    label: Verify & Audit
+    type: verifier
+    reads:
+      - finding
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - apphealth:Service
+    timeout_s: 30
+edges:
+  - from: collect_golden_signals
+    to: coverage_check
+    kind: normal
+  - from: coverage_check
+    to: emit_data_gap_flag
+    kind: normal
+    when: state.has_gap
+    label: gap
+  - from: coverage_check
+    to: baseline_and_slo_burn_eval
+    kind: normal
+    when: not state.has_gap
+  - from: emit_data_gap_flag
+    to: baseline_and_slo_burn_eval
+    kind: normal
+  - from: baseline_and_slo_burn_eval
+    to: corroborated_or_hard_failure
+    kind: normal
+  - from: corroborated_or_hard_failure
+    to: watch_only
+    kind: normal
+    when: not state.prob_above_threshold
+    label: no
+  - from: corroborated_or_hard_failure
+    to: trace_dependency_analysis
+    kind: normal
+    when: state.prob_above_threshold
+    label: yes
+  - from: trace_dependency_analysis
+    to: release_change_correlation
+    kind: normal
+  - from: release_change_correlation
+    to: journey_impact_check
+    kind: normal
+  - from: journey_impact_check
+    to: classify_failure
+    kind: normal
+  - from: classify_failure
+    to: request_directives_subgraph
+    kind: normal
+  - from: request_directives_subgraph
+    to: notify_owner_and_ticket
+    kind: normal
+  - from: notify_owner_and_ticket
+    to: monitor_recovery
+    kind: normal
+  - from: monitor_recovery
+    to: trace_dependency_analysis
+    kind: loop
+    when: not state.verified
+    label: not recovered
+  - from: monitor_recovery
+    to: verify_and_audit
+    kind: normal
+    when: state.verified
+    label: recovered
+  - from: watch_only
+    to: verify_and_audit
+    kind: normal
+  - from: verify_and_audit
+    to: service_evaluation_done
+    kind: normal
+interrupts:
+  - node: notify_owner_and_ticket
+    role: Digital SRE Owner
+    sla: PT20M
+    on_timeout: escalate_to_sre_lead
+terminals:
+  - service_evaluation_done
+  - needs_human
+guards:
+  max_loops:
+    trace_dependency_analysis: 3
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

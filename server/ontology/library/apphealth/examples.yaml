@@ -1,0 +1,53 @@
+namespace: apphealth
+examples:
+  - phrase: burn rate
+    lang: en
+    expected_concept: BurnRate
+  - phrase: error budget
+    lang: en
+    expected_concept: ErrorBudget
+  - phrase: synthetic probe
+    lang: en
+    expected_concept: SyntheticProbe
+  - phrase: Service
+    lang: en
+    expected_concept: Service
+  - phrase: SLI
+    lang: en
+    expected_concept: SLI
+  - phrase: SLO
+    lang: en
+    expected_concept: SLO
+  - phrase: Error Budget
+    lang: en
+    expected_concept: ErrorBudget
+  - phrase: Burn Rate
+    lang: en
+    expected_concept: BurnRate
+  - phrase: Golden Signal
+    lang: en
+    expected_concept: GoldenSignal
+  - phrase: Latency
+    lang: en
+    expected_concept: Latency
+  - phrase: Traffic
+    lang: en
+    expected_concept: Traffic
+  - phrase: Errors
+    lang: en
+    expected_concept: Errors
+  - phrase: Saturation
+    lang: en
+    expected_concept: Saturation
+  - phrase: Release
+    lang: en
+    expected_concept: Release
+  - phrase: Release Correlation
+    lang: en
+    expected_concept: ReleaseCorrelation
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

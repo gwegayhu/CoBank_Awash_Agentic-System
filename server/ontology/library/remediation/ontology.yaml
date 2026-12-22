@@ -1,0 +1,385 @@
+meta:
+  prefix: remediation
+  agent_id: remediation
+  title: Remediation & Runbook Ontology (13.9 — Shared)
+  base_iri: https://agenticbank.alta.et/ont/remediation#
+  owner: Head of Platform Engineering & Change
+  technical_owner: Execution Service Team
+  status: active
+  version: 1
+  description: "Shared workflow namespace for remediation.handle_finding: signed
+    YAML runbooks, P-SEC-01 manual-only security lock, maker-checker R2
+    approvals, change freeze guard, and verification/rollback."
+concepts:
+  - local_name: Runbook
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Signed, approved, versioned YAML Runbook-as-Code procedure.
+    source: Pilot Workflows & Ontologies Part 6
+    not_confused_with:
+      - concept: Directive
+        note: Runbook is the reusable procedure; Directive is a parameterized instance
+          for a finding.
+  - local_name: RunbookStep
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Individual step within a signed Runbook.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: DiagnosticStep
+    kind: class
+    parent: RunbookStep
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Read-only diagnostic runbook step.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: GuidanceStep
+    kind: class
+    parent: RunbookStep
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Manual human analyst guidance step.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: ActionStep
+    kind: class
+    parent: RunbookStep
+    status: active
+    valid_from: 2026-12-22
+    definition_en: State-changing action step requiring grant or maker-checker.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: RiskClass
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Closed risk class enum R0..R3.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: R0
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: risk_class
+    definition_en: Read-only diagnostic or safe check.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: R1
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: risk_class
+    definition_en: Low-risk reversible pre-approved action (grant-gated).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: R2
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: risk_class
+    definition_en: Medium-risk change requiring maker-checker approval.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: R3
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: risk_class
+    definition_en: High-risk change requiring CAB reference; manual execution only.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Category
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Closed remediation domain category (Security MUST be Manual per P-SEC-01).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Infrastructure
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: Server/storage/DC infrastructure remediation.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Application
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: Application/container/API remediation.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Database
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: Database diagnostic/remediation (read-only P-DB-01).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Network
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: Network/link remediation.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: AtmPos
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: ATM/POS allow-listed remediation (P-ATM-01).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Security
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: rem_category
+    definition_en: Cyber/security finding — strictly Manual only (P-SEC-01).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: ExecutionMode
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Allowed execution mode for a Directive.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Manual
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: exec_mode
+    definition_en: Human executes all steps manually.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Assisted
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: exec_mode
+    definition_en: Guided steps with pre-filled parameters; human triggers.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: AutomatedPreapproved
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: exec_mode
+    definition_en: R0/R1 automated via Execution Service under matching AutomationGrant.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: AutomationGrant
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Scoped, expiring, rate-limited grant authorizing R0/R1 automation.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Directive
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Signed ActionDirective instantiated from a Runbook for a Finding.
+    source: Pilot Workflows & Ontologies Part 6
+    not_confused_with:
+      - concept: Runbook
+        note: Directive is a single finding-bound execution record; Runbook is the
+          reusable template.
+  - local_name: Precondition
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Check that must pass before execution starts.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Verification
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Post-execution verification proving desired outcome.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Rollback
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Reversal procedure if verification fails.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: BlastRadius
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Maximum scope limit for a Directive.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Approval
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Maker-checker approval from a distinct role.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: ExecutionRun
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Recorded Execution Service run (MOCK adapter in preview).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: ChangeFreezeCalendar
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Active freeze windows blocking non-emergency automated execution.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Ticket
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Change/ITSM reference.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Effectiveness
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Runbook success, rollback, and MTTR learning metrics.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: PolicyDecision
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Deterministic policy engine verdict (P-SEC-01, P-RB-01..04,
+      P-DB-01, P-ATM-01).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: Trigger
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Ontology-bound runbook trigger rule.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: appliesTo
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Runbook
+    range: Trigger
+    definition_en: Runbook matches Trigger bound to finding classes.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: hasStep
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Runbook
+    range: RunbookStep
+    definition_en: Runbook contains ordered RunbookSteps.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: instantiates
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Directive
+    range: Runbook
+    definition_en: Directive instantiates signed Runbook.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: requiresApproval
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Directive
+    range: Approval
+    definition_en: R2 Directive requires maker-checker Approval.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: permits
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: AutomationGrant
+    range: Runbook
+    definition_en: AutomationGrant permits R0/R1 execution of Runbook.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: executes
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ExecutionRun
+    range: Directive
+    definition_en: ExecutionRun runs Directive via Execution Service.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: verifiedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ExecutionRun
+    range: Verification
+    definition_en: ExecutionRun outcome checked by Verification.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: riskClass
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Runbook
+    range: xsd:string
+    definition_en: Highest risk class of any step (R0..R3).
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: maxBlastRadius
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: AutomationGrant
+    range: xsd:integer
+    definition_en: Maximum target CIs permitted per run.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: maxRunsPerHour
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: AutomationGrant
+    range: xsd:integer
+    definition_en: Hourly rate cap per grant.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: signatureValid
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Runbook
+    range: xsd:boolean
+    definition_en: HMAC-SHA256 signature verification status.
+    source: Pilot Workflows & Ontologies Part 6
+  - local_name: reviewDue
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Runbook
+    range: xsd:date
+    definition_en: Next mandatory human review date.
+    source: Pilot Workflows & Ontologies Part 6
+edges:
+  - subject: Runbook
+    predicate: appliesTo
+    object: Trigger
+    provenance: infra-appdb-pilot-v1
+  - subject: Runbook
+    predicate: hasStep
+    object: RunbookStep
+    provenance: infra-appdb-pilot-v1
+  - subject: Directive
+    predicate: instantiates
+    object: Runbook
+    provenance: infra-appdb-pilot-v1
+  - subject: Directive
+    predicate: requiresApproval
+    object: Approval
+    provenance: infra-appdb-pilot-v1
+  - subject: AutomationGrant
+    predicate: permits
+    object: Runbook
+    provenance: infra-appdb-pilot-v1
+  - subject: ExecutionRun
+    predicate: executes
+    object: Directive
+    provenance: infra-appdb-pilot-v1
+  - subject: ExecutionRun
+    predicate: verifiedBy
+    object: Verification
+    provenance: infra-appdb-pilot-v1

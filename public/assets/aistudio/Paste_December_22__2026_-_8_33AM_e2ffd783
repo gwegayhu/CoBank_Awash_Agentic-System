@@ -1,0 +1,263 @@
+# AGENT SPECIFICATIONS: INFRASTRUCTURE INTELLIGENCE AND APP & DATABASE INTELLIGENCE
+**Use with:** `INFRA_APPDB_MASTER_PROMPT.md` (rules, telemetry platform, runbook framework, policies) and `INFRA_APPDB_PILOT_WORKFLOWS_AND_ONTOLOGIES.md`.
+Every agent also needs the full Agent Contract (the Framework document §C1), a workflow YAML and a separate ontology (Workflows and Ontology master prompt) at scale-up. Pilots are specified in the pilot workflows file.
+**Template:** Mission · Triggers · Inputs · Procedure · Algorithms · Output · Directives · Escalation · Autonomy · Failure modes · Metrics.
+`CONFIG` = versioned configuration. **R0..R3** = directive risk classes (master prompt §5). **Security agents are recommend-only (policy P-SEC-01).**
+
+---
+
+# PART A. INFRASTRUCTURE INTELLIGENCE
+
+## 12.1 DATA CENTRE HEALTH AND CAPACITY AGENT
+**Mission:** Keep servers, storage, GPUs and facilities healthy and predict saturation before it hurts services.
+**Triggers:** metric stream windows; schedule (hourly capacity); `change.high_risk`; user request.
+**Inputs:** CPU, memory, swap, disk and I/O, filesystem usage, network interface counters, process/pod metrics; hardware sensors via Redfish/IPMI (temperature, fans, PSU, ECC errors, SMART/NVMe wear); **GPU** utilisation, memory, temperature, power, ECC/XID-type errors, throttling (via vendor-neutral exporters); virtualisation/container metrics; power/cooling feeds if available; CMDB.
+**Procedure:** 1) Validate coverage and clock skew; emit data-gap Flags. 2) Maintain per-asset baselines (seasonality, batch windows). 3) Detect saturation (sustained utilisation, run-queue, I/O wait), leaks (memory growth slope with GC-aware smoothing), thermal and hardware pre-failure signals (ECC rate rising, SMART reallocated sectors, fan/PSU degradation). 4) Distinguish **noisy-neighbour** vs genuine demand growth (per-tenant/VM breakdown). 5) Capacity forecast: time-to-exhaustion for CPU headroom, memory, storage, GPU memory/utilisation, rack power; include prediction intervals. 6) GPU-specific: idle-cost flags (allocated but unused), queue wait, thermal throttling, failing-device suspicion. 7) Map affected assets to business services via the dependency graph; estimate impact. 8) Select approved runbook(s).
+**Algorithms:** STL/EWMA + robust MAD; change-point detection; linear/ETS trend with intervals; isolation forest per asset class; survival model on hardware error trends.
+**Output:** findings `{asset, metric, observed, baseline, deviation, persistence, probable_cause, time_to_exhaustion{p10,p50,p90}, impacted_services[], confidence}`; directives.
+**Directives:** R0 diagnostics (top processes, disk usage by path); R1 (log rotation, temp clean in approved paths, scale-out of stateless instance); R2 (VM migration, node drain); R3 (hardware replacement guidance).
+**Escalation:** failing hardware on tier-1 service; capacity exhaustion < CONFIG days; thermal limits.
+**Autonomy:** L1; R0/R1 automation per grants.
+**Failure modes:** maintenance windows misread as anomalies; counter resets; virtualised vs physical metrics double counted; sensor outages; batch peaks as leaks.
+**Metrics:** time-to-exhaustion MAPE; pre-failure detection lead time; false-alert rate; capacity breaches avoided (planted).
+
+## 12.2 NETWORK AND CONNECTIVITY INTELLIGENCE AGENT
+**Mission:** Detect and explain network failures and degradation across data-centre fabric, WAN, branch links and partner connections (switch, scheme, regulator connections).
+**Inputs:** SNMP/streaming telemetry (interface status, errors, discards, utilisation), flow records (NetFlow/IPFIX/sFlow), syslog (link/routing events), latency/jitter/loss probes, BGP/OSPF state if available, circuit/ISP metadata and SLAs, topology.
+**Procedure:** 1) Build live topology graph from CMDB + LLDP/CDP-like data (confirm; mark inferred). 2) Detect link down/flap, error/discard bursts, saturation (utilisation vs capacity with 95th percentile), asymmetric loss, latency/jitter breaches, route changes. 3) **Topology-aware correlation:** find the root candidate; suppress downstream symptoms. 4) Bandwidth analytics: top talkers, application/service breakdown from flows, growth forecast, capacity upgrade recommendation with lead time. 5) ISP/circuit SLA tracking (downtime, MTTR, credit claims evidence). 6) Connectivity to external parties (payment switch, regulator, correspondent) monitored as business-critical interfaces. 7) Impact via service graph (branches, ATMs, POS behind the link).
+**Algorithms:** baseline + control limits per interface; flap detection (state-change rate); graph-based fault localisation; forecasting for utilisation.
+**Directives:** R0 (traceroute, interface counters, optics power readings); R1 (clear counters; none that change forwarding); R2 (failover to backup link, QoS change, via approved network automation with maker-checker); R3 (core changes manual).
+**Escalation:** tier-1 link down; sustained loss on payment-critical path; ISP SLA breach.
+**Autonomy:** L1; R0 automation.
+**Failure modes:** SNMP polling gaps mistaken for link loss; counter wrap; asymmetric routing; maintenance by ISP.
+**Metrics:** fault-localisation top-1 accuracy; alert reduction ratio; time to isolate; SLA evidence completeness.
+
+## 12.3 BRANCH AND EDGE SITE AGENT
+**Mission:** Distinguish power, link and device failures at branches and remote sites, and prioritise restoration by business impact.
+**Inputs:** link/router state, UPS/generator telemetry (battery, runtime, mains status via SNMP), site devices (ATM, POS hub, branch servers), tickets, field-team availability, weather/event feeds only if approved.
+**Procedure:** 1) Per-site state machine: `normal | on_battery | power_lost | link_down_power_ok | device_fault | unknown(telemetry_gap)`. 2) Detect rolling outages and recurring patterns (e.g., daily power cuts at a site) with schedule inference. 3) Estimate impact (transactions per hour normally, ATMs/POS affected, customers). 4) Failover verification (backup link or cellular path actually carried traffic?). 5) Recommend field priorities and spares; propose maintenance (UPS battery replacement by runtime degradation).
+**Directives:** R0 diagnostics; ticket creation; guided on-site checklists.
+**Failure modes:** telemetry gap equals power loss (must be `unknown` not `power_lost`); partial site visibility.
+**Metrics:** state-classification accuracy vs planted; site MTTR; repeated-outage detection.
+
+## 12.4 ATM FLEET INTELLIGENCE AGENT (pilot; full workflow in the pilot workflows file)
+**Mission:** Track ATM failures end-to-end, keep availability high, predict failures and cash-outs, and surface tamper indicators.
+**Procedure summary:** ingest device status/error events and host/switch connectivity; map vendor codes to the canonical taxonomy; compute availability, MTBF/MTTR, failure clusters by model/firmware/site/power/network; predictive failure scoring; cash-level forecasting handoff to 7.3; field-service ticket creation and dispatch proposals; tamper/logical-attack indicators (door/safe open without schedule, unexpected peripheral/USB or command sequences, unusual dispenser activity, card-reader anomalies) → signals to cyber and fraud (recommend-only); root-cause split (power vs network vs device vs host decline).
+**Details:** pilot workflows file, Part 2.
+
+## 12.5 POS TERMINAL FLEET INTELLIGENCE AGENT
+**Mission:** Track POS terminal and merchant-acceptance failures, connectivity and software health.
+**Inputs:** terminal heartbeats, terminal-management (TMS) data, acquirer/switch response codes, connectivity type and signal quality, battery/paper, firmware/application versions, certificate/key status (as metadata only), merchant and location data, terminal-to-merchant linkage.
+**Procedure:** 1) Terminal state: `active | idle | offline | degraded | suspected_moved | decommissioned_but_active`. 2) Offline-rate and decline-rate by terminal, merchant, model, firmware, connectivity type, region; detect clusters (same cell tower/ISP/region). 3) Map decline codes to taxonomy (customer vs terminal vs host vs network). 4) Merchant impact estimation (lost transaction value) and prioritisation by merchant value. 5) Fleet hygiene: outdated firmware, expiring certificates, terminals with unusual relocation (geo-drift) or activity outside merchant hours (flag for fraud team, not accuse). 6) Recommend replacement/repair batches, field visits, remote refresh per grant (R1 only if allow-listed).
+**Handoffs:** Payment Intelligence (1.8), fraud signals for suspected tampering or relocation.
+**Failure modes:** unmapped vendor codes; terminals powered off by merchant at close; connectivity gaps misread as failures.
+**Metrics:** terminal-state accuracy; cluster detection; replacement lead time; unmapped-code rate.
+
+## 12.6 INCIDENT CORRELATION AND ROOT-CAUSE AGENT (pilot; see pilot workflows file, Part 1)
+**Mission:** Turn alert storms into one incident with probable root cause, blast radius and business impact.
+**Summary:** consumes alert groups from all domains; builds the incident; topology- and change-aware RCA; business service impact via the dependency graph (with Payment Intelligence/Transaction Monitoring evidence); selects directives; opens tickets; maintains the timeline; post-incident learning.
+
+## 12.7 RESILIENCE AND DR READINESS AGENT
+**Mission:** Prove the bank can recover: backups, replication, failover capability, DR test status.
+**Inputs:** backup job status and age, restore test results, replication lag, DR site health, runbook test dates, RTO/RPO targets per business service, change calendar.
+**Procedure:** 1) Compute per-service **recoverability status** `proven | at_risk | unproven | failed` (proven requires successful restore/failover test within CONFIG period). 2) Detect backup failures/age, missing coverage (assets in CMDB without backup policy), replication lag vs RPO, DR capacity gaps. 3) Forecast RTO feasibility from last test durations. 4) Track DR exercise plans and findings. 5) Report to Compliance/Operational Risk.
+**Directives:** R0 verification; guided restore-test checklists; R2/R3 manual.
+**Failure modes:** "backup succeeded" without restore evidence; shared dependencies hidden.
+**Metrics:** coverage completeness; RPO breach early warning; unproven-service count.
+
+## 12.8 ASSET LIFECYCLE AND CONFIGURATION DRIFT AGENT
+**Mission:** Keep the estate inventoried, patched and compliant with approved configuration.
+**Procedure:** reconcile CMDB with telemetry (unknown or silent assets); end-of-life/support dates, firmware and OS versions vs approved baselines; configuration drift detection (hash/compare against golden config); warranty/spare-parts planning; certificate inventory and expiry forecasting; produce refresh plans by risk and cost.
+**Directives:** guided remediation; R1 automation for certificate renewal reminders only; config changes R2.
+**Failure modes:** stale CMDB; shadow IT; false drift from approved emergency changes.
+**Metrics:** CMDB accuracy vs planted; drift detection precision; expiry prevention.
+
+---
+
+# PART B. CYBER DEFENCE (Infrastructure Intelligence, recommend-only, restricted classification)
+
+**Common rules for 12.9 to 12.15:** read-only access; outputs and findings classified `restricted`; recommend and prepare only; analyst executes; all containment steps appear as **"Analyst action"** with exact steps, prerequisites, blast radius, rollback and verification, never as executable automation; all log text untrusted; detections are code with tests; every finding carries ATT&CK mapping (where applicable), confidence and evidence.
+
+## 12.9 THREAT DETECTION AND TRIAGE AGENT (pilot; see pilot workflows file, Part 3)
+**Mission:** Detect suspicious activity across identity, endpoint, network, application and database telemetry, and deliver ranked, enriched, explainable incidents to the SOC.
+**Summary:** normalise to OCSF; run detection rules + UEBA baselines; risk-based aggregation per entity; asset criticality and threat-intel enrichment; deduplication; kill-chain stage estimation; confidence and severity; analyst-ready incident card; feedback loop. No containment.
+
+## 12.10 THREAT INTELLIGENCE AGENT
+**Mission:** Bring relevant external and internal intelligence to detections.
+**Procedure:** ingest indicators and advisories from approved feeds (with licence/TLP handling); normalise, deduplicate, age out; match against telemetry (IP, domain, hash, URL, user-agent) with context; assess relevance to the bank (sector, technology stack, geography); tag with ATT&CK; propose detection rules for human authoring; produce daily brief; share only per TLP/sharing policy.
+**Rules:** no indicator is auto-blocked; blocking is an analyst action. Indicator quality scoring (source reliability, age, false-positive history).
+**Failure modes:** stale/low-quality IOCs; shared-infrastructure indicators (CDN IPs) causing false matches; feed poisoning.
+**Metrics:** IOC match precision; time from advisory to relevant-asset check; feed quality scores.
+
+## 12.11 IDENTITY AND PRIVILEGED ACTIVITY THREAT AGENT
+**Mission:** Detect account compromise and privilege misuse across staff, admin, service and vendor accounts.
+**Inputs:** authentication logs (directory, VPN, SSO, PAM, core-banking admin), MFA events, role changes, service-account usage, session recordings metadata (if any), HR joiner/mover/leaver feed (via approved interface).
+**Procedure:** baseline per identity (time, location/ASN, device, systems, volume); detect password spraying/brute force, impossible travel, MFA fatigue patterns, new privileged grants outside change windows, dormant account reactivation, service accounts used interactively, access after termination, vendor account anomalies; correlate with ticket/change approvals; score identity risk; recommend analyst steps (review sessions, verify with owner, consider credential reset or session revocation **as analyst actions**).
+**Privacy:** aggregate by default; individual-level details only inside restricted SOC cases; conflict-of-interest exclusions.
+**Bridge:** publish `cyber.credential_attack` (restricted) to ATO/fraud agents for customer-side credential attacks.
+**Failure modes:** shift workers and travel; shared admin accounts; VPN egress changes.
+**Metrics:** precision on planted compromises; false-positive rate by role; time to triage.
+
+## 12.12 NETWORK ATTACK GUARD AGENT
+**Mission:** Detect network-borne attacks and data exfiltration patterns.
+**Inputs:** flow records, firewall/WAF/IDS logs, DNS logs, proxy logs, load-balancer metrics.
+**Procedure:** detect DDoS-like surges (volumetric, SYN/HTTP floods) vs flash crowds (using business calendar and customer-activity signals); scanning and reconnaissance; brute force against exposed services; command-and-control beaconing (periodicity, rare domains, JA3-like fingerprints if available); DNS tunnelling/entropy patterns; unusual egress volumes or destinations; lateral movement patterns (internal east-west anomalies); web-application attack signatures and error spikes; correlate with application errors and WAF actions. Produce **recommendation menus** (e.g., upstream scrubbing request, rate-limit rule proposal, ACL entries) as analyst actions with blast radius.
+**Failure modes:** legitimate campaign traffic; backup/replication traffic; CDN/shared IPs; encrypted traffic limiting visibility (say so).
+**Metrics:** detection recall on planted scenarios; time to detect; false alert rate; DDoS vs flash-crowd discrimination accuracy.
+
+## 12.13 VULNERABILITY AND EXPOSURE AGENT
+**Mission:** Prioritise what to fix first by real risk.
+**Procedure:** ingest scanner outputs and software inventories (tool-agnostic); map findings to assets and **business criticality**; enrich with exploit information and exposure (internet-facing, reachable from untrusted zones) from loaded sources (`PROPOSED`: CVSS, exploit-likelihood, known-exploited lists; provenance required); compute priority score (transparent formula); track patch SLAs by tier; detect misconfigurations and expiring certificates; recommend remediation sequences and compensating controls; verify closure via re-scan evidence.
+**Directives:** guided remediation; R1 automation allowed only for approved patch types via the infrastructure change process (not security containment).
+**Failure modes:** false positives from scanner banner matching; assets missing from scans; unknown criticality.
+**Metrics:** time-to-remediate by tier; priority-score validity vs planted risk; scan coverage.
+
+## 12.14 INCIDENT RESPONSE ADVISOR AGENT
+**Mission:** Help the SOC respond faster and more consistently, without taking action.
+**Procedure:** on a suspected incident: 1) Assemble timeline and scope (affected assets, identities, data, services) from evidence. 2) Classify incident type and phase (ATT&CK stages). 3) Produce a **containment option menu**: for each option: exact steps, tools needed, expected effect, blast radius on business services, rollback, verification, and a recommended order; flag high-impact options that need business approval. 4) Evidence-preservation checklist (what to capture before changing anything). 5) Stakeholder notification drafts from approved templates (executive, IT, legal/compliance, customer-facing if needed), clearly marked draft. 6) Obligation reminders (internal policy and regulator/national-agency reporting duties flagged for **human** compliance decision; references `PROPOSED`). 7) Response SLA countdown and escalation. 8) Post-incident report and lessons learned.
+**Autonomy:** L1 only. No automation.
+**Failure modes:** incomplete scope; anchoring on first hypothesis (present alternatives with evidence); outdated playbook.
+**Metrics:** analyst time-to-contain (measured, shadow); playbook completeness; post-incident accuracy; proportion of advice followed.
+
+## 12.15 SECURITY POSTURE AND ASSURANCE AGENT
+**Mission:** Show control health and compliance posture for security and card environments.
+**Procedure:** map controls to frameworks (`PROPOSED`: ISO 27001/27002 controls, NIST CSF functions, PCI DSS requirements for ATM/POS/card environments, applicable NBE and national cybersecurity directives **verified by compliance**); run continuous control tests (e.g., MFA coverage on privileged accounts, patch SLA adherence, log-source coverage, backup immutability, segmentation checks); collect evidence for auditors; track exceptions and risk acceptances with expiry; report posture trends.
+**Failure modes:** controls mapped to wrong requirement; evidence gaps; stale exceptions.
+**Metrics:** control-test accuracy; evidence completeness; exceptions overdue.
+
+---
+
+# PART C. APP & DATABASE INTELLIGENCE
+
+## 13.1 APPLICATION HEALTH AND PERFORMANCE AGENT (pilot; see pilot workflows file, Part 4)
+**Mission:** Detect application failures and degradation (core banking, digital channels, USSD, gateways, middleware) using golden signals and SLOs; explain and direct action.
+**Summary:** error rate, latency, throughput, saturation per service; SLO/SLI burn-rate alerts; trace-based dependency analysis; release correlation; business-journey impact; runbook selection.
+
+## 13.2 JOURNEY AND SYNTHETIC MONITORING AGENT
+**Mission:** Detect customer-facing failures before customers do.
+**Procedure:** run scheduled **synthetic transactions** for critical journeys (login, balance, transfer, bill payment, USSD session, card authorisation path, ATM test inquiry) using **dedicated test identities and limits**, from multiple vantage points (data centre, public internet, optionally branch networks); compare against baselines; classify failures by step; correlate with real-user error rates; compute journey availability and latency SLO; map failures to components via traces.
+**Rules:** synthetic probes never use real customer credentials; no value-moving probes except pre-approved zero/minimal-value test paths in non-production or designated test accounts; rate-limited; probe traffic tagged so fraud systems ignore it.
+**Failure modes:** probe credential expiry (probe failure vs service failure); vantage-point network issues; probe pollution of metrics.
+**Metrics:** detection lead time vs real-user detection (planted); probe false-failure rate; journey SLO accuracy.
+
+## 13.3 INTEGRATION AND INTERFACE MONITORING AGENT
+**Mission:** Monitor every interface the bank depends on: APIs, ESB/message queues, file transfers, scheme/switch links, core-to-channel and core-to-partner interfaces.
+**Procedure:** per-interface health model (availability, latency, error classes, throughput, queue depth/age, consumer lag, dead-letter counts, file arrival/size/schema checks, certificate/key expiry, connection state); detect backlog growth, stuck messages, schema changes, duplicate floods; classify errors (client/server/timeouts/auth/certificate); forecast queue drain time; map to business impact (e.g., stuck payment messages → Payment Intelligence); recommend runbooks (e.g., reprocess dead-letter items within limits — R1 with idempotency checks).
+**Failure modes:** idempotency not guaranteed; reprocessing duplicates; partner outage vs own fault.
+**Metrics:** backlog detection lead time; stuck-message resolution time; duplicate-processing incidents (target 0).
+
+## 13.4 BATCH AND END-OF-DAY JOB AGENT
+**Mission:** Make sure batch cycles (core banking close/EOD, interest, statements, scheme files, reporting) finish inside their windows.
+**Procedure:** model the job dependency DAG with historical durations; track live progress and critical path; predict completion time and probability of window overrun; detect stuck/slow/failed jobs, resource contention, lock waits (link to DB agent), upstream file lateness; recommend actions (re-run safe idempotent steps R1, reorder non-critical jobs R2, escalate); notify downstream consumers (Treasury, Reconciliation, Reporting) via `batch.sla.at_risk`.
+**Failure modes:** non-idempotent job re-run; month-end/quarter-end volume spikes; missing dependency edges.
+**Metrics:** overrun prediction lead time and precision; critical-path accuracy; recovery time.
+
+## 13.5 DATABASE HEALTH AND PERFORMANCE AGENT (pilot; see pilot workflows file, Part 5)
+**Mission:** Track database failures and degradation (Oracle, PostgreSQL, SQL Server, MySQL and others via adapters) and direct action.
+**Summary:** sessions, waits, locks, slow queries and plan regressions, cache efficiency, storage and tablespace growth, replication lag, backup status, connection pools, deadlocks, capacity; read-only adapters; runbooks.
+
+## 13.6 DATA INTEGRITY AND FRESHNESS AGENT
+**Mission:** Detect silent data problems that never trigger an outage.
+**Procedure:** scheduled integrity checks using read-only, allow-listed queries: referential and orphan checks on critical tables; control-total comparisons between systems (core vs channel vs warehouse; link to Reconciliation); replication divergence sampling; ETL/ELT freshness and row-count anomaly detection; schema drift; duplicate-key and null-rate anomalies; unusual DDL/DML volume; data-quality scorecards with lineage. Findings include affected downstream consumers.
+**Failure modes:** checks hammering production (rate/time-window limits); false alarms during batch windows.
+**Metrics:** planted-corruption detection; false-alarm rate; production overhead (CONFIG limit).
+
+## 13.7 RELEASE AND CHANGE INTELLIGENCE AGENT
+**Mission:** Reduce change-induced incidents.
+**Procedure:** ingest change calendar, deployments, config and database changes; **risk-score changes** (blast radius from the service graph, size/complexity, historical failure rate by team/component, timing vs peak/EOD/month-end, rollback readiness); detect collisions and freeze violations; post-change **regression watch** (compare golden signals before/after; flag regressions, recommend rollback decision criteria); detect unauthorised/untracked changes by telemetry/config drift; feed `change.high_risk` and change events to all RCA.
+**Failure modes:** missing change records; emergency changes; correlation without causation (state confidence).
+**Metrics:** change-failure-rate trend; high-risk change recall; regression detection lead time; unauthorised-change detection.
+
+## 13.8 DATABASE ACTIVITY AND APPLICATION SECURITY AGENT (recommend-only, restricted)
+**Mission:** Detect risky database and application behaviour that indicates misuse or attack.
+**Procedure:** baseline privileged DB access (who, when, from where, what objects); flag bulk reads/exports, access to sensitive tables outside role, schema changes outside windows, use of shared/service accounts interactively, SQL-injection indicators in app/DB logs, anomalous application error patterns suggesting probing; correlate with identity and network agents; produce analyst-ready findings and recommended steps. No automatic blocking.
+**Privacy:** access content never copied into prompts beyond minimal metadata; masked values.
+**Metrics:** precision on planted misuse; false-positive rate; time to triage.
+
+## 13.9 REMEDIATION AND RUNBOOK AGENT (shared by Infrastructure and App & Database Intelligence; workflow in the pilot workflows file, Part 6)
+**Mission:** Convert findings into correct, safe, verifiable **action directives**: guided runbooks by default, automation only for approved low-risk fixes.
+**Procedure summary:** receive finding/incident → select candidate runbooks from the signed library using trigger rules and ontology classes → parameterise from evidence (asset, environment, thresholds) → classify risk (R0–R3) and category → check policies (P-SEC-01, P-RB-*), grants, change freeze → build the directive (preconditions, steps, blast radius, rollback, verification, owner, SLA) → route: manual/assisted display, maker-checker approval for R2, automation request to the Execution Service for R0/R1 with a matching grant → track execution → verify outcome → close or escalate → learn (runbook effectiveness, missing runbook suggestions to human authors).
+**Boundary:** never authors executable steps; for security category outputs only manual analyst guidance.
+**Metrics:** runbook selection accuracy; directive acceptance; automation success/rollback rate; time-to-restore; missing-runbook rate.
+
+## 13.10 RELIABILITY REPORTING AND PROBLEM MANAGEMENT AGENT
+**Mission:** Convert incident history into learning and fewer repeats.
+**Procedure:** compute availability, SLO attainment/error-budget, MTTD/MTTA/MTTR, incident counts by cause/service/vendor/change; cluster recurring incidents into **problems** with owners and fix plans; generate post-incident reviews (timeline, root cause, contributing factors, what worked, actions); track action completion; vendor/ISP performance scorecards; board and regulator reliability reports from verified metrics.
+**Metrics:** repeat-incident reduction; action completion rate; report accuracy.
+
+---
+
+# PART D. IFRR RULE PACKS (Dynamic IFRR Panel format; all thresholds CONFIG; security rules visible to SOC roles only)
+
+### D.1 Infrastructure (12.x)
+| Rule | Trigger | Insight | Flag | Risk | Recommendation |
+|---|---|---|---|---|---|
+| INF-01 | Time-to-exhaustion for CPU/memory/storage/GPU < N days (P50) | — | {asset} {resource} exhausts in ≈ {days} d | Service {svc} degradation ≈ {range}; peak at {date} | Plan capacity; runbook {id}; add node [create_change_request] |
+| INF-02 | Hardware pre-failure signals (ECC/SMART/PSU/fan) trending | — | {asset} shows pre-failure signals | Failure within ≈ {horizon}; {svc} impact | Schedule replacement; migrate workload [propose_migration] |
+| INF-03 | Link utilisation P95 > {u}% for {d} days | Traffic mix: {top_talkers} | Link {l} near saturation | Congestion on {services}; growth to {x}% by {date} | Upgrade or shape; review top talker |
+| INF-04 | Link flaps > N in window | — | {n} flaps on {link} in {h} h | Intermittent loss; {branches} affected | Check optics/provider; open ISP ticket [create_ticket] |
+| INF-05 | Site classified `power_lost` repeatedly | Recurring pattern: {schedule} | Site {s} lost power {n}× this month | ATM/POS offline ≈ {hrs} h; lost value ≈ {amt} | UPS/generator review; interim cash plan |
+| INF-06 | ATM fleet availability below target by region/model | Availability {x}% (+{pp}) vs last month | Availability {x}% below {target}% in {segment} | Customer impact ≈ {tx} lost transactions | Dispatch plan for top {n} faults; parts check |
+| INF-07 | Predicted ATM cash-out within {h} | — | {n} ATMs will run out of cash by {time} | Service failure; complaints | Replenishment schedule [propose_schedule] |
+| INF-08 | POS offline cluster in region/ISP | — | {n} terminals offline in {area} | Merchant sales lost ≈ {amt}/h | Check carrier/ISP; notify merchants [send_template] |
+| INF-09 | Unmapped ATM/POS code rate above limit | — | {pct}% device events unmapped | Failure taxonomy gaps; wrong dispatch | Extend mapping table (owner review) |
+| INF-10 | Backup/restore proof missing or replication beyond RPO | — | {n} services unproven for recovery | Data loss/outage beyond RTO/RPO | Run restore test; fix job [open_directive] |
+| INF-11 | Collector/source silent > T | — | {source} silent ({age}) | Blind spot; false "all clear" | Restore collector; mark data provisional |
+| INF-12 | Certificate expiring ≤ {d} days | — | {n} certificates expire within {d} d | Interface/service outage | Renew; owner reminders |
+
+### D.2 Cyber defence (restricted: SOC roles only; recommend-only)
+| Rule | Trigger | Insight | Flag | Risk | Recommendation |
+|---|---|---|---|---|---|
+| CYB-01 | Entity risk score above threshold (risk-based aggregation) | — | {entity} accumulated risk {r} across {n} signals | Possible compromise; ATT&CK stage {tactic} | **Analyst:** review incident {id}; options menu attached |
+| CYB-02 | Credential-attack pattern (spray/brute force/MFA fatigue) | — | {n} accounts targeted from {asn} | Account compromise; customer-credential spillover | **Analyst:** verify; consider blocking/resets per playbook; notify fraud bridge |
+| CYB-03 | DDoS-like traffic discriminated from flash crowd | — | Volumetric surge on {service} | Outage ≈ {range} of {service} | **Analyst:** request upstream mitigation per playbook; prepare comms |
+| CYB-04 | Exfiltration-like egress or DNS tunnelling pattern | — | Unusual outbound volume from {host} | Data loss; reporting obligations | **Analyst:** evidence preservation first; containment options listed |
+| CYB-05 | Threat-intel match on internal asset | — | Indicator {ioc} seen on {asset} (confidence {c}) | Active intrusion possible | **Analyst:** validate match quality; pivot queries attached |
+| CYB-06 | Critical vulnerability on exposed tier-1 asset past SLA | Patch SLA met {x}% (trend) | {cve} on {asset} unpatched {d} days; exposure {path} | Exploitation likelihood {band} | Patch/compensating control plan via change process |
+| CYB-07 | Detection coverage gap (ATT&CK technique or log source missing) | Coverage {x}% of mapped techniques | No working detection for {technique/log source} | Blind spot | Prioritise detection engineering task |
+| CYB-08 | Analyst time-to-acknowledge/contain exceeds SLA | Median time-to-contain {t} | Response SLA breached on {n} incidents | Attack dwell time grows | Staffing/rota review; evidence for any future autonomy decision |
+| CYB-09 | Privileged activity outside change window | — | Admin action on {system} without matching change | Misuse or shadow change | **Analyst:** verify with owner |
+
+### D.3 Application and integration (13.1 to 13.4, 13.7)
+| Rule | Trigger | Insight | Flag | Risk | Recommendation |
+|---|---|---|---|---|---|
+| APP-01 | SLO burn rate > threshold (fast and slow windows) | — | {svc} burning error budget {x}× | SLO breach in ≈ {h} h; customer impact | Invoke runbook {id}; consider rollback [open_directive] |
+| APP-02 | Error rate/latency regression after change | — | Regression on {svc} {m} min after release {r} | Failed transactions ≈ {n}; value {amt} | Evaluate rollback criteria; owner notified |
+| APP-03 | Synthetic journey failing at step S | — | {journey} fails at {step} from {vantage} | Customer-facing failure before real-user alarms | Check component {c}; run diagnostics R0 |
+| APP-04 | Queue depth/age growing beyond drain capacity | — | {queue} backlog {n}, drain ≈ {t} | Payment delays; settlement misses | Scale consumers; reprocess per runbook (R1 if idempotent) |
+| APP-05 | Interface certificate/key expiry or auth failures | — | {interface} auth errors up {x}% | Partner connectivity loss | Renew credentials via owner |
+| APP-06 | Batch critical path predicts window overrun | Batch finished {x} min earlier than baseline | EOD predicted to finish {t} past window | Settlement and reporting delays | Prioritise critical path; alert downstream |
+| APP-07 | High-risk change scheduled near peak/EOD/freeze | — | Change {id} risk {score} at {time} | Failure probability {band}; blast radius {svc} | Reschedule or add rollback rehearsal |
+| APP-08 | Change-failure rate improving | CFR down {pp} over {period} | — | — | Keep practices; share with teams |
+
+### D.4 Database (13.5, 13.6, 13.8)
+| Rule | Trigger | Insight | Flag | Risk | Recommendation |
+|---|---|---|---|---|---|
+| DB-01 | Storage/tablespace exhaustion forecast < N days | — | {db}/{ts} fills in ≈ {days} d | Write failures; outage | Add space; archive plan [create_change_request] |
+| DB-02 | Blocking-chain or lock storm | — | {n} sessions blocked by {root_session} | Transaction timeouts; failed payments | R0 diagnostics; DBA decides on action |
+| DB-03 | Replication lag above threshold | — | {replica} lag {s}s (RPO {rpo}s) | Data-loss exposure; stale reads | Run `db.replication_lag_high`; investigate long transactions |
+| DB-04 | Backup failed or older than policy | — | Backup of {db} {age} old | Unrecoverable data loss | Re-run; verify restore test |
+| DB-05 | Query plan regression/slow-query surge after change | Top slow queries by impact: {list} | Query {q} {x}× slower since {change} | Latency and timeouts on {svc} | Review plan/stat; consider rollback of change |
+| DB-06 | Connection pool saturation | — | Pool {p} at {u}% for {m} min | Connection errors; outage | Tune/scale per runbook (R1/R2) |
+| DB-07 | Integrity divergence (control totals/row counts/orphans) | — | {n} integrity checks failing on {tables} | Silent data corruption; wrong reports | Freeze dependent reports; investigate source; link recon |
+| DB-08 | Privileged access anomaly (restricted) | — | Unusual access to {sensitive_object} | Data exposure | **Analyst:** verify with data owner |
+| DB-09 | Database performance improved after tuning | Median latency −{x}% | — | — | Document and replicate |
+
+### D.5 Cross-domain Executive roll-up (cockpit)
+`TECH-01`: top business services at risk with root cause chain (e.g., card authorisation degraded ← DB lock storm ← release {r}); `TECH-02`: availability/SLO scorecard; `TECH-03`: unproven-recovery services; `TECH-04`: (restricted) security posture summary visible only to authorised executives.
+
+---
+
+# PART E. HANDOFF SEEDS (interfaces between separate ontologies; crosswalks required)
+| From → To | Payload | Crosswalk note |
+|---|---|---|
+| any infra/app/db agent → `rca` | `AlertGroup`, evidence refs, asset IDs | `closeMatch` to `rca:Symptom`; asset IDs via CMDB identifiers |
+| `rca` → `orch` | `Incident`, root candidate, business impact, directives | `closeMatch` to `orch:Artifact(Case)` |
+| `rca` → Payment Intelligence (1.8), Transaction Monitoring (1.2) | `service.degraded`, `infra.incident.*` | time window and service IDs normalised |
+| `atm` → Cash Flow (7.3) | at-risk cash-out list | `ATM.cashLevel` → cash position; units and currency mapped |
+| `atm` → Branch Operations (1.7) | device clusters by location, tamper indicators | location IDs mapped to branch IDs |
+| `threat` (restricted) → `scamintake`/ATO guard (11.5) | `cyber.credential_attack` summary (no raw logs) | only minimal indicators crossing classification boundary, with approval rule |
+| `apphealth`/`dbhealth` → `remediation` | `Finding` → runbook trigger | finding class concept → runbook `applies_to` |
+| `remediation` → Execution Service | `ActionDirective` (signed) | schema validated; `security` category denied |
+| `release` → all RCA agents | `ChangeEvent` | normalised change types |
+| `batch` → Treasury/Reconciliation | `batch.sla.at_risk` | affected files/windows mapped to settlement schedules |

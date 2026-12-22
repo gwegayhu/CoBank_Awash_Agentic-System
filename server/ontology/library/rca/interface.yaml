@@ -1,0 +1,32 @@
+namespace: rca
+interfaces:
+  - direction: export
+    concept: Incident
+    handoff_field: incident_case
+    counterpart_agent: orchestrator
+    required: true
+    description: Correlated Incident mapped to orch:Artifact(Case).
+  - direction: export
+    concept: BusinessImpact
+    handoff_field: service_degraded_signal
+    counterpart_agent: orchestrator
+    required: true
+    description: Service degradation & measured business impact signal.
+  - direction: export
+    concept: RootCandidate
+    handoff_field: root_finding
+    counterpart_agent: remediation
+    required: true
+    description: Root candidate finding handed to remediation.handle_finding.
+  - direction: import
+    concept: AlertGroup
+    handoff_field: alert_group
+    counterpart_agent: apphealth
+    required: true
+    description: Inbound AlertGroups from infra/app/db agents.
+  - direction: import
+    concept: ChangeEvent
+    handoff_field: change_event
+    counterpart_agent: release
+    required: false
+    description: Recent change events for lookback correlation.

@@ -1,0 +1,20 @@
+namespace: threat
+interfaces:
+  - direction: export
+    concept: Indicator
+    handoff_field: credential_attack_summary
+    counterpart_agent: scam_intake
+    required: false
+    description: Minimal restricted summary crossing to ATO guard (11.5).
+  - direction: export
+    concept: Incident
+    handoff_field: threat_incident_card
+    counterpart_agent: orchestrator
+    required: true
+    description: Restricted SOC incident card.
+  - direction: import
+    concept: Entity
+    handoff_field: tamper_signal
+    counterpart_agent: atm
+    required: false
+    description: Restricted ATM tamper indicator.

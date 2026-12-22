@@ -1,0 +1,29 @@
+namespace: apphealth
+standards:
+  - concept: Trace
+    standard: OTEL
+    ref_id: OTel-Tracing-SemConv
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — align span attributes.
+  - concept: SLO
+    standard: SRE
+    ref_id: SRE-SLI-SLO-ErrorBudget
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — confirm burn-rate windows.
+  - concept: Service
+    standard: ISO8583
+    ref_id: ISO8583-CardAuth-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — card auth service mapping.

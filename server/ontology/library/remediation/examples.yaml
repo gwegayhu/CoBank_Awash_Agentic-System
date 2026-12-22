@@ -1,0 +1,53 @@
+namespace: remediation
+examples:
+  - phrase: automation grant
+    lang: en
+    expected_concept: AutomationGrant
+  - phrase: change freeze calendar
+    lang: en
+    expected_concept: ChangeFreezeCalendar
+  - phrase: execution run
+    lang: en
+    expected_concept: ExecutionRun
+  - phrase: Runbook
+    lang: en
+    expected_concept: Runbook
+  - phrase: Runbook Step
+    lang: en
+    expected_concept: RunbookStep
+  - phrase: Diagnostic Step
+    lang: en
+    expected_concept: DiagnosticStep
+  - phrase: Guidance Step
+    lang: en
+    expected_concept: GuidanceStep
+  - phrase: Action Step
+    lang: en
+    expected_concept: ActionStep
+  - phrase: Risk Class
+    lang: en
+    expected_concept: RiskClass
+  - phrase: R0
+    lang: en
+    expected_concept: R0
+  - phrase: R1
+    lang: en
+    expected_concept: R1
+  - phrase: R2
+    lang: en
+    expected_concept: R2
+  - phrase: R3
+    lang: en
+    expected_concept: R3
+  - phrase: Category
+    lang: en
+    expected_concept: Category
+  - phrase: Infrastructure
+    lang: en
+    expected_concept: Infrastructure
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

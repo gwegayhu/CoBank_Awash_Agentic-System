@@ -1,0 +1,95 @@
+namespace: threat
+constraints:
+  - id: THR-C01
+    concept: ContainmentOption
+    kind: dependency
+    severity: block
+    message_key: threat.p_sec_01_manual_only
+    description: "P-SEC-01: ContainmentOption.executionMode MUST equal analystManual."
+    spec:
+      when_field: category
+      when_values:
+        - Security
+        - ContainmentOption
+      require_field: execution_mode
+      require_values:
+        - analystManual
+    violating_fixture:
+      category: Security
+      execution_mode: automated
+  - id: THR-C02
+    concept: Incident
+    kind: cardinality
+    severity: block
+    message_key: threat.incident_requires_detection
+    description: Every Incident requires >= 1 Detection with evidence; never LLM text alone.
+    spec:
+      field: detection_ids
+      min: 1
+    violating_fixture:
+      detection_ids: []
+  - id: THR-C03
+    concept: RedactionRecord
+    kind: dependency
+    severity: block
+    message_key: threat.redact_before_llm
+    description: Raw events containing secrets or PII may not enter prompts without
+      a RedactionRecord.
+    spec:
+      when_field: sent_to_llm
+      when_values:
+        - true
+      require_field: redaction_record_id
+    violating_fixture:
+      sent_to_llm: true
+      redaction_record_id: ""
+  - id: THR-C04
+    concept: AnalystDecision
+    kind: dependency
+    severity: block
+    message_key: threat.high_crit_no_autoclose
+    description: High and critical incidents cannot be auto-closed; AnalystDecision
+      required.
+    spec:
+      when_field: severity
+      when_values:
+        - High
+        - Critical
+      require_field: analyst_decision
+      require_values:
+        - TruePositive
+        - FalsePositive
+        - BenignTruePositive
+        - NeedsMoreInformation
+        - Escalated
+    violating_fixture:
+      severity: Critical
+      analyst_decision: autoClosed
+  - id: THR-C05
+    concept: Indicator
+    kind: dependency
+    severity: block
+    message_key: threat.tlp_approval
+    description: External Indicator sharing requires human approval respecting TLP.
+    spec:
+      when_field: share_external
+      when_values:
+        - true
+      require_field: human_approved
+      require_values:
+        - true
+    violating_fixture:
+      share_external: true
+      human_approved: false
+  - id: THR-C06
+    concept: Incident
+    kind: unit
+    severity: block
+    message_key: threat.restricted_classification
+    description: All threat data MUST carry classification = restricted.
+    spec:
+      field: classification
+      allowed_units:
+        - restricted
+    violating_fixture:
+      classification: internal

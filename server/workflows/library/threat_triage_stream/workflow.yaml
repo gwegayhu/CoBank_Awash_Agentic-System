@@ -1,0 +1,344 @@
+workflow_id: threat.triage_stream
+agent_id: threat
+title: Threat Detection & Triage (12.9 — RESTRICTED, Recommend-Only)
+version: 1
+ontology_release_ref: threat@1
+state_schema: contracts.ThreatTriageState
+state_keys:
+  - events
+  - redacted
+  - detections
+  - ueba
+  - risk
+  - incident
+  - killchain
+  - above_threshold
+  - card
+  - option_menu
+  - analyst_decision
+  - verified
+budgets:
+  max_steps: 35
+  max_seconds: 60
+  max_tokens: 6000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: ingest_security_events_ocsf
+nodes:
+  - id: ingest_security_events_ocsf
+    label: Ingest Security Events (OCSF)
+    type: tool
+    reads:
+      - events
+    writes:
+      - events
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:SecurityEvent
+    timeout_s: 30
+  - id: sanitise_untrusted_fields
+    label: Sanitise Untrusted Fields
+    type: rule
+    reads:
+      - events
+    writes:
+      - events
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:SecurityEvent
+    timeout_s: 30
+  - id: redact_secrets_pii
+    label: Redact Secrets & PII
+    type: rule
+    reads:
+      - events
+    writes:
+      - redacted
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:RedactionRecord
+    timeout_s: 30
+  - id: detection_rules_eval
+    label: Detection Rules Eval
+    type: rule
+    reads:
+      - redacted
+    writes:
+      - detections
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:DetectionRule
+        - threat:Detection
+    timeout_s: 30
+  - id: ueba_baseline_eval
+    label: UEBA Baseline Eval
+    type: rule
+    reads:
+      - redacted
+    writes:
+      - ueba
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:EntityBaseline
+    timeout_s: 30
+  - id: risk_aggregation_per_entity
+    label: Risk Aggregation Per Entity
+    type: rule
+    reads:
+      - detections
+      - ueba
+    writes:
+      - risk
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:RiskScore
+    timeout_s: 30
+  - id: enrich_asset_criticality_identity_intel
+    label: Enrich Criticality & Intel
+    type: tool
+    reads:
+      - risk
+    writes:
+      - risk
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:AssetCriticality
+        - threat:Indicator
+    timeout_s: 30
+  - id: dedupe_group_into_incident
+    label: Dedupe & Group Into Incident
+    type: rule
+    reads:
+      - risk
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:Incident
+    timeout_s: 30
+  - id: estimate_killchain_stage
+    label: Estimate Kill-Chain Stage
+    type: rule
+    reads:
+      - incident
+    writes:
+      - killchain
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:AttackTactic
+        - threat:AttackTechnique
+    timeout_s: 30
+  - id: score_severity_confidence
+    label: Score Severity & Confidence
+    type: rule
+    reads:
+      - killchain
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:Severity
+        - threat:Confidence
+    timeout_s: 30
+  - id: above_notify_threshold
+    label: Above Notify Threshold?
+    type: router
+    reads:
+      - incident
+    writes:
+      - above_threshold
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:Severity
+    timeout_s: 30
+  - id: hold_in_watchlist
+    label: Hold In Watchlist
+    type: rule
+    reads:
+      - incident
+    writes:
+      - analyst_decision
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:RiskScore
+    timeout_s: 30
+  - id: page_oncall_soc_out_of_band
+    label: Page On-Call SOC (OOB)
+    type: tool
+    reads:
+      - incident
+    writes:
+      - incident
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:PageEvent
+    timeout_s: 30
+  - id: build_incident_card
+    label: Build Incident Card (Evidence Only)
+    type: llm
+    reads:
+      - incident
+    writes:
+      - card
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:Incident
+    timeout_s: 30
+    on_error: request_ir_advisor_menu
+  - id: request_ir_advisor_menu
+    label: Request IR Advisor Menu (Manual Only)
+    type: subgraph
+    reads:
+      - incident
+    writes:
+      - option_menu
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:ContainmentOption
+    timeout_s: 30
+  - id: human_gate_soc_analyst
+    label: "Human Gate: SOC Analyst"
+    type: human_gate
+    reads:
+      - option_menu
+    writes:
+      - analyst_decision
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:AnalystDecision
+    timeout_s: 30
+  - id: record_decision_and_feedback
+    label: Record Decision & Feedback
+    type: tool
+    reads:
+      - analyst_decision
+    writes:
+      - analyst_decision
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:AnalystDecision
+    timeout_s: 30
+  - id: verify_and_audit
+    label: Verify P-SEC-01 & Audit
+    type: verifier
+    reads:
+      - analyst_decision
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - threat:Incident
+    timeout_s: 30
+edges:
+  - from: ingest_security_events_ocsf
+    to: sanitise_untrusted_fields
+    kind: normal
+  - from: sanitise_untrusted_fields
+    to: redact_secrets_pii
+    kind: normal
+  - from: redact_secrets_pii
+    to: detection_rules_eval
+    kind: normal
+  - from: redact_secrets_pii
+    to: ueba_baseline_eval
+    kind: normal
+  - from: detection_rules_eval
+    to: risk_aggregation_per_entity
+    kind: normal
+  - from: ueba_baseline_eval
+    to: risk_aggregation_per_entity
+    kind: normal
+  - from: risk_aggregation_per_entity
+    to: enrich_asset_criticality_identity_intel
+    kind: normal
+  - from: enrich_asset_criticality_identity_intel
+    to: dedupe_group_into_incident
+    kind: normal
+  - from: dedupe_group_into_incident
+    to: estimate_killchain_stage
+    kind: normal
+  - from: estimate_killchain_stage
+    to: score_severity_confidence
+    kind: normal
+  - from: score_severity_confidence
+    to: page_oncall_soc_out_of_band
+    kind: error
+    label: critical
+  - from: page_oncall_soc_out_of_band
+    to: build_incident_card
+    kind: normal
+  - from: score_severity_confidence
+    to: above_notify_threshold
+    kind: normal
+  - from: above_notify_threshold
+    to: hold_in_watchlist
+    kind: normal
+    when: not state.prob_above_threshold
+    label: no
+  - from: above_notify_threshold
+    to: build_incident_card
+    kind: normal
+    when: state.prob_above_threshold
+    label: yes
+  - from: hold_in_watchlist
+    to: verify_and_audit
+    kind: normal
+  - from: build_incident_card
+    to: request_ir_advisor_menu
+    kind: normal
+  - from: request_ir_advisor_menu
+    to: human_gate_soc_analyst
+    kind: normal
+  - from: human_gate_soc_analyst
+    to: record_decision_and_feedback
+    kind: normal
+  - from: record_decision_and_feedback
+    to: verify_and_audit
+    kind: normal
+  - from: verify_and_audit
+    to: analyst_decision_recorded
+    kind: normal
+interrupts:
+  - node: human_gate_soc_analyst
+    role: SOC Analyst (Restricted)
+    sla: PT15M
+    on_timeout: page_oncall_soc_out_of_band
+terminals:
+  - analyst_decision_recorded
+  - needs_human
+guards:
+  max_loops: {}
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+    - sec.block_*
+    - sec.isolate_*
+    - sec.disable_*
+    - fw.deny_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

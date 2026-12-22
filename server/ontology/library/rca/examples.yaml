@@ -1,0 +1,59 @@
+namespace: rca
+examples:
+  - phrase: root cause candidate
+    lang: en
+    expected_concept: RootCandidate
+  - phrase: business impact
+    lang: en
+    expected_concept: BusinessImpact
+  - phrase: blast radius
+    lang: en
+    expected_concept: BlastRadius
+  - phrase: አጋጣሚ / መቆራረጥ
+    lang: am
+    expected_concept: Incident
+  - phrase: ዋና ምክንያት እጩ
+    lang: am
+    expected_concept: RootCandidate
+  - phrase: Incident
+    lang: en
+    expected_concept: Incident
+  - phrase: Problem
+    lang: en
+    expected_concept: Problem
+  - phrase: Incident State
+    lang: en
+    expected_concept: IncidentState
+  - phrase: Detected
+    lang: en
+    expected_concept: Detected
+  - phrase: Triaged
+    lang: en
+    expected_concept: Triaged
+  - phrase: Mitigating
+    lang: en
+    expected_concept: Mitigating
+  - phrase: Monitoring
+    lang: en
+    expected_concept: Monitoring
+  - phrase: Resolved
+    lang: en
+    expected_concept: Resolved
+  - phrase: Closed
+    lang: en
+    expected_concept: Closed
+  - phrase: Severity
+    lang: en
+    expected_concept: Severity
+  - phrase: Sev1
+    lang: en
+    expected_concept: Sev1
+  - phrase: Sev2
+    lang: en
+    expected_concept: Sev2
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

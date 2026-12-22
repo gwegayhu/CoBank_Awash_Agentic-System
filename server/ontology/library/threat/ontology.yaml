@@ -1,0 +1,529 @@
+meta:
+  prefix: threat
+  agent_id: threat
+  title: Threat Detection & Triage Ontology (12.9 — RESTRICTED)
+  base_iri: https://agenticbank.alta.et/ont/threat#
+  owner: Chief Information Security Officer (SOC)
+  technical_owner: SOC Detection Engineering
+  status: active
+  version: 1
+  description: Strictly restricted, recommend-only ontology for
+    threat.triage_stream. P-SEC-01 blocks any executionMode other than
+    analystManual.
+concepts:
+  - local_name: SecurityEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Normalized OCSF-aligned security event (PROPOSED; restricted
+      classification).
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: Detection
+        note: SecurityEvent is raw input; Detection is a rule/UEBA match.
+  - local_name: Entity
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Tracked security principal or infrastructure entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: UserAccount
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: User Account."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: ServiceAccount
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: Service Account."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Host
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: Host."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: IPAddress
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: IPAddress."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Domain
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: Domain."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Application
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: Application."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: DatabaseAccount
+    kind: class
+    parent: Entity
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Security Entity subtype: Database Account."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: DetectionRule
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Versioned detection rule with tests, owner, review date, and
+      ATT&CK mapping.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Detection
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Alert match produced by a DetectionRule or UEBA baseline.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: EntityBaseline
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Behavioral UEBA baseline per entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: RiskScore
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Decayed, capped additive entity risk score.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Incident
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Restricted security incident aggregating >= 1 evidence-backed Detection.
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: Detection
+        note: Incident aggregates detections; Detection is an individual match.
+  - local_name: AttackTactic
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: MITRE ATT&CK tactic candidate (SME verification required).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: AttackTechnique
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: MITRE ATT&CK technique candidate loaded from verified mapping table.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: T1110_003
+    kind: individual
+    parent: AttackTechnique
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "PROPOSED ATT&CK technique candidate: Password Spraying."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: T1071_001
+    kind: individual
+    parent: AttackTechnique
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "PROPOSED ATT&CK technique candidate: Application Layer Protocol."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: T1005
+    kind: individual
+    parent: AttackTechnique
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "PROPOSED ATT&CK technique candidate: Data from Local System."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: T1190
+    kind: individual
+    parent: AttackTechnique
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "PROPOSED ATT&CK technique candidate: Exploit Public-Facing Application."
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: KillChainStage
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Estimated attack kill-chain stage.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Indicator
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Threat indicator carrying type, value, source, TLP, and reliability.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: ThreatIntelSource
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: External or internal threat intelligence feed.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: AssetCriticality
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: CMDB asset criticality band Tier1..Tier4.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Tier1
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: asset_criticality
+    definition_en: Crown-jewel banking system (highest criticality).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Tier2
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: asset_criticality
+    definition_en: Important business system.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Tier3
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: asset_criticality
+    definition_en: Supporting internal system.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Tier4
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: asset_criticality
+    definition_en: Sandbox or low-impact system.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Confidence
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Evidence strength rating (distinct from Severity impact).
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: Severity
+        note: Confidence measures evidence strength; Severity measures potential impact.
+  - local_name: Severity
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Impact severity of a security incident.
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: Confidence
+        note: Severity is impact magnitude; Confidence is certainty of evidence.
+  - local_name: AnalystDecision
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Mandatory human SOC analyst disposition for high/critical incidents.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: TruePositive
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: analyst_decision
+    definition_en: Confirmed malicious activity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: FalsePositive
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: analyst_decision
+    definition_en: Benign noise triggered incorrectly.
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: BenignTruePositive
+        note: FalsePositive means rule erred; BenignTruePositive means real activity
+          that was authorized.
+  - local_name: BenignTruePositive
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: analyst_decision
+    definition_en: Real matching behavior confirmed as authorized/expected.
+    source: Pilot Workflows & Ontologies Part 3
+    not_confused_with:
+      - concept: FalsePositive
+        note: BenignTruePositive is authorized activity; FalsePositive is an incorrect
+          match.
+  - local_name: NeedsMoreInformation
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: analyst_decision
+    definition_en: Awaiting additional analyst evidence.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: Escalated
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: analyst_decision
+    definition_en: Escalated to senior SOC / CISO / Compliance.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: ContainmentOption
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Manual-only containment option menu entry (executionMode MUST be
+      analystManual per P-SEC-01).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: BlockIndicator
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Block Indicator (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: IsolateHost
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Isolate Host (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: DisableAccount
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Disable Account (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: RevokeSession
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Revoke Session (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: RotateCredential
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Rotate Credential (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: RestrictNetworkSegment
+    kind: individual
+    parent: ContainmentOption
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Manual analyst containment option: Restrict Network Segment (P-SEC-01)."
+    source: Pilot Workflows & Ontologies Part 3
+    attrs:
+      executionMode: analystManual
+  - local_name: EvidencePreservationItem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Forensic log/hash preservation step.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: ResponseSLA
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: SOC acknowledgement and containment time SLA.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: RedactionRecord
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Proof that secrets/tokens/PII were redacted prior to any LLM call.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: PageEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Out-of-band SOC paging notification (SMS/voice).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: firedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Detection
+    range: DetectionRule
+    definition_en: Detection fired by versioned DetectionRule.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: about
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Detection
+    range: Entity
+    definition_en: Detection concerns tracked Entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: mapsTo
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Detection
+    range: AttackTechnique
+    definition_en: Detection maps to verified ATT&CK technique (or unmapped).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: forEntity
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: RiskScore
+    range: Entity
+    definition_en: RiskScore calculated for Entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: aggregates
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: Detection
+    definition_en: Incident aggregates >= 1 Detection.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: affects
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: Entity
+    definition_en: Incident affects Entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: hasContainmentOption
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: ContainmentOption
+    definition_en: Incident exposes manual-only ContainmentOptions.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: matchedOn
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Indicator
+    range: Entity
+    definition_en: Indicator matched internal Entity.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: decidedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: AnalystDecision
+    definition_en: Incident closed by human AnalystDecision.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: riskValue
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: RiskScore
+    range: xsd:decimal
+    definition_en: Decayed risk score value.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: riskDecayHalfLifeHours
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: RiskScore
+    range: xsd:decimal
+    unit: hours
+    definition_en: Risk decay half-life in hours.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: tlp
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Indicator
+    range: xsd:string
+    definition_en: Traffic Light Protocol sharing label (RED/AMBER/GREEN/CLEAR).
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: ackSeconds
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ResponseSLA
+    range: xsd:integer
+    unit: seconds
+    definition_en: Time to acknowledge in seconds.
+    source: Pilot Workflows & Ontologies Part 3
+  - local_name: containSeconds
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ResponseSLA
+    range: xsd:integer
+    unit: seconds
+    definition_en: Time to analyst-executed containment in seconds.
+    source: Pilot Workflows & Ontologies Part 3
+edges:
+  - subject: Detection
+    predicate: firedBy
+    object: DetectionRule
+    provenance: infra-appdb-pilot-v1
+  - subject: Detection
+    predicate: about
+    object: Entity
+    provenance: infra-appdb-pilot-v1
+  - subject: Detection
+    predicate: mapsTo
+    object: AttackTechnique
+    provenance: infra-appdb-pilot-v1
+  - subject: RiskScore
+    predicate: forEntity
+    object: Entity
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: aggregates
+    object: Detection
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: affects
+    object: Entity
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: hasContainmentOption
+    object: ContainmentOption
+    provenance: infra-appdb-pilot-v1
+  - subject: Indicator
+    predicate: matchedOn
+    object: Entity
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: decidedBy
+    object: AnalystDecision
+    provenance: infra-appdb-pilot-v1

@@ -1,0 +1,56 @@
+namespace: threat
+standards:
+  - concept: AttackTechnique
+    standard: MITRE_ATTACK
+    ref_id: ATT&CK-Enterprise-Candidate
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — load SME-verified ATT&CK table.
+  - concept: SecurityEvent
+    standard: OCSF
+    ref_id: OCSF-Event-Schema-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify OCSF event class mapping.
+  - concept: DetectionRule
+    standard: SIGMA
+    ref_id: Sigma-Rule-Format-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — detection rule syntax.
+  - concept: Indicator
+    standard: STIX_TAXII
+    ref_id: STIX-2.1-IOC-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — threat intel sharing.
+  - concept: Incident
+    standard: NIST_CSF
+    ref_id: NIST-CSF-2.0-DE.AE
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify compliance mapping.
+  - concept: ContainmentOption
+    standard: ISO27001
+    ref_id: ISO27001-Incident-Control-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — manual control assurance.

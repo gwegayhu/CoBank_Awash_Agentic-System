@@ -1,9 +1,4 @@
 {
-  "f567bf9b697543273d1ea9ec3c842dbfc5dff793a3c5140bece1015dd577cb3e": {
-    "role": "Operations Officer",
-    "createdAt": 1797799702299,
-    "expiresAt": 1797886102299
-  },
   "58506e18521d29fbd4e48f9ed95c01313f223cb342014efaace72aab5224c032": {
     "role": "Platform Administrator",
     "createdAt": 1797837653683,
@@ -48,5 +43,10 @@
     "role": "Executive (CEO Office)",
     "createdAt": 1797884454261,
     "expiresAt": 1797970854261
+  },
+  "591cfacda0b3c1b02ee538580fab326a4db7b97ea8ee2692fbe4bad469e221f5": {
+    "role": "Executive (CEO Office)",
+    "createdAt": 1797917374841,
+    "expiresAt": 1798003774841
   }
 }

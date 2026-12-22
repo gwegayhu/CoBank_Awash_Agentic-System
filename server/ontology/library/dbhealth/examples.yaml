@@ -1,0 +1,53 @@
+namespace: dbhealth
+examples:
+  - phrase: blocking chain
+    lang: en
+    expected_concept: BlockingChain
+  - phrase: restore test
+    lang: en
+    expected_concept: RestoreTest
+  - phrase: plan regression
+    lang: en
+    expected_concept: PlanRegression
+  - phrase: Database Instance
+    lang: en
+    expected_concept: DatabaseInstance
+  - phrase: Primary Instance
+    lang: en
+    expected_concept: PrimaryInstance
+  - phrase: Replica Instance
+    lang: en
+    expected_concept: ReplicaInstance
+  - phrase: Engine
+    lang: en
+    expected_concept: Engine
+  - phrase: Session
+    lang: en
+    expected_concept: Session
+  - phrase: Wait Event
+    lang: en
+    expected_concept: WaitEvent
+  - phrase: IOWait
+    lang: en
+    expected_concept: IOWait
+  - phrase: Lock Wait
+    lang: en
+    expected_concept: LockWait
+  - phrase: CPUWait
+    lang: en
+    expected_concept: CPUWait
+  - phrase: Network Wait
+    lang: en
+    expected_concept: NetworkWait
+  - phrase: Commit Wait
+    lang: en
+    expected_concept: CommitWait
+  - phrase: Other Wait
+    lang: en
+    expected_concept: OtherWait
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

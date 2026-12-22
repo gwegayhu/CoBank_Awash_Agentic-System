@@ -1,0 +1,20 @@
+namespace: dbhealth
+interfaces:
+  - direction: export
+    concept: Finding
+    handoff_field: db_finding
+    counterpart_agent: remediation
+    required: true
+    description: DB finding routed to remediation.handle_finding.
+  - direction: export
+    concept: Finding
+    handoff_field: alert_group
+    counterpart_agent: rca
+    required: false
+    description: DB AlertGroup sent to RCA.
+  - direction: import
+    concept: DatabaseInstance
+    handoff_field: batch_window
+    counterpart_agent: batch
+    required: false
+    description: EOD batch context from batch agent.

@@ -1,0 +1,368 @@
+namespace: atm
+labels:
+  - concept: ATMDevice
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ATMDevice
+    review_status: approved
+  - concept: ATMModule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ATMModule
+    review_status: approved
+  - concept: CashDispenser
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Dispenser
+    review_status: approved
+  - concept: Cassette
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cassette
+    review_status: approved
+  - concept: CardReader
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Card Reader
+    review_status: approved
+  - concept: PinPad
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Pin Pad
+    review_status: approved
+  - concept: ReceiptPrinter
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Receipt Printer
+    review_status: approved
+  - concept: DepositModule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Deposit Module
+    review_status: approved
+  - concept: DoorSensor
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Door Sensor
+    review_status: approved
+  - concept: Safe
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Safe
+    review_status: approved
+  - concept: UPS
+    lang: en
+    script: Latn
+    label_type: pref
+    text: UPS
+    review_status: approved
+  - concept: NetworkInterface
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Network Interface
+    review_status: approved
+  - concept: Camera
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Camera
+    review_status: approved
+  - concept: DeviceStatusEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Device Status Event
+    review_status: approved
+  - concept: DeviceState
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Device State
+    review_status: approved
+  - concept: InService
+    lang: en
+    script: Latn
+    label_type: pref
+    text: In Service
+    review_status: approved
+  - concept: InServiceLimited
+    lang: en
+    script: Latn
+    label_type: pref
+    text: In Service Limited
+    review_status: approved
+  - concept: OutOfService
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Out Of Service
+    review_status: approved
+  - concept: Offline
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Offline
+    review_status: approved
+  - concept: Maintenance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Maintenance
+    review_status: approved
+  - concept: Unknown
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unknown
+    review_status: approved
+  - concept: FailureClass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Failure Class
+    review_status: approved
+  - concept: CashDispenserFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Dispenser Fault
+    review_status: approved
+  - concept: CardReaderFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Card Reader Fault
+    review_status: approved
+  - concept: PinPadFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Pin Pad Fault
+    review_status: approved
+  - concept: PrinterFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Printer Fault
+    review_status: approved
+  - concept: NetworkDown
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Network Down
+    review_status: approved
+  - concept: HostUnreachable
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Host Unreachable
+    review_status: approved
+  - concept: OutOfCash
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Out Of Cash
+    review_status: approved
+  - concept: CassetteLow
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cassette Low
+    review_status: approved
+  - concept: PowerLoss
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Power Loss
+    review_status: approved
+  - concept: DoorOpenUnscheduled
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Door Open Unscheduled
+    review_status: approved
+  - concept: SoftwareHang
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Software Hang
+    review_status: approved
+  - concept: HostDeclineSurge
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Host Decline Surge
+    review_status: approved
+  - concept: UnknownFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unknown Fault
+    review_status: approved
+  - concept: VendorModel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Vendor Model
+    review_status: approved
+  - concept: FirmwareVersion
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Firmware Version
+    review_status: approved
+  - concept: VendorCodeMapping
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Vendor Code Mapping
+    review_status: approved
+  - concept: RootCauseSplit
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Root Cause Split
+    review_status: approved
+  - concept: AvailabilityMeasure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Availability Measure
+    review_status: approved
+  - concept: ScheduledServiceTime
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Scheduled Service Time
+    review_status: approved
+  - concept: ServiceTicket
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Service Ticket
+    review_status: approved
+  - concept: DispatchProposal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Dispatch Proposal
+    review_status: approved
+  - concept: FieldEngineer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Field Engineer
+    review_status: approved
+  - concept: SparePart
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Spare Part
+    review_status: approved
+  - concept: CashLevel
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Cash Level
+    review_status: approved
+  - concept: FailureRisk
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Failure Risk
+    review_status: approved
+  - concept: TamperIndicator
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Tamper Indicator
+    review_status: approved
+  - concept: DoorOpenUnscheduledInd
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Door Open Unscheduled Ind
+    review_status: approved
+  - concept: UnexpectedPeripheralInd
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unexpected Peripheral Ind
+    review_status: approved
+  - concept: AbnormalCommandSequenceInd
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Abnormal Command Sequence Ind
+    review_status: approved
+  - concept: CardReaderAnomalyInd
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Card Reader Anomaly Ind
+    review_status: approved
+  - concept: Site
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Site
+    review_status: approved
+  - concept: Branch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Branch
+    review_status: approved
+  - concept: AvailabilityFormulaRule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Availability Formula Rule
+    review_status: approved
+  - concept: OutOfCash
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ገንዘብ አልቋል
+    review_status: machine_draft
+  - concept: PowerLoss
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የመብራት መቆራረጥ
+    review_status: machine_draft
+  - concept: CashDispenser
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የገንዘብ ማውጫ ክፍል
+    review_status: machine_draft
+  - concept: OutOfCash
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Maallaqni dhumeera
+    review_status: machine_draft
+  - concept: OutOfCash
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ገንዘብ ተወዲኡ
+    review_status: machine_draft
+  - concept: OutOfCash
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Lacagtu way dhammaatay
+    review_status: machine_draft

@@ -1,0 +1,406 @@
+description: Crosswalks connecting rca, atm, threat (restricted), apphealth,
+  dbhealth, remediation, orch, and liquidity.
+crosswalks:
+  - id: CW-RCA-ORCH-CASE
+    source_ns: rca
+    source_concept: Incident
+    source_field: incident_case
+    target_ns: orch
+    target_concept: Artifact
+    target_field: incident_case
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    notes: Maps rca:Incident to orch:Artifact(Case).
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        incident_id: INC-2026-1988
+        severity: Sev1
+      expected:
+        value:
+          incident_id: INC-2026-1988
+          severity: Sev1
+        source_ns: rca
+        crosswalk_id: CW-RCA-ORCH-CASE
+  - id: CW-RCA-ORCH-DEGRADED
+    source_ns: rca
+    source_concept: BusinessImpact
+    source_field: service_degraded_signal
+    target_ns: orch
+    target_concept: Signal
+    target_field: service_degraded_signal
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: Normalized service degradation signal for Payments & Tx Monitoring.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        service: Core Banking T24
+        impact_source: switch_telemetry
+      expected:
+        value:
+          service: Core Banking T24
+          impact_source: switch_telemetry
+        source_ns: rca
+        crosswalk_id: CW-RCA-ORCH-DEGRADED
+  - id: CW-APP-RCA-ALERT
+    source_ns: apphealth
+    source_concept: Finding
+    source_field: alert_group
+    target_ns: rca
+    target_concept: AlertGroup
+    target_field: alert_group
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    notes: App health finding normalized to rca:AlertGroup.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        service: APP-MOBILE-BANKING
+        burn_rate: 4.8
+      expected:
+        value:
+          service: APP-MOBILE-BANKING
+          burn_rate: 4.8
+        source_ns: apphealth
+        crosswalk_id: CW-APP-RCA-ALERT
+  - id: CW-DB-RCA-ALERT
+    source_ns: dbhealth
+    source_concept: Finding
+    source_field: alert_group
+    target_ns: rca
+    target_concept: AlertGroup
+    target_field: alert_group
+    relation: closeMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        db: DB-CORE-T24-PRI
+        lag_sec: 184
+      expected:
+        value:
+          db: DB-CORE-T24-PRI
+          lag_sec: 184
+        source_ns: dbhealth
+        crosswalk_id: CW-DB-RCA-ALERT
+  - id: CW-RCA-REM-FINDING
+    source_ns: rca
+    source_concept: RootCandidate
+    source_field: root_finding
+    target_ns: remediation
+    target_concept: Directive
+    target_field: root_finding
+    relation: relatedMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        ci: WAN-ETHSWITCH-PRI-01
+        class: LinkLoss
+      expected:
+        value:
+          ci: WAN-ETHSWITCH-PRI-01
+          class: LinkLoss
+        source_ns: rca
+        crosswalk_id: CW-RCA-REM-FINDING
+  - id: CW-APP-REM-FINDING
+    source_ns: apphealth
+    source_concept: Finding
+    source_field: app_finding
+    target_ns: remediation
+    target_concept: Directive
+    target_field: app_finding
+    relation: relatedMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        app: APP-MOBILE-BANKING
+        failure_class: ConfigError
+      expected:
+        value:
+          app: APP-MOBILE-BANKING
+          failure_class: ConfigError
+        source_ns: apphealth
+        crosswalk_id: CW-APP-REM-FINDING
+  - id: CW-DB-REM-FINDING
+    source_ns: dbhealth
+    source_concept: Finding
+    source_field: db_finding
+    target_ns: remediation
+    target_concept: Directive
+    target_field: db_finding
+    relation: relatedMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        db: DB-CORE-T24-PRI
+        issue: BlockingChain
+      expected:
+        value:
+          db: DB-CORE-T24-PRI
+          issue: BlockingChain
+        source_ns: dbhealth
+        crosswalk_id: CW-DB-REM-FINDING
+  - id: CW-REM-ORCH-RESULT
+    source_ns: remediation
+    source_concept: ExecutionRun
+    source_field: execution_result
+    target_ns: orch
+    target_concept: ExecutionRecord
+    target_field: execution_result
+    relation: exactMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        directive_id: DIR-101
+        status: executed
+      expected:
+        value:
+          directive_id: DIR-101
+          status: executed
+        source_ns: remediation
+        crosswalk_id: CW-REM-ORCH-RESULT
+  - id: CW-ATM-LIQ-CASH
+    source_ns: atm
+    source_concept: CashLevel
+    source_field: at_risk_cash_list
+    target_ns: liquidity
+    target_concept: CashFlow
+    target_field: at_risk_cash_list
+    relation: closeMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: ATM cash-out handoff to Cash Flow Agent (7.3).
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        atm_id: ATM-AA-0142
+        cash_etb: 185000
+      expected:
+        value:
+          atm_id: ATM-AA-0142
+          cash_etb: 185000
+        source_ns: atm
+        crosswalk_id: CW-ATM-LIQ-CASH
+  - id: CW-ATM-THREAT-TAMPER
+    source_ns: atm
+    source_concept: TamperIndicator
+    source_field: tamper_signal
+    target_ns: threat
+    target_concept: Entity
+    target_field: tamper_signal
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: RESTRICTED crosswalk — minimal tamper summary sent to Threat Agent (12.9).
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        atm_id: ATM-HW-0109
+        indicator: UnexpectedPeripheralInd
+      expected:
+        value:
+          atm_id: ATM-HW-0109
+          indicator: UnexpectedPeripheralInd
+        source_ns: atm
+        crosswalk_id: CW-ATM-THREAT-TAMPER
+  - id: CW-THREAT-SCAM-CRED
+    source_ns: threat
+    source_concept: Indicator
+    source_field: credential_attack_summary
+    target_ns: scamintake
+    target_concept: Handoff
+    target_field: credential_attack_summary
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: RESTRICTED boundary crosswalk — minimal summary only (no raw SOC logs).
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        pattern: password_spray
+        targets_count: 64
+      expected:
+        value:
+          pattern: password_spray
+          targets_count: 64
+        source_ns: threat
+        crosswalk_id: CW-THREAT-SCAM-CRED
+  - id: CW-THREAT-ORCH-CARD
+    source_ns: threat
+    source_concept: Incident
+    source_field: threat_incident_card
+    target_ns: orch
+    target_concept: Artifact
+    target_field: threat_incident_card
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: RESTRICTED SOC incident card reference.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        case_id: SOC-2026-0891
+        execution_mode: analystManual
+      expected:
+        value:
+          case_id: SOC-2026-0891
+          execution_mode: analystManual
+        source_ns: threat
+        crosswalk_id: CW-THREAT-ORCH-CARD
+  - id: CW-ATM-RCA-ALERT
+    source_ns: atm
+    source_concept: ServiceTicket
+    source_field: alert_group
+    target_ns: rca
+    target_concept: AlertGroup
+    target_field: alert_group
+    relation: closeMatch
+    status: approved
+    approved_by: Platform Architect (Seed)
+    approved_on: 2026-12-22
+    notes: Clustered ATM failures forwarded to RCA as AlertGroup.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        site_id: BR-KIRKOS-07
+        offline_count: 3
+      expected:
+        value:
+          site_id: BR-KIRKOS-07
+          offline_count: 3
+        source_ns: atm
+        crosswalk_id: CW-ATM-RCA-ALERT
+  - id: CW-RCA-ATM-DECLINE
+    source_ns: rca
+    source_concept: BusinessImpact
+    source_field: host_decline_evidence
+    target_ns: atm
+    target_concept: RootCauseSplit
+    target_field: host_decline_evidence
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: Host decline surge evidence routed from RCA/switch to ATM fleet split.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        rc: "91"
+        surge_ratio: 4.2
+      expected:
+        value:
+          rc: "91"
+          surge_ratio: 4.2
+        source_ns: rca
+        crosswalk_id: CW-RCA-ATM-DECLINE
+  - id: CW-ORCH-APP-CHANGE
+    source_ns: orch
+    source_concept: ExecutionRecord
+    source_field: change_event
+    target_ns: apphealth
+    target_concept: Release
+    target_field: change_event
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: Normalized ChangeEvent imported by apphealth for regression correlation.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        change_id: CHG-2026-1192
+        service: APP-MOBILE-BANKING
+      expected:
+        value:
+          change_id: CHG-2026-1192
+          service: APP-MOBILE-BANKING
+        source_ns: orch
+        crosswalk_id: CW-ORCH-APP-CHANGE
+  - id: CW-ORCH-RCA-CHANGE
+    source_ns: orch
+    source_concept: ExecutionRecord
+    source_field: change_event
+    target_ns: rca
+    target_concept: ChangeEvent
+    target_field: change_event
+    relation: closeMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: Normalized ChangeEvent imported by rca for lookback correlation.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        change_id: CHG-2026-1188
+        lookback_min: 60
+      expected:
+        value:
+          change_id: CHG-2026-1188
+          lookback_min: 60
+        source_ns: orch
+        crosswalk_id: CW-ORCH-RCA-CHANGE
+  - id: CW-ORCH-DB-BATCH
+    source_ns: orch
+    source_concept: Signal
+    source_field: batch_window
+    target_ns: dbhealth
+    target_concept: DatabaseInstance
+    target_field: batch_window
+    relation: relatedMatch
+    status: proposed
+    approved_by: null
+    approved_on: null
+    notes: EOD batch window signal imported by dbhealth to avoid false lock alarms.
+    transform:
+      type: wrap_object
+    test_fixture:
+      input:
+        job: BATCH-T24-EOD-INTEREST
+        window: active
+      expected:
+        value:
+          job: BATCH-T24-EOD-INTEREST
+          window: active
+        source_ns: orch
+        crosswalk_id: CW-ORCH-DB-BATCH

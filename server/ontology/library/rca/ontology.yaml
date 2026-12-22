@@ -1,0 +1,651 @@
+meta:
+  prefix: rca
+  agent_id: rca
+  title: Incident Correlation & Root-Cause Ontology (12.6)
+  base_iri: https://agenticbank.alta.et/ont/rca#
+  owner: Head of IT Operations & SRE
+  technical_owner: AIOps & Observability Engineering
+  status: active
+  version: 1
+  description: "Pilot namespace for rca.manage_incident: AlertGroups,
+    dependency-backed RootCandidates, ChangeEvents, BusinessImpact provenance,
+    and Sev1/Sev2 state-transition guards."
+concepts:
+  - local_name: Incident
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Correlated operational incident grouping one or more AlertGroups
+      with impact and lifecycle state.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: Alert
+        note: Alert is an individual raw signal; Incident groups related AlertGroups.
+      - concept: Problem
+        note: Problem represents a recurring underlying cause across multiple incidents.
+  - local_name: Problem
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Recurring root cause pattern linking multiple closed or active incidents.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: Incident
+        note: Incident is a single service disruption event; Problem tracks systemic
+          recurrence.
+  - local_name: IncidentState
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Lifecycle state of an operational incident (Detected -> Triaged
+      -> Mitigating -> Monitoring -> Resolved -> Closed).
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Detected
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Incident initially created from ingested AlertGroups.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Triaged
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Incident classified with severity, data quality, and root candidates.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Mitigating
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Recovery actions or directives underway.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Monitoring
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Recovery observed; stability window verification active
+      (mandatory for Sev1/Sev2).
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Resolved
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Recovery criteria satisfied across N windows.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Closed
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: incident_state
+    definition_en: Verified closure with post-incident review seed recorded.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Severity
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Operational incident severity tier derived from configured impact rules.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Sev1
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: severity
+    definition_en: Critical Tier-0 banking outage or major customer impact.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Sev2
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: severity
+    definition_en: High impact degradation requiring Incident Commander acknowledgement.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Sev3
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: severity
+    definition_en: Moderate or localized degradation.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Sev4
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: severity
+    definition_en: Low-impact or informational operational event.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: AlertGroup
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Deduplicated group of related alerts emitted by an infra, app, or DB agent.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Alert
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Single raw monitoring alert prior to correlation.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: Incident
+        note: Alert is raw telemetry; Incident aggregates AlertGroups.
+  - local_name: Symptom
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Observed failure or degradation on an asset; distinct from upstream cause.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: RootCandidate
+        note: Symptom is an observed downstream effect; RootCandidate is an upstream
+          cause candidate.
+  - local_name: RootCandidate
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Deepest failing upstream node with dependency path >= 1 to
+      observed symptoms.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: Symptom
+        note: RootCandidate explains upstream origin; Symptom is downstream
+          manifestation.
+  - local_name: Hypothesis
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Ranked causal explanation supported by >= 1 Evidence item.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Evidence
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Immutable telemetry, log, trace, or change reference supporting a
+      hypothesis.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: TimelineEntry
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Chronological timestamped entry recorded in an incident timeline.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Asset
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Configuration item monitored in the CMDB dependency graph.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Server
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Server."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: VirtualMachine
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Virtual Machine."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Container
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Container."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: GPUNode
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: GPUNode."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Switch
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Switch."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Router
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Router."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Firewall
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Firewall."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: LoadBalancer
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Load Balancer."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Link
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Link."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Storage
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Storage."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: DatabaseInstance
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Database Instance."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Application
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Application."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Interface
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Interface."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: ATM
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: ATM."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: POSTerminal
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: POSTerminal."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Site
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Site."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: DataCentre
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Data Centre."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: PowerSystem
+    kind: class
+    parent: Asset
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "CMDB Asset subtype: Power System."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: BusinessService
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Banking business service carrying tier, RTO, RPO, and owner attributes.
+    source: Pilot Workflows & Ontologies Part 1
+    attrs:
+      attrs:
+        - tier
+        - RTO
+        - RPO
+        - owner
+  - local_name: Dependency
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Directed topological relationship between assets or services.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: runsOn
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: runsOn."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: dependsOn
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: dependsOn."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: connectedTo
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: connectedTo."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: hostedAt
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: hostedAt."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: replicatesTo
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: replicatesTo."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: routesVia
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: routesVia."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: supports
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: dependency_kind
+    definition_en: "CMDB dependency edge kind: supports."
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: BlastRadius
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Potentially affected services, branches, ATMs, and POS terminals
+      derived from graph traversal.
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: BusinessImpact
+        note: BlastRadius is potentially affected scope; BusinessImpact is measured
+          transaction/value impact.
+  - local_name: BusinessImpact
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Measured transaction and value impact with explicit source and
+      method (never LLM-estimated).
+    source: Pilot Workflows & Ontologies Part 1
+    not_confused_with:
+      - concept: BlastRadius
+        note: BusinessImpact is measured from payment telemetry; BlastRadius is
+          topological exposure.
+  - local_name: ChangeEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Recent deployment, configuration, or database change correlated
+      within a lookback window.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: Ticket
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: ITSM incident ticket synchronized via adapter.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: RecoveryCriteria
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Golden-signal and synthetic check baseline windows required to
+      verify resolution.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: PostIncidentSeed
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Pre-populated post-incident review record emitted on closure.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: DataQuality
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Telemetry coverage percentage, clock-skew check, and partial-data flag.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: DirectiveRef
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Reference to a signed ActionDirective requested from
+      remediation.handle_finding.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: groups
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: AlertGroup
+    definition_en: Incident groups one or more AlertGroups.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: contains
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: AlertGroup
+    range: Alert
+    definition_en: AlertGroup contains raw Alerts.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: observedOn
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Symptom
+    range: Asset
+    definition_en: Symptom observed on CMDB Asset.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: isUpstreamOf
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: RootCandidate
+    range: Symptom
+    definition_en: RootCandidate has dependency path >= 1 upstream of Symptom.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: explains
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Hypothesis
+    range: Symptom
+    definition_en: Hypothesis explains observed Symptom.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: supportedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Hypothesis
+    range: Evidence
+    definition_en: Hypothesis supported by Evidence item.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: impacts
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: BusinessService
+    definition_en: Incident impacts BusinessService.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: correlatedWith
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: ChangeEvent
+    definition_en: Incident correlated with ChangeEvent inside lookback window.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: hasDirective
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: DirectiveRef
+    definition_en: Incident references remediation DirectiveRef.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: dependsOnServiceAsset
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BusinessService
+    range: Asset
+    definition_en: BusinessService depends on underlying Asset.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: onsetAt
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: xsd:dateTime
+    definition_en: Timestamp when disruption began (<= detectedAt).
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: detectedAt
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Incident
+    range: xsd:dateTime
+    definition_en: Timestamp when monitoring detected disruption.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: confidence
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Hypothesis
+    range: xsd:decimal
+    definition_en: Confidence score in [0,1].
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: lookbackMinutes
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ChangeEvent
+    range: xsd:integer
+    unit: minutes
+    definition_en: Correlation lookback window in minutes.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: impactedTransactions
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BusinessImpact
+    range: xsd:integer
+    definition_en: Measured count of impacted transactions.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: impactedValue
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BusinessImpact
+    range: xsd:decimal
+    unit: ETB
+    definition_en: Measured value impact (Decimal + ISO 4217 currency).
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: impactSource
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BusinessImpact
+    range: xsd:string
+    definition_en: Source system providing measured business impact.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: coveragePct
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: DataQuality
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Telemetry coverage percentage.
+    source: Pilot Workflows & Ontologies Part 1
+  - local_name: SeverityRule
+    kind: rule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Deterministic rule mapping tier, customer impact, and duration to
+      Sev1..Sev4.
+    source: Pilot Workflows & Ontologies Part 1
+edges:
+  - subject: Incident
+    predicate: groups
+    object: AlertGroup
+    provenance: infra-appdb-pilot-v1
+  - subject: AlertGroup
+    predicate: contains
+    object: Alert
+    provenance: infra-appdb-pilot-v1
+  - subject: Symptom
+    predicate: observedOn
+    object: Asset
+    provenance: infra-appdb-pilot-v1
+  - subject: RootCandidate
+    predicate: isUpstreamOf
+    object: Symptom
+    provenance: infra-appdb-pilot-v1
+  - subject: Hypothesis
+    predicate: explains
+    object: Symptom
+    provenance: infra-appdb-pilot-v1
+  - subject: Hypothesis
+    predicate: supportedBy
+    object: Evidence
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: impacts
+    object: BusinessService
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: correlatedWith
+    object: ChangeEvent
+    provenance: infra-appdb-pilot-v1
+  - subject: Incident
+    predicate: hasDirective
+    object: DirectiveRef
+    provenance: infra-appdb-pilot-v1
+  - subject: BusinessService
+    predicate: dependsOnServiceAsset
+    object: Asset
+    provenance: infra-appdb-pilot-v1

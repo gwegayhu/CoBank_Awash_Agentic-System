@@ -1,0 +1,82 @@
+flowchart TD
+  %% Generated from workflow.yaml (rca.manage_incident v1, ontology: rca@1)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  ingest_alert_groups["Ingest Alert Groups"]
+  class ingest_alert_groups tool
+  merge_into_incident["Merge Into Incident"]
+  class merge_into_incident rule
+  data_quality_check["Data Quality Check"]
+  class data_quality_check rule
+  flag_data_gap["Flag Data Gap"]
+  class flag_data_gap rule
+  enrich_context_cmdb_graph["Enrich Context (CMDB Graph)"]
+  class enrich_context_cmdb_graph tool
+  topology_root_candidates["Topology Root Candidates"]
+  class topology_root_candidates rule
+  change_correlation["Change Correlation"]
+  class change_correlation tool
+  business_impact_estimation["Business Impact Estimation"]
+  class business_impact_estimation tool
+  rank_hypotheses(["✦ Rank Hypotheses"])
+  class rank_hypotheses llm
+  template_hypotheses["Template Hypotheses (Fallback)"]
+  class template_hypotheses rule
+  severity_one_or_two{"Sev1 or Sev2?"}
+  class severity_one_or_two router
+  human_gate_incident_commander_ack[["👤 Human Gate: Incident Commander Ack"]]
+  class human_gate_incident_commander_ack human_gate
+  request_directives["Request Directives (Subgraph)"]
+  class request_directives subgraph
+  open_or_update_ticket["Open / Update Ticket"]
+  class open_or_update_ticket tool
+  monitor_for_recovery["Monitor For Recovery"]
+  class monitor_for_recovery rule
+  escalate_to_manager["Escalate To Manager"]
+  class escalate_to_manager tool
+  verify_resolution["Verify Resolution"]
+  class verify_resolution rule
+  close_and_seed_post_incident["Close & Seed Post-Incident"]
+  class close_and_seed_post_incident tool
+  verify_and_audit[("✓ Verify & Audit")]
+  class verify_and_audit verifier
+
+  incident_closed((("incident_closed")))
+  class incident_closed terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  ingest_alert_groups --> merge_into_incident
+  merge_into_incident --> data_quality_check
+  data_quality_check -->|"coverage low"| flag_data_gap
+  data_quality_check -->|"ok"| enrich_context_cmdb_graph
+  flag_data_gap --> enrich_context_cmdb_graph
+  enrich_context_cmdb_graph --> topology_root_candidates
+  topology_root_candidates --> change_correlation
+  change_correlation --> business_impact_estimation
+  business_impact_estimation --> rank_hypotheses
+  rank_hypotheses -.->|"llm unavailable"| template_hypotheses
+  rank_hypotheses -->|"state.llm_ok"| severity_one_or_two
+  template_hypotheses --> request_directives
+  severity_one_or_two -->|"yes"| human_gate_incident_commander_ack
+  severity_one_or_two -->|"no"| request_directives
+  human_gate_incident_commander_ack --> request_directives
+  request_directives --> open_or_update_ticket
+  open_or_update_ticket --> monitor_for_recovery
+  monitor_for_recovery -.->|"sla_breach"| escalate_to_manager
+  escalate_to_manager --> monitor_for_recovery
+  monitor_for_recovery -->|"recovered"| verify_resolution
+  verify_resolution -->|"fails"| rank_hypotheses
+  verify_resolution -->|"ok"| close_and_seed_post_incident
+  close_and_seed_post_incident --> verify_and_audit
+  verify_and_audit --> incident_closed

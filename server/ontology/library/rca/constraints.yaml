@@ -1,0 +1,104 @@
+namespace: rca
+constraints:
+  - id: RCA-C01
+    concept: RootCandidate
+    kind: cardinality
+    severity: block
+    message_key: rca.root_requires_dep_path
+    description: RootCandidate must have a dependency path to >= 1 Symptom asset;
+      otherwise classify as co-occurring.
+    spec:
+      field: symptom_paths
+      min: 1
+    violating_fixture:
+      symptom_paths: []
+  - id: RCA-C02
+    concept: BusinessImpact
+    kind: requires_evidence
+    severity: block
+    message_key: rca.impact_requires_source
+    description: BusinessImpact values require an explicit source and method; never
+      LLM-estimated.
+    spec:
+      field: impact_source
+    violating_fixture:
+      impacted_value: 250000
+      impact_source: ""
+  - id: RCA-C03
+    concept: Hypothesis
+    kind: cardinality
+    severity: block
+    message_key: rca.hypothesis_evidence
+    description: Every Hypothesis requires >= 1 Evidence item.
+    spec:
+      field: evidence_ids
+      min: 1
+    violating_fixture:
+      evidence_ids: []
+  - id: RCA-C04
+    concept: ChangeEvent
+    kind: requires_evidence
+    severity: block
+    message_key: rca.change_lookback_required
+    description: Change correlation requires lookback_minutes and stated confidence.
+    spec:
+      field: lookback_minutes
+    violating_fixture:
+      change_id: CHG-1192
+  - id: RCA-C05
+    concept: IncidentState
+    kind: state_transition
+    severity: block
+    message_key: rca.invalid_state_transition
+    description: IncidentState enforces
+      Detected->Triaged->Mitigating->Monitoring->Resolved->Closed; no skipping
+      Monitoring.
+    spec:
+      allowed:
+        Detected:
+          - Triaged
+        Triaged:
+          - Mitigating
+        Mitigating:
+          - Monitoring
+        Monitoring:
+          - Resolved
+          - Mitigating
+        Resolved:
+          - Closed
+          - Monitoring
+        Closed: []
+      terminals:
+        - Closed
+    violating_fixture:
+      from_state: Mitigating
+      to_state: Closed
+  - id: RCA-C06
+    concept: Incident
+    kind: range_order
+    severity: block
+    message_key: rca.onset_before_detected
+    description: onset_epoch must be <= detected_epoch for accurate MTTD calculation.
+    spec:
+      ordered_fields:
+        - onset_epoch
+        - detected_epoch
+    violating_fixture:
+      onset_epoch: 2000
+      detected_epoch: 1000
+  - id: RCA-C07
+    concept: DataQuality
+    kind: dependency
+    severity: block
+    message_key: rca.partial_data_flag
+    description: Incomplete coverage must mark data_quality=partial.
+    spec:
+      when_field: coverage_gap
+      when_values:
+        - true
+      require_field: data_quality
+      require_values:
+        - partial
+    violating_fixture:
+      coverage_gap: true
+      data_quality: complete

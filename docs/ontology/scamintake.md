@@ -118,6 +118,7 @@
 ## Crosswalks
 | ID | Source | Target | Relation | Status |
 |---|---|---|---|---|
+| `CW-THREAT-SCAM-CRED` | `threat.credential_attack_summary` | `scamintake.credential_attack_summary` | `relatedMatch` | **proposed** |
 | `CW-ORCH-SCAMINTAKE-INTENT` | `orch.intent` | `scamintake.intent` | `exactMatch` | **approved** |
 | `CW-ORCH-SCAMINTAKE-TW` | `orch.time_window_constraint` | `scamintake.time_window_constraint` | `exactMatch` | **approved** |
 | `CW-ORCH-SCAMINTAKE-CLASS` | `orch.classification_ceiling` | `scamintake.classification_ceiling` | `exactMatch` | **approved** |

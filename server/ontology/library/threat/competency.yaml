@@ -1,0 +1,74 @@
+namespace: threat
+competency_questions:
+  - id: THR-CQ01
+    text: Are all 6 manual-only ContainmentOption individuals defined?
+    query_spec:
+      type: subclasses_of
+      concept: ContainmentOption
+    expected:
+      min_count: 6
+      contains:
+        - BlockIndicator
+        - IsolateHost
+        - DisableAccount
+        - RevokeSession
+  - id: THR-CQ02
+    text: Are all 5 AnalystDecision enum values defined?
+    query_spec:
+      type: enum_members
+      enum_group: analyst_decision
+    expected:
+      min_count: 5
+      contains:
+        - TruePositive
+        - FalsePositive
+        - BenignTruePositive
+        - Escalated
+  - id: THR-CQ03
+    text: Does P-SEC-01 constraint block non-manual ContainmentOption execution?
+    query_spec:
+      type: has_constraint
+      concept: ContainmentOption
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: THR-CQ04
+    text: Does RedactionRecord block unredacted LLM prompts?
+    query_spec:
+      type: has_constraint
+      concept: RedactionRecord
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: THR-CQ05
+    text: Are Confidence and Severity distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: Confidence
+      pair_with: Severity
+    expected:
+      ok: true
+  - id: THR-CQ06
+    text: Are FalsePositive and BenignTruePositive distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: FalsePositive
+      pair_with: BenignTruePositive
+    expected:
+      ok: true
+  - id: THR-CQ07
+    text: Is threat classification constraint set to restricted?
+    query_spec:
+      type: has_constraint
+      concept: Incident
+      constraint_kind: unit
+    expected:
+      min_count: 1
+  - id: THR-CQ08
+    text: Is AttackTechnique anchored to MITRE_ATTACK (proposed)?
+    query_spec:
+      type: has_standard_ref
+      concept: AttackTechnique
+      standard: MITRE_ATTACK
+    expected:
+      min_count: 1

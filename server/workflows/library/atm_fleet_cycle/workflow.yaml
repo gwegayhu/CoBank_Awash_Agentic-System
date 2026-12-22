@@ -1,0 +1,328 @@
+workflow_id: atm.fleet_cycle
+agent_id: atm
+title: ATM Fleet Intelligence Cycle (12.4)
+version: 1
+ontology_release_ref: atm@1
+state_schema: contracts.AtmFleetState
+state_keys:
+  - events
+  - mapped
+  - state_map
+  - root_split
+  - kpis
+  - failure_risks
+  - cash_handoff
+  - tamper_found
+  - proposals
+  - verified
+budgets:
+  max_steps: 35
+  max_seconds: 90
+  max_tokens: 4000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: ingest_device_events
+nodes:
+  - id: ingest_device_events
+    label: Ingest Device Events
+    type: tool
+    reads:
+      - events
+    writes:
+      - events
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:DeviceStatusEvent
+    timeout_s: 30
+  - id: sanitise_and_validate
+    label: Sanitise & Validate
+    type: rule
+    reads:
+      - events
+    writes:
+      - events
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:DeviceStatusEvent
+    timeout_s: 30
+    on_error: mark_unknown_state
+  - id: mark_unknown_state
+    label: Mark Unknown State (Gap)
+    type: rule
+    reads:
+      - events
+    writes:
+      - state_map
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:DeviceState
+    timeout_s: 30
+  - id: map_vendor_codes
+    label: Map Vendor Codes
+    type: rule
+    reads:
+      - events
+    writes:
+      - mapped
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:VendorCodeMapping
+        - atm:FailureClass
+    timeout_s: 30
+  - id: unmapped_queue
+    label: Unmapped Code Queue
+    type: tool
+    reads:
+      - mapped
+    writes:
+      - mapped
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:VendorCodeMapping
+    timeout_s: 30
+  - id: update_device_state
+    label: Update Device State
+    type: rule
+    reads:
+      - mapped
+    writes:
+      - state_map
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:DeviceState
+    timeout_s: 30
+  - id: root_cause_split
+    label: Root Cause Split
+    type: rule
+    reads:
+      - state_map
+    writes:
+      - root_split
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:RootCauseSplit
+    timeout_s: 30
+  - id: compute_kpis
+    label: Compute KPIs
+    type: tool
+    reads:
+      - root_split
+    writes:
+      - kpis
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:AvailabilityMeasure
+    timeout_s: 30
+  - id: predict_failures
+    label: Predict Failures
+    type: tool
+    reads:
+      - kpis
+    writes:
+      - failure_risks
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:FailureRisk
+    timeout_s: 30
+  - id: cash_forecast_handoff
+    label: Cash Forecast Handoff (7.3)
+    type: tool
+    reads:
+      - failure_risks
+    writes:
+      - cash_handoff
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:CashLevel
+    timeout_s: 30
+  - id: tamper_indicator_check
+    label: Tamper Indicator Check
+    type: rule
+    reads:
+      - events
+    writes:
+      - tamper_found
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:TamperIndicator
+    timeout_s: 30
+  - id: publish_restricted_signal
+    label: Publish Restricted Signal
+    type: tool
+    reads:
+      - tamper_found
+    writes:
+      - tamper_found
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:TamperIndicator
+    timeout_s: 30
+  - id: build_ticket_and_dispatch_proposals
+    label: Build Ticket & Dispatch Proposals
+    type: tool
+    reads:
+      - kpis
+      - failure_risks
+    writes:
+      - proposals
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:ServiceTicket
+        - atm:DispatchProposal
+    timeout_s: 30
+  - id: human_gate_dispatcher
+    label: "Human Gate: Dispatcher"
+    type: human_gate
+    reads:
+      - proposals
+    writes:
+      - proposals
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: track_resolution
+    label: Track Resolution
+    type: tool
+    reads:
+      - proposals
+    writes:
+      - proposals
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:ServiceTicket
+    timeout_s: 30
+  - id: report_and_ifrr
+    label: Report & IFRR
+    type: tool
+    reads:
+      - kpis
+    writes:
+      - kpis
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:AvailabilityMeasure
+    timeout_s: 30
+  - id: verify_and_audit
+    label: Verify & Audit
+    type: verifier
+    reads:
+      - proposals
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - atm:ATMDevice
+    timeout_s: 30
+edges:
+  - from: ingest_device_events
+    to: sanitise_and_validate
+    kind: normal
+  - from: sanitise_and_validate
+    to: mark_unknown_state
+    kind: error
+    when: state.feed_stale
+    label: feed gap
+  - from: sanitise_and_validate
+    to: map_vendor_codes
+    kind: normal
+    when: not state.feed_stale
+  - from: mark_unknown_state
+    to: update_device_state
+    kind: normal
+  - from: map_vendor_codes
+    to: unmapped_queue
+    kind: normal
+    when: state.missing_items
+    label: unmapped
+  - from: map_vendor_codes
+    to: update_device_state
+    kind: normal
+    when: not state.missing_items
+  - from: unmapped_queue
+    to: update_device_state
+    kind: normal
+  - from: update_device_state
+    to: root_cause_split
+    kind: normal
+  - from: root_cause_split
+    to: compute_kpis
+    kind: normal
+  - from: compute_kpis
+    to: predict_failures
+    kind: normal
+  - from: predict_failures
+    to: cash_forecast_handoff
+    kind: normal
+  - from: cash_forecast_handoff
+    to: tamper_indicator_check
+    kind: normal
+  - from: tamper_indicator_check
+    to: publish_restricted_signal
+    kind: normal
+    when: state.tamper_found
+    label: indicator
+  - from: tamper_indicator_check
+    to: build_ticket_and_dispatch_proposals
+    kind: normal
+    when: not state.tamper_found
+  - from: publish_restricted_signal
+    to: build_ticket_and_dispatch_proposals
+    kind: normal
+  - from: build_ticket_and_dispatch_proposals
+    to: human_gate_dispatcher
+    kind: normal
+  - from: human_gate_dispatcher
+    to: track_resolution
+    kind: normal
+  - from: track_resolution
+    to: report_and_ifrr
+    kind: normal
+  - from: report_and_ifrr
+    to: verify_and_audit
+    kind: normal
+  - from: verify_and_audit
+    to: cycle_complete
+    kind: normal
+interrupts:
+  - node: human_gate_dispatcher
+    role: ATM Field Dispatcher
+    sla: PT30M
+    on_timeout: escalate_to_self_service_ops
+terminals:
+  - cycle_complete
+  - needs_human
+guards:
+  max_loops: {}
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+    - atm.unlock_*
+    - atm.dispense_*
+    - atm.set_config
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

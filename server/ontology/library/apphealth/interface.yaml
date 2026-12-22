@@ -1,0 +1,20 @@
+namespace: apphealth
+interfaces:
+  - direction: export
+    concept: Finding
+    handoff_field: alert_group
+    counterpart_agent: rca
+    required: true
+    description: Corroborated app AlertGroup sent to RCA.
+  - direction: export
+    concept: Finding
+    handoff_field: app_finding
+    counterpart_agent: remediation
+    required: true
+    description: Finding triggering remediation.handle_finding.
+  - direction: import
+    concept: Release
+    handoff_field: change_event
+    counterpart_agent: release
+    required: false
+    description: Recent change events for regression correlation.

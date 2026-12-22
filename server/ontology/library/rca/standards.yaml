@@ -1,0 +1,47 @@
+namespace: rca
+standards:
+  - concept: Incident
+    standard: ITIL
+    ref_id: ITIL4-Incident-Management
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify with IT Service Management lead.
+  - concept: Problem
+    standard: ITIL
+    ref_id: ITIL4-Problem-Management
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify with IT Service Management lead.
+  - concept: Asset
+    standard: OTEL
+    ref_id: OTel-Resource-SemConv
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — align CMDB resource attributes.
+  - concept: Incident
+    standard: BIAN
+    ref_id: BIAN-Operational-Incident-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify BIAN service domain candidate.
+  - concept: BusinessImpact
+    standard: ISO4217
+    ref_id: ISO-4217
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — currency code anchoring.

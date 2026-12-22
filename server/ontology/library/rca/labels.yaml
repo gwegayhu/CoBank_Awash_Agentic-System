@@ -1,0 +1,392 @@
+namespace: rca
+labels:
+  - concept: Incident
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Incident
+    review_status: approved
+  - concept: Problem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Problem
+    review_status: approved
+  - concept: IncidentState
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Incident State
+    review_status: approved
+  - concept: Detected
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Detected
+    review_status: approved
+  - concept: Triaged
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Triaged
+    review_status: approved
+  - concept: Mitigating
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Mitigating
+    review_status: approved
+  - concept: Monitoring
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Monitoring
+    review_status: approved
+  - concept: Resolved
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Resolved
+    review_status: approved
+  - concept: Closed
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Closed
+    review_status: approved
+  - concept: Severity
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Severity
+    review_status: approved
+  - concept: Sev1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Sev1
+    review_status: approved
+  - concept: Sev2
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Sev2
+    review_status: approved
+  - concept: Sev3
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Sev3
+    review_status: approved
+  - concept: Sev4
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Sev4
+    review_status: approved
+  - concept: AlertGroup
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Alert Group
+    review_status: approved
+  - concept: Alert
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Alert
+    review_status: approved
+  - concept: Symptom
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Symptom
+    review_status: approved
+  - concept: RootCandidate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Root Candidate
+    review_status: approved
+  - concept: Hypothesis
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Hypothesis
+    review_status: approved
+  - concept: Evidence
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Evidence
+    review_status: approved
+  - concept: TimelineEntry
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Timeline Entry
+    review_status: approved
+  - concept: Asset
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Asset
+    review_status: approved
+  - concept: Server
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Server
+    review_status: approved
+  - concept: VirtualMachine
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Virtual Machine
+    review_status: approved
+  - concept: Container
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Container
+    review_status: approved
+  - concept: GPUNode
+    lang: en
+    script: Latn
+    label_type: pref
+    text: GPUNode
+    review_status: approved
+  - concept: Switch
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Switch
+    review_status: approved
+  - concept: Router
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Router
+    review_status: approved
+  - concept: Firewall
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Firewall
+    review_status: approved
+  - concept: LoadBalancer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Load Balancer
+    review_status: approved
+  - concept: Link
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Link
+    review_status: approved
+  - concept: Storage
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Storage
+    review_status: approved
+  - concept: DatabaseInstance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Database Instance
+    review_status: approved
+  - concept: Application
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Application
+    review_status: approved
+  - concept: Interface
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Interface
+    review_status: approved
+  - concept: ATM
+    lang: en
+    script: Latn
+    label_type: pref
+    text: ATM
+    review_status: approved
+  - concept: POSTerminal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: POSTerminal
+    review_status: approved
+  - concept: Site
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Site
+    review_status: approved
+  - concept: DataCentre
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Data Centre
+    review_status: approved
+  - concept: PowerSystem
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Power System
+    review_status: approved
+  - concept: BusinessService
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Business Service
+    review_status: approved
+  - concept: Dependency
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Dependency
+    review_status: approved
+  - concept: runsOn
+    lang: en
+    script: Latn
+    label_type: pref
+    text: runs On
+    review_status: approved
+  - concept: dependsOn
+    lang: en
+    script: Latn
+    label_type: pref
+    text: depends On
+    review_status: approved
+  - concept: connectedTo
+    lang: en
+    script: Latn
+    label_type: pref
+    text: connected To
+    review_status: approved
+  - concept: hostedAt
+    lang: en
+    script: Latn
+    label_type: pref
+    text: hosted At
+    review_status: approved
+  - concept: replicatesTo
+    lang: en
+    script: Latn
+    label_type: pref
+    text: replicates To
+    review_status: approved
+  - concept: routesVia
+    lang: en
+    script: Latn
+    label_type: pref
+    text: routes Via
+    review_status: approved
+  - concept: supports
+    lang: en
+    script: Latn
+    label_type: pref
+    text: supports
+    review_status: approved
+  - concept: BlastRadius
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Blast Radius
+    review_status: approved
+  - concept: BusinessImpact
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Business Impact
+    review_status: approved
+  - concept: ChangeEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Change Event
+    review_status: approved
+  - concept: Ticket
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ticket
+    review_status: approved
+  - concept: RecoveryCriteria
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Recovery Criteria
+    review_status: approved
+  - concept: PostIncidentSeed
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Post Incident Seed
+    review_status: approved
+  - concept: DataQuality
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Data Quality
+    review_status: approved
+  - concept: DirectiveRef
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Directive Ref
+    review_status: approved
+  - concept: SeverityRule
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Severity Rule
+    review_status: approved
+  - concept: Incident
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: አጋጣሚ / መቆራረጥ
+    review_status: machine_draft
+  - concept: RootCandidate
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ዋና ምክንያት እጩ
+    review_status: machine_draft
+  - concept: Symptom
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: ምልክት
+    review_status: machine_draft
+  - concept: BusinessImpact
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የንግድ ተጽዕኖ
+    review_status: machine_draft
+  - concept: Incident
+    lang: om
+    script: Latn
+    label_type: pref
+    text: Muudannoo tajaajilaa
+    review_status: machine_draft
+  - concept: Incident
+    lang: ti
+    script: Ethi
+    label_type: pref
+    text: ኣጋጣሚ ምቁራጽ
+    review_status: machine_draft
+  - concept: Incident
+    lang: so
+    script: Latn
+    label_type: pref
+    text: Shil adeeg
+    review_status: machine_draft

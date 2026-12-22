@@ -1,0 +1,409 @@
+meta:
+  prefix: dbhealth
+  agent_id: dbhealth
+  title: Database Health & Performance Ontology (13.5)
+  base_iri: https://agenticbank.alta.et/ont/dbhealth#
+  owner: Head of Database Administration
+  technical_owner: Core Banking DBA Team
+  status: active
+  version: 1
+  description: "Pilot namespace for dbhealth.evaluate_instances: P-DB-01 read-only
+    allow-list, literal-masked SQL fingerprints, canonical wait events, and
+    Backup vs RestoreTest proof."
+concepts:
+  - local_name: DatabaseInstance
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Monitored database instance accessed exclusively via read-only
+      adapters (P-DB-01).
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: PrimaryInstance
+    kind: class
+    parent: DatabaseInstance
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Read/write primary database instance.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: ReplicaInstance
+    kind: class
+    parent: DatabaseInstance
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Standby/DR replica replicating from a primary.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Engine
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Database engine type (individuals added after bank confirmation).
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Oracle
+    kind: individual
+    parent: Engine
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Candidate database engine (PROPOSED): Oracle."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: PostgreSQL
+    kind: individual
+    parent: Engine
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Candidate database engine (PROPOSED): PostgreSQL."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: SQLServer
+    kind: individual
+    parent: Engine
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Candidate database engine (PROPOSED): SQLServer."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: MySQL
+    kind: individual
+    parent: Engine
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Candidate database engine (PROPOSED): MySQL."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Session
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Active database session.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: WaitEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Canonical vendor-neutral database wait event classification.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: IOWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: IOWait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: LockWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: Lock Wait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: CPUWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: CPUWait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: NetworkWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: Network Wait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: CommitWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: Commit Wait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: OtherWait
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: wait_event_class
+    definition_en: "Canonical DB wait-event class: Other Wait."
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Lock
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Row/table/object lock held by a session.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: BlockingChain
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Tree of blocked sessions traceable to a root blocker.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Query
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Masked SQL fingerprint (literals stripped before any prompt).
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Plan
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Execution plan hash/summary.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: PlanRegression
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Query latency/plan regression compared to baseline.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: StorageObject
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Tablespace, datafile, or filesystem backing a database.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: CapacityForecast
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Storage exhaustion forecast carrying p50/p90 interval and window.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Backup
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Database backup record (full, incremental, log).
+    source: Pilot Workflows & Ontologies Part 5
+    not_confused_with:
+      - concept: RestoreTest
+        note: Backup succeeded is NOT recoverable without a passing RestoreTest.
+  - local_name: RestoreTest
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Executed restore verification proving a Backup is recoverable.
+    source: Pilot Workflows & Ontologies Part 5
+    not_confused_with:
+      - concept: Backup
+        note: RestoreTest validates actual recoverability of a Backup.
+  - local_name: ReplicationLink
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Transport/apply stream from PrimaryInstance to ReplicaInstance.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: LagMeasure
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Measured replication lag with explicit source and unit compared to RPO.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: ConnectionPool
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Application DB connection pool saturation telemetry.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: DeadlockEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Detected mutual blocking deadlock event.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: Finding
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Database health finding exported to remediation/RCA.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: DiagnosticCommand
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Allow-listed R0 read-only diagnostic command (no agent-generated SQL).
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: RPO
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Recovery Point Objective target.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: RTO
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Recovery Time Objective target.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: AdapterQuery
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Allow-listed read-only adapter query registered in the DB catalog.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: replicates
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ReplicaInstance
+    range: PrimaryInstance
+    definition_en: ReplicaInstance replicates PrimaryInstance.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: blockedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Session
+    range: Session
+    definition_en: Waiting session blocked by holding session.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: hasRoot
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: BlockingChain
+    range: Session
+    definition_en: BlockingChain identifies root blocker session.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: executedBy
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Query
+    range: Session
+    definition_en: Query fingerprint executed by Session.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: affects
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: PlanRegression
+    range: Query
+    definition_en: PlanRegression affects fingerprinted Query.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: ofDatabase
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Backup
+    range: DatabaseInstance
+    definition_en: Backup protects DatabaseInstance.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: validates
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: RestoreTest
+    range: Backup
+    definition_en: RestoreTest proves recoverability of Backup.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: about
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Finding
+    range: DatabaseInstance
+    definition_en: Finding concerns DatabaseInstance.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: lagSeconds
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: LagMeasure
+    range: xsd:decimal
+    unit: seconds
+    definition_en: Replication lag in seconds.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: usedPct
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: StorageObject
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Storage utilization percentage.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: daysToExhaustion
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: CapacityForecast
+    range: xsd:integer
+    unit: days
+    definition_en: Projected days to storage exhaustion (P50).
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: queryLatencyMs
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Query
+    range: xsd:decimal
+    unit: ms
+    definition_en: Observed query latency.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: poolUsedPct
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ConnectionPool
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Connection pool usage percentage.
+    source: Pilot Workflows & Ontologies Part 5
+  - local_name: backupAgeHours
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: Backup
+    range: xsd:decimal
+    unit: hours
+    definition_en: Hours since last completed backup.
+    source: Pilot Workflows & Ontologies Part 5
+edges:
+  - subject: ReplicaInstance
+    predicate: replicates
+    object: PrimaryInstance
+    provenance: infra-appdb-pilot-v1
+  - subject: Session
+    predicate: blockedBy
+    object: Session
+    provenance: infra-appdb-pilot-v1
+  - subject: BlockingChain
+    predicate: hasRoot
+    object: Session
+    provenance: infra-appdb-pilot-v1
+  - subject: Query
+    predicate: executedBy
+    object: Session
+    provenance: infra-appdb-pilot-v1
+  - subject: PlanRegression
+    predicate: affects
+    object: Query
+    provenance: infra-appdb-pilot-v1
+  - subject: Backup
+    predicate: ofDatabase
+    object: DatabaseInstance
+    provenance: infra-appdb-pilot-v1
+  - subject: RestoreTest
+    predicate: validates
+    object: Backup
+    provenance: infra-appdb-pilot-v1
+  - subject: Finding
+    predicate: about
+    object: DatabaseInstance
+    provenance: infra-appdb-pilot-v1

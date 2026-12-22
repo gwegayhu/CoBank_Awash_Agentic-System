@@ -1,0 +1,368 @@
+workflow_id: dbhealth.evaluate_instances
+agent_id: dbhealth
+title: Database Health & Performance (13.5)
+version: 1
+ontology_release_ref: dbhealth@1
+state_schema: contracts.DbHealthState
+state_keys:
+  - stats
+  - findings
+  - storage
+  - locks
+  - lag
+  - backup
+  - queries
+  - pool
+  - directives
+  - r0_granted
+  - verified
+budgets:
+  max_steps: 35
+  max_seconds: 90
+  max_tokens: 4000
+  max_cost: CONFIG
+checkpoint: postgres
+entry: collect_stats_read_only
+nodes:
+  - id: collect_stats_read_only
+    label: Collect Stats (Read-Only)
+    type: tool
+    reads:
+      - stats
+    writes:
+      - stats
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DatabaseInstance
+        - dbhealth:AdapterQuery
+    timeout_s: 30
+  - id: coverage_check
+    label: Coverage Check
+    type: rule
+    reads:
+      - stats
+    writes:
+      - stats
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DatabaseInstance
+    timeout_s: 30
+  - id: evaluate_rules_fanout
+    label: Evaluate Rules Fanout
+    type: parallel_fanout
+    reads:
+      - stats
+    writes:
+      - stats
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DatabaseInstance
+    timeout_s: 30
+  - id: storage_forecast
+    label: Storage Forecast
+    type: tool
+    reads:
+      - stats
+    writes:
+      - storage
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:CapacityForecast
+    timeout_s: 30
+  - id: locks_and_blocking
+    label: Locks & Blocking Chains
+    type: rule
+    reads:
+      - stats
+    writes:
+      - locks
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:BlockingChain
+    timeout_s: 30
+  - id: replication_lag
+    label: Replication Lag vs RPO
+    type: rule
+    reads:
+      - stats
+    writes:
+      - lag
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:LagMeasure
+    timeout_s: 30
+  - id: backup_and_restore_proof
+    label: Backup & Restore Proof
+    type: rule
+    reads:
+      - stats
+    writes:
+      - backup
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Backup
+        - dbhealth:RestoreTest
+    timeout_s: 30
+  - id: slow_query_and_plan_regression
+    label: Slow Query & Plan Regression
+    type: rule
+    reads:
+      - stats
+    writes:
+      - queries
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Query
+        - dbhealth:PlanRegression
+    timeout_s: 30
+  - id: connection_pool_saturation
+    label: Connection Pool Saturation
+    type: rule
+    reads:
+      - stats
+    writes:
+      - pool
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:ConnectionPool
+    timeout_s: 30
+  - id: join_findings
+    label: Join Findings
+    type: join
+    reads:
+      - storage
+      - locks
+      - lag
+      - backup
+      - queries
+      - pool
+    writes:
+      - findings
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Finding
+    timeout_s: 30
+  - id: correlate_with_app_and_batch
+    label: Correlate App & Batch
+    type: tool
+    reads:
+      - findings
+    writes:
+      - findings
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Finding
+    timeout_s: 30
+  - id: classify_and_prioritise
+    label: Classify & Prioritise
+    type: rule
+    reads:
+      - findings
+    writes:
+      - findings
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Finding
+    timeout_s: 30
+  - id: request_directives_subgraph
+    label: Request Directives (Subgraph)
+    type: subgraph
+    reads:
+      - findings
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Finding
+    timeout_s: 30
+  - id: r0_diagnostics_granted
+    label: R0 Diagnostics Granted?
+    type: router
+    reads:
+      - directives
+    writes:
+      - r0_granted
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DiagnosticCommand
+    timeout_s: 30
+  - id: run_diagnostics_via_execution_service
+    label: Run R0 Diagnostics (Exec Svc)
+    type: tool
+    reads:
+      - directives
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DiagnosticCommand
+    timeout_s: 30
+  - id: guided_steps_only
+    label: Guided Steps Only
+    type: rule
+    reads:
+      - directives
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DiagnosticCommand
+    timeout_s: 30
+  - id: human_gate_dba_review
+    label: "Human Gate: DBA Review"
+    type: human_gate
+    reads:
+      - directives
+    writes:
+      - directives
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - orch:ApprovalPolicy
+    timeout_s: 30
+  - id: verify_outcome
+    label: Verify Outcome
+    type: rule
+    reads:
+      - directives
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:Finding
+    timeout_s: 30
+  - id: verify_and_audit
+    label: Verify P-DB-01 & Audit
+    type: verifier
+    reads:
+      - verified
+    writes:
+      - verified
+    ontology:
+      concepts_in: []
+      concepts_out:
+        - dbhealth:DatabaseInstance
+    timeout_s: 30
+edges:
+  - from: collect_stats_read_only
+    to: coverage_check
+    kind: normal
+  - from: coverage_check
+    to: evaluate_rules_fanout
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: storage_forecast
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: locks_and_blocking
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: replication_lag
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: backup_and_restore_proof
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: slow_query_and_plan_regression
+    kind: normal
+  - from: evaluate_rules_fanout
+    to: connection_pool_saturation
+    kind: normal
+  - from: storage_forecast
+    to: join_findings
+    kind: normal
+  - from: locks_and_blocking
+    to: join_findings
+    kind: normal
+  - from: replication_lag
+    to: join_findings
+    kind: normal
+  - from: backup_and_restore_proof
+    to: join_findings
+    kind: normal
+  - from: slow_query_and_plan_regression
+    to: join_findings
+    kind: normal
+  - from: connection_pool_saturation
+    to: join_findings
+    kind: normal
+  - from: join_findings
+    to: correlate_with_app_and_batch
+    kind: normal
+  - from: correlate_with_app_and_batch
+    to: classify_and_prioritise
+    kind: normal
+  - from: classify_and_prioritise
+    to: request_directives_subgraph
+    kind: normal
+  - from: request_directives_subgraph
+    to: r0_diagnostics_granted
+    kind: normal
+  - from: r0_diagnostics_granted
+    to: run_diagnostics_via_execution_service
+    kind: normal
+    when: state.r0_granted
+    label: yes
+  - from: r0_diagnostics_granted
+    to: guided_steps_only
+    kind: normal
+    when: not state.r0_granted
+    label: no
+  - from: run_diagnostics_via_execution_service
+    to: human_gate_dba_review
+    kind: normal
+  - from: guided_steps_only
+    to: human_gate_dba_review
+    kind: normal
+  - from: human_gate_dba_review
+    to: verify_outcome
+    kind: normal
+  - from: verify_outcome
+    to: verify_and_audit
+    kind: normal
+  - from: verify_and_audit
+    to: db_evaluation_done
+    kind: normal
+interrupts:
+  - node: human_gate_dba_review
+    role: Lead DBA
+    sla: PT20M
+    on_timeout: escalate_to_dba_manager
+terminals:
+  - db_evaluation_done
+  - needs_human
+guards:
+  max_loops: {}
+  max_children: 6
+  kill_switch_every_node: true
+  forbid_tools:
+    - action.execute_*
+    - db.kill_*
+    - db.ddl_*
+    - db.failover_*
+audit:
+  emit_on:
+    - enter
+    - exit
+    - error
+  include:
+    - inputs_hash
+    - outputs_hash
+    - ontology_release_id

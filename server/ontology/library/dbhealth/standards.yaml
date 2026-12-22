@@ -1,0 +1,20 @@
+namespace: dbhealth
+standards:
+  - concept: Query
+    standard: OTEL
+    ref_id: OTel-Database-SemConv
+    standard_version: null
+    match_type: closeMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — align db.system / db.statement.
+  - concept: RPO
+    standard: ISO22301
+    ref_id: ISO22301-Recovery-Objectives
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — DR continuity objectives.

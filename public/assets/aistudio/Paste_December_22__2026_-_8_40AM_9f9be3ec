@@ -1,0 +1,388 @@
+# PILOT WORKFLOWS AND ONTOLOGIES: INFRASTRUCTURE AND APP & DATABASE INTELLIGENCE
+**Use with:** `INFRA_APPDB_MASTER_PROMPT.md`, `INFRA_APPDB_AGENT_SPECS.md`, and the Workflows and Ontology master prompt (workflow/ontology standards: YAML source of truth, generated Mermaid + LangGraph, separate namespace per agent, interfaces + crosswalks, PostgreSQL ontology store).
+**Pilots (5) + shared remediation workflow:** `rca` Incident Correlation & Root Cause · `atm` ATM Fleet Intelligence · `threat` Threat Detection & Triage (recommend-only) · `apphealth` Application Health & Performance · `dbhealth` Database Health & Performance · `remediation` Remediation & Runbook.
+`PROPOSED` = needs SME verification (standards, vendor codes, local terms, regulatory references). Vendor/product names appear only as **individuals added after confirmation**, never hard-coded.
+
+---
+
+# PART 1. INCIDENT CORRELATION AND ROOT-CAUSE AGENT (`rca`)
+
+## 1.1 Workflow `rca.manage_incident`
+```mermaid
+flowchart TD
+  A[ingest_alert_groups] --> B[merge_into_incident]
+  B --> C[data_quality_check]
+  C -->|coverage low| C1[flag_data_gap]
+  C1 --> D
+  C --> D[enrich_context_cmdb_graph]
+  D --> E[topology_root_candidates]
+  E --> F[change_correlation]
+  F --> G[business_impact_estimation]
+  G --> H[rank_hypotheses]
+  H --> I{severity_one_or_two}
+  I -->|yes| J[human_gate_incident_commander_ack]
+  I -->|no| K[request_directives]
+  J --> K
+  K --> L[open_or_update_ticket]
+  L --> M[monitor_for_recovery]
+  M -->|not recovered and time remains| M
+  M -->|recovered| N[verify_resolution]
+  N -->|fails| H
+  N -->|ok| O[close_and_seed_post_incident]
+  O --> P[verify_and_audit]
+  P --> Q([terminal: incident_closed])
+  M -.->|sla_breach| R[escalate_to_manager]
+  R --> M
+  H -.->|llm unavailable| S[template_hypotheses]
+  S --> K
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| ingest_alert_groups | tool | consume alert groups from all domains | `rca:AlertGroup` |
+| merge_into_incident | rule | merge by topology proximity + time window + shared change | `rca:Incident` |
+| data_quality_check | rule | coverage %, clock skew; data-gap Flag | `rca:DataQuality` |
+| enrich_context_cmdb_graph | tool | assets, dependencies, owners, tiers | `rca:Asset`, `Dependency` |
+| topology_root_candidates | rule+ml | deepest failing upstream node; suppress downstream symptoms (kept as evidence) | `rca:RootCandidate`, `Symptom` |
+| change_correlation | tool | change events in look-back | `rca:ChangeEvent` |
+| business_impact_estimation | tool | service graph → services, branches, ATM/POS; transaction/value impact from Payment Intelligence and Transaction Monitoring | `rca:BusinessImpact`, `BlastRadius` |
+| rank_hypotheses | rule+llm | rules score; LLM explains from evidence only | `rca:Hypothesis` |
+| human_gate_incident_commander_ack | human_gate | Sev1/2 acknowledgement; SLA | `orch:ApprovalPolicy` |
+| request_directives | subgraph | calls `remediation.handle_finding` | `rca:DirectiveRef` |
+| open_or_update_ticket | tool | ITSM adapter | `rca:Ticket` |
+| monitor_for_recovery / verify_resolution | rule | golden signals and synthetic checks back to baseline for N windows | `rca:RecoveryCriteria` |
+**Guards:** max loop for monitoring (CONFIG), cycle guard on `rank_hypotheses`, kill switch; no node executes changes.
+
+## 1.2 Ontology `rca`
+**Classes:** `Incident`; `IncidentState` (`Detected | Triaged | Mitigating | Monitoring | Resolved | Closed`); `Severity` (`Sev1..Sev4`); `AlertGroup`, `Alert`, `Symptom`, `RootCandidate`, `Hypothesis`, `Evidence`, `TimelineEntry`; `Asset` → `Server`, `VirtualMachine`, `Container`, `GPUNode`, `Switch`, `Router`, `Firewall`, `LoadBalancer`, `Link`, `Storage`, `DatabaseInstance`, `Application`, `Interface`, `ATM`, `POSTerminal`, `Site`, `DataCentre`, `PowerSystem`; `BusinessService` (attrs: tier, RTO, RPO, owner); `Dependency` (kind enum: `runsOn | dependsOn | connectedTo | hostedAt | replicatesTo | routesVia | supports`); `BlastRadius`; `BusinessImpact`; `ChangeEvent`; `Ticket`; `RecoveryCriteria`; `PostIncidentSeed`; `DataQuality`.
+**Object properties:** `Incident groups AlertGroup`; `AlertGroup contains Alert`; `Symptom observedOn Asset`; `RootCandidate isUpstreamOf Symptom (path ≥1)`; `Hypothesis explains Symptom`; `Hypothesis supportedBy Evidence`; `Incident impacts BusinessService`; `Incident correlatedWith ChangeEvent (confidence)`; `Incident hasDirective Directive`; `BusinessService dependsOn Asset`.
+**Datatype properties:** `onsetAt` (when it began), `detectedAt` (when seen), `confidence`, `lookbackMinutes`, `impactedTransactions`, `impactedValue` (Decimal + currency), `impactSource`, `coveragePct`.
+**Constraints**
+1. `RootCandidate` must have a dependency path to ≥1 `Symptom` asset; otherwise it is only a "co-occurring asset".
+2. `BusinessImpact` values require a source and method; if unknown the field is `unknown`, never estimated by the LLM.
+3. Severity derives from configured impact rules (tier, customer impact, duration); humans may raise, not silently lower below rule.
+4. `Hypothesis` requires ≥1 evidence item; hypotheses are ranked, and alternatives are retained.
+5. Change correlation requires lookback window and states confidence (correlation ≠ causation).
+6. State transitions: `Detected→Triaged→Mitigating→Monitoring→Resolved→Closed`; no skipping `Monitoring` for Sev1/Sev2.
+7. `onsetAt ≤ detectedAt`; both stored; MTTD computed from them.
+8. Alerts missing coverage are marked `DataQuality=partial`; severity capped unless hard failure.
+**Not to be confused with:** `Alert` vs `Incident` vs `Problem`; `Symptom` vs `Cause`; `Degraded` vs `Down`; `Blast radius` (potentially affected) vs `Business impact` (measured); `Onset` vs `Detection`.
+**Standards anchors (PROPOSED):** ITIL-style incident/problem/change concepts; OpenTelemetry resource/service concepts; BIAN service-domain candidates for incident-related processing.
+**Interface:** exports `Incident`, `BusinessImpact`, `RootCandidate`, `Directive requests`; imports `AlertGroup` (all infra/app/db agents), `ChangeEvent` (release agent), payment funnel evidence (Payment Intelligence), `Constraint` set (orchestrator).
+**Competency questions:** 1. Which services are impacted by incident I and with what evidence? 2. Which root candidates have a dependency path to the symptoms? 3. Which incidents correlate with changes in the last 60 min? 4. Which Sev1 incidents lack incident-commander acknowledgement? 5. What is the MTTD for incidents this month (onset vs detection)? 6. Which alerts were suppressed as downstream symptoms and of which root? 7. Which incidents have unknown impact? 8. Which hypotheses were rejected and why? 9. Which incidents closed without verification? 10. Which assets appear in ≥3 incidents this quarter? 11. Which incidents involved data-gap Flags? 12. Which dependencies are marked `inferred` and unconfirmed?
+
+---
+
+# PART 2. ATM FLEET INTELLIGENCE AGENT (`atm`)
+
+## 2.1 Workflow `atm.fleet_cycle` (event-driven + hourly aggregate)
+```mermaid
+flowchart TD
+  A[ingest_device_events] --> B[sanitise_and_validate]
+  B --> C[map_vendor_codes]
+  C -->|unmapped| C1[unmapped_queue]
+  C --> D[update_device_state]
+  D --> E[root_cause_split]
+  E --> F[compute_kpis]
+  F --> G[predict_failures]
+  G --> H[cash_forecast_handoff]
+  H --> I[tamper_indicator_check]
+  I -->|indicator| J[publish_restricted_signal]
+  I --> K[build_ticket_and_dispatch_proposals]
+  J --> K
+  K --> L[human_gate_dispatcher]
+  L --> M[track_resolution]
+  M --> N[report_and_ifrr]
+  N --> O[verify_and_audit]
+  O --> P([terminal: cycle_complete])
+  B -.->|feed gap| Q[mark_unknown_state]
+  Q --> D
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| sanitise_and_validate | rule | schema, length limits, untrusted text isolation | `atm:DeviceStatusEvent` |
+| map_vendor_codes | rule | mapping table by vendor/model/version; unmapped queue | `atm:VendorCodeMapping`, `FailureClass` |
+| update_device_state | rule | state machine; telemetry gap → `Unknown` | `atm:DeviceState` |
+| root_cause_split | rule+ml | power vs network vs device vs host vs decline surge | `atm:RootCauseSplit` |
+| compute_kpis | tool | availability, MTBF, MTTR, first-time-fix, failure clusters | `atm:AvailabilityMeasure` |
+| predict_failures | ml | survival/gradient-boosting on event sequences; probable module | `atm:FailureRisk` |
+| cash_forecast_handoff | tool | to Cash Flow Agent (7.3) | `atm:CashLevel` |
+| tamper_indicator_check | rule | door/safe, peripherals, command sequences, reader anomalies | `atm:TamperIndicator` |
+| build_ticket_and_dispatch_proposals | tool | ticket; batch nearby faults; parts availability | `atm:ServiceTicket`, `DispatchProposal` |
+| human_gate_dispatcher | human_gate | dispatcher approves routes | `orch:ApprovalPolicy` |
+
+## 2.2 Ontology `atm`
+**Classes:** `ATMDevice`; `ATMModule` → `CashDispenser`, `Cassette`, `CardReader`, `PinPad`, `ReceiptPrinter`, `DepositModule`, `DoorSensor`, `Safe`, `UPS`, `NetworkInterface`, `Camera`; `DeviceStatusEvent`; `DeviceState` (`InService | InServiceLimited | OutOfService | Offline | Maintenance | Unknown`); `FailureClass` (individuals: `CashDispenserFault`, `CardReaderFault`, `PinPadFault`, `PrinterFault`, `NetworkDown`, `HostUnreachable`, `OutOfCash`, `CassetteLow`, `PowerLoss`, `DoorOpenUnscheduled`, `SoftwareHang`, `HostDeclineSurge`, `UnknownFault`); `VendorModel`, `FirmwareVersion`, `VendorCodeMapping` (attrs: vendor, model, firmwareRange, vendorCode, canonicalClass, verifiedBy); `RootCauseSplit`; `AvailabilityMeasure`; `ScheduledServiceTime`; `ServiceTicket`; `DispatchProposal`; `FieldEngineer`; `SparePart`; `CashLevel`; `FailureRisk`; `TamperIndicator` (`DoorOpenUnscheduled`, `UnexpectedPeripheral`, `AbnormalCommandSequence`, `CardReaderAnomaly`); `Site`; `Branch`.
+**Object properties:** `ATMDevice hasModule ATMModule`; `ATMDevice locatedAt Site`; `DeviceStatusEvent about ATMDevice`; `DeviceStatusEvent mappedTo FailureClass (via VendorCodeMapping)`; `ServiceTicket forDevice ATMDevice`; `DispatchProposal covers ServiceTicket (≥1)`; `FailureRisk predictedFor ATMModule`; `TamperIndicator observedOn ATMDevice`.
+**Datatype properties:** `availabilityPct`, `mtbfHours`, `mttrHours`, `cashAmount` (Decimal + currency, denomination), `predictedFailureWithinHours`, `firmwareVersion`, `unmappedCodeRate`.
+**Constraints**
+1. Availability = in-service time ÷ scheduled service time, with maintenance windows excluded per defined rule; formula stored as a rule concept.
+2. A telemetry gap yields `DeviceState = Unknown`, never `OutOfService` or `PowerLoss` without a power signal.
+3. Every mapped vendor code has `vendor`, `model`, `firmwareRange`, `canonicalClass`, `verifiedBy`; unmapped codes counted and reported.
+4. Remote commands limited to an allow-list of reversible operations (status query, log pull, grant-permitted application refresh); **no cash, configuration or security-setting changes by agents**.
+5. `TamperIndicator` handling is **recommend-only and restricted**; it produces a signal and analyst guidance, never an automatic device lock or block.
+6. `RootCauseSplit` requires evidence of the deciding signal (power telemetry, link state, device error sequence, host response).
+7. Cash amounts carry currency and denomination; forecasts handed to Treasury include intervals.
+8. A `DispatchProposal` requires dispatcher approval before any external notification to field teams.
+**Not to be confused with:** `Offline` (no connectivity) vs `OutOfService` (device refuses service); `Power loss` vs `Network down` vs `Device fault`; `Cassette low` vs `Out of cash`; `Availability` (device) vs `Transaction success` (host).
+**Standards anchors (PROPOSED):** vendor-neutral terminal-management concepts; ISO 8583 response/decline concepts for host declines; PCI-related device security concepts for tamper handling; ISO 4217.
+**Local extensions:** ETB denominations and cassette configurations; local power-grid and ISP reliability patterns as features; site types (branch, off-site, mobile) and field-service regions; vendor and model names as individuals after confirmation; Amharic/Oromo/Tigrinya/Somali labels for **staff-facing** failure classes (drafts until native review).
+**Interface:** exports `ATMFleetStatus`, `AtRiskCashList`, `TamperSignal` (restricted), `ServiceTicket`; imports `Constraint` set, change events, host decline surge evidence (from `rca`/Payment Intelligence).
+**Competency questions:** 1. Which ATMs have availability below target this month and what are their top failure classes? 2. Which vendor codes are unmapped and how often? 3. Which devices are at risk of module failure within 7 days? 4. Which ATMs will run out of cash in the next N hours? 5. Which failures were power-related at sites with repeated outages? 6. Which tickets lack dispatch approval? 7. Which firmware versions correlate with higher fault rates? 8. Which devices are in `Unknown` state and for how long? 9. Which devices raised tamper indicators this week? 10. What is MTTR by region and vendor model? 11. Which dispatch proposals batch ≥3 faults within a travel radius? 12. Which commands were sent to devices and were all in the allow-list?
+
+---
+
+# PART 3. THREAT DETECTION AND TRIAGE AGENT (`threat`) (recommend-only; restricted)
+
+## 3.1 Workflow `threat.triage_stream`
+```mermaid
+flowchart TD
+  A[ingest_security_events_ocsf] --> B[sanitise_untrusted_fields]
+  B --> C[redact_secrets_pii]
+  C --> D[detection_rules_eval]
+  C --> E[ueba_baseline_eval]
+  D --> F[risk_aggregation_per_entity]
+  E --> F
+  F --> G[enrich_asset_criticality_identity_intel]
+  G --> H[dedupe_group_into_incident]
+  H --> I[estimate_killchain_stage]
+  I --> J[score_severity_confidence]
+  J --> K{above_notify_threshold}
+  K -->|no| L[hold_in_watchlist]
+  K -->|yes| M[build_incident_card]
+  M --> N[request_ir_advisor_menu]
+  N --> O[human_gate_soc_analyst]
+  O --> P[record_decision_and_feedback]
+  P --> Q[verify_and_audit]
+  Q --> R([terminal: analyst_decision_recorded])
+  L --> Q
+  J -.->|critical| S[page_oncall_soc_out_of_band]
+  S --> M
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| sanitise_untrusted_fields | rule | strip control chars/markup; length caps; isolation | `threat:SecurityEvent` |
+| redact_secrets_pii | rule | detect/redact secrets, tokens, personal data before any LLM use | `threat:RedactionRecord` |
+| detection_rules_eval | rule | versioned detection rules with tests | `threat:DetectionRule`, `Detection` |
+| ueba_baseline_eval | ml | entity baselines | `threat:EntityBaseline` |
+| risk_aggregation_per_entity | rule | additive risk with decay | `threat:RiskScore` |
+| enrich_asset_criticality_identity_intel | tool | CMDB tier, identity context, IOC match | `threat:AssetCriticality`, `Indicator` |
+| estimate_killchain_stage | rule | ATT&CK tactic mapping | `threat:AttackTactic`, `AttackTechnique` |
+| score_severity_confidence | rule | transparent formula | `threat:Severity`, `Confidence` |
+| build_incident_card | llm | summary strictly from evidence; no commands invented | `threat:Incident` |
+| request_ir_advisor_menu | subgraph | containment **option menu** for the analyst | `threat:ContainmentOption` |
+| human_gate_soc_analyst | human_gate | accept/reject/needs-info/escalate; feedback | `threat:AnalystDecision` |
+| page_oncall_soc_out_of_band | tool | independent alert path (e.g., SMS/voice) | `threat:PageEvent` |
+**There is no action-executing node and none may be added.** Terminal is `analyst_decision_recorded`.
+
+## 3.2 Ontology `threat`
+**Classes:** `SecurityEvent` (OCSF-aligned categories `PROPOSED`); `Entity` → `UserAccount`, `ServiceAccount`, `Host`, `IPAddress`, `Domain`, `Application`, `DatabaseAccount`; `DetectionRule` (attrs: id, version, owner, sourceFormat, attackMapping, reviewDate, falsePositiveNotes); `Detection`; `EntityBaseline`; `RiskScore`; `Incident`; `AttackTactic`, `AttackTechnique` (individuals loaded from the verified ATT&CK mapping table); `KillChainStage`; `Indicator` (attrs: type, value, source, tlp, firstSeen, lastSeen, reliability); `ThreatIntelSource`; `AssetCriticality` (`Tier1..Tier4`); `Confidence`; `Severity`; `AnalystDecision` (`TruePositive | FalsePositive | BenignTruePositive | NeedsMoreInformation | Escalated`); `ContainmentOption` (individuals e.g., `BlockIndicator`, `IsolateHost`, `DisableAccount`, `RevokeSession`, `RotateCredential`, `RestrictNetworkSegment` with attr `executionMode = analystManual`); `EvidencePreservationItem`; `ResponseSLA`; `RedactionRecord`; `PageEvent`.
+**Object properties:** `Detection firedBy DetectionRule`; `Detection about Entity`; `Detection mapsTo AttackTechnique`; `RiskScore forEntity Entity`; `Incident aggregates Detection (≥1)`; `Incident affects Entity`; `Incident hasContainmentOption ContainmentOption`; `Indicator matchedOn Entity`; `Incident decidedBy AnalystDecision`.
+**Datatype properties:** `riskValue`, `riskDecayHalfLifeHours`, `confidence`, `severityScore`, `tlp`, `ackSeconds`, `containSeconds`.
+**Constraints (block)**
+1. **`ContainmentOption.executionMode` must equal `analystManual`.** Any attempt to create another value is rejected at ontology and policy level (P-SEC-01).
+2. Every `Incident` has ≥1 `Detection` with evidence; no incident from LLM text alone.
+3. Every `DetectionRule` has tests, owner, review date; stale rules flagged and excluded from high-severity paths.
+4. ATT&CK mappings must exist in the loaded, SME-verified table; unknown stays `unmapped`.
+5. `Indicator` sharing obeys `tlp`; no external sharing without human approval.
+6. High and critical incidents cannot be auto-closed; closure requires an `AnalystDecision`.
+7. Raw events with secrets or personal data may not enter prompts unredacted; redaction record required.
+8. Classification of all `threat` data is `restricted`; cross-domain handoffs carry minimal summaries only, via approved rules.
+9. Risk aggregation applies time decay and per-entity caps to avoid permanent high scores.
+**Not to be confused with:** `Event` vs `Detection` vs `Incident`; `Indicator of Compromise` vs `Indicator of Attack`; `False positive` vs `Benign true positive`; `Severity` (impact) vs `Confidence` (evidence strength).
+**Standards anchors (PROPOSED):** MITRE ATT&CK technique/tactic IDs; OCSF event classes; Sigma-style rule format; STIX/TAXII-style intel concepts; NIST CSF functions; ISO 27001 control references.
+**Local extensions:** national cybersecurity agency / CERT and regulator reporting contacts and obligations (**verify current names and duties with compliance**); local-language staff-facing labels; business calendar for flash-crowd vs attack discrimination.
+**Interface:** exports `IncidentCard`, `ContainmentMenuRequest`, `CredentialAttackSummary` (minimal, restricted), `DetectionCoverageReport`; imports asset criticality (from `rca`/CMDB), intel (from threat-intel agent), constraints.
+**Competency questions:** 1. Which open incidents exceed the response SLA? 2. Which containment options are listed and what are their blast radii? 3. Which detections fired for entity E and what ATT&CK techniques do they map to? 4. Which rules produced the most false positives this month? 5. Which ATT&CK techniques have no working detection? 6. Which incidents were closed without analyst decision (must be none for high/critical)? 7. Which indicators matched internal assets and with what source reliability? 8. What is median time-to-acknowledge and time-to-contain? 9. Which entities carry the highest decayed risk? 10. Which detection rules are past review date? 11. Which events were redacted before enrichment? 12. Which incidents involve Tier-1 assets?
+
+---
+
+# PART 4. APPLICATION HEALTH AND PERFORMANCE AGENT (`apphealth`)
+
+## 4.1 Workflow `apphealth.evaluate_service`
+```mermaid
+flowchart TD
+  A[collect_golden_signals] --> B[coverage_check]
+  B -->|gap| B1[emit_data_gap_flag]
+  B1 --> C
+  B --> C[baseline_and_slo_burn_eval]
+  C --> D{corroborated_or_hard_failure}
+  D -->|no| E[watch_only]
+  D -->|yes| F[trace_dependency_analysis]
+  F --> G[release_change_correlation]
+  G --> H[journey_impact_check]
+  H --> I[classify_failure]
+  I --> J[request_directives_subgraph]
+  J --> K[notify_owner_and_ticket]
+  K --> L[monitor_recovery]
+  L -->|not recovered| F
+  L -->|recovered| M[verify_and_audit]
+  E --> M
+  M --> N([terminal: service_evaluation_done])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| collect_golden_signals | tool | latency, traffic, errors, saturation via OpenTelemetry/APM | `apphealth:GoldenSignal` |
+| baseline_and_slo_burn_eval | rule | fast/slow burn-rate windows; baselines with seasonality | `apphealth:SLO`, `BurnRate` |
+| corroborated_or_hard_failure | router | ≥ 2 independent signals unless hard failure | `apphealth:Corroboration` |
+| trace_dependency_analysis | tool | spans → failing dependency | `apphealth:Trace`, `Span` |
+| release_change_correlation | tool | recent releases/config changes | `apphealth:ReleaseCorrelation` |
+| journey_impact_check | tool | synthetic and real-user journeys | `apphealth:Journey`, `SyntheticProbe` |
+| classify_failure | rule | closed failure classes | `apphealth:FailureClass` |
+
+## 4.2 Ontology `apphealth`
+**Classes:** `Service` (attrs: tier, owner, RTO); `SLI` (availability, latency, correctness); `SLO` (objective, window); `ErrorBudget`; `BurnRate` (fast, slow); `GoldenSignal` (`Latency | Traffic | Errors | Saturation`); `Release` (version, time, change type); `ReleaseCorrelation`; `Trace`; `Span`; `ServiceDependency`; `Journey`; `JourneyStep`; `SyntheticProbe` (attrs: testIdentity, vantagePoint); `Regression`; `FailureClass` (`CodeDefect | ConfigError | DependencyFailure | CapacitySaturation | CertificateOrCredential | DataIssue | InfrastructureFault | ExternalPartner | Unknown`); `Finding`; `Corroboration`.
+**Object properties:** `Service hasSLO SLO`; `SLO measuredBy SLI`; `Service dependsOn Service`; `Journey comprises JourneyStep`; `JourneyStep servedBy Service`; `Finding about Service`; `Finding correlatedWith Release (confidence)`; `SyntheticProbe exercises Journey`.
+**Datatype properties:** `objective`, `windowDays`, `burnRate`, `errorRate`, `p95LatencyMs`, `throughput`, `coveragePct`, `confidence`.
+**Constraints**
+1. Every `SLO` declares objective, window, and SLI definition; burn-rate windows are configuration with owner.
+2. A finding above Sev3 needs corroboration by ≥2 independent signals unless it is a hard failure (service down, certificate expired).
+3. `SyntheticProbe` must use a designated test identity with limits; probes are tagged so fraud/monitoring systems exclude them; value-moving probes are forbidden unless the specific test path is approved.
+4. Release correlation requires a look-back window and stated confidence; correlation is never presented as proven cause.
+5. Metrics below the coverage threshold produce a data-gap Flag; "no data" is not "healthy".
+6. Failure classes are closed enums; `Unknown` is allowed.
+**Not to be confused with:** `SLI` vs `SLO` vs `SLA`; `Error rate` (technical) vs `Failed transactions` (business); `Latency` (service) vs `Response time` (customer); `Regression` vs `Capacity saturation`.
+**Standards anchors (PROPOSED):** OpenTelemetry semantic conventions; SRE-style SLI/SLO/error-budget concepts; ITIL service concepts; ISO 8583 concepts where card authorisation is the service.
+**Local extensions:** channel/service names (mobile banking, USSD, internet banking, card authorisation, switch connectivity) as `Service` individuals after confirmation; business calendar and pay-day peaks; USSD session semantics.
+**Interface:** exports `Finding`, `JourneyStatus`, `SLOBurnSignal`; imports `ChangeEvent`, asset IDs, `Constraint` set.
+**Competency questions:** 1. Which services are burning error budget faster than threshold? 2. Which services regressed after release R? 3. Which journeys failed at which step this week? 4. Which findings lacked corroboration (must be none above Sev3)? 5. Which services lack an SLO? 6. Which probes used non-test identities (must be none)? 7. Which findings were correlated with changes and at what confidence? 8. What is availability per journey by channel? 9. Which services have data-gap flags? 10. Which dependencies appear in most failing traces?
+
+---
+
+# PART 5. DATABASE HEALTH AND PERFORMANCE AGENT (`dbhealth`)
+
+## 5.1 Workflow `dbhealth.evaluate_instances`
+```mermaid
+flowchart TD
+  A[collect_stats_read_only] --> B[coverage_check]
+  B --> C[evaluate_rules_fanout]
+  C --> C1[storage_forecast]
+  C --> C2[locks_and_blocking]
+  C --> C3[replication_lag]
+  C --> C4[backup_and_restore_proof]
+  C --> C5[slow_query_and_plan_regression]
+  C --> C6[connection_pool_saturation]
+  C1 --> D[join_findings]
+  C2 --> D
+  C3 --> D
+  C4 --> D
+  C5 --> D
+  C6 --> D
+  D --> E[correlate_with_app_and_batch]
+  E --> F[classify_and_prioritise]
+  F --> G[request_directives_subgraph]
+  G --> H{r0_diagnostics_granted}
+  H -->|yes| I[run_diagnostics_via_execution_service]
+  H -->|no| J[guided_steps_only]
+  I --> K[human_gate_dba_review]
+  J --> K
+  K --> L[verify_outcome]
+  L --> M[verify_and_audit]
+  M --> N([terminal: db_evaluation_done])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| collect_stats_read_only | tool | engine adapter, allow-listed statements, read-only credential | `dbhealth:DatabaseInstance`, `AdapterQuery` |
+| storage_forecast | tool | time-to-exhaustion with intervals | `dbhealth:CapacityForecast` |
+| locks_and_blocking | rule | blocking chain; root session | `dbhealth:BlockingChain` |
+| replication_lag | rule | lag seconds vs RPO | `dbhealth:LagMeasure` |
+| backup_and_restore_proof | rule | backup age; restore-test evidence | `dbhealth:Backup`, `RestoreTest` |
+| slow_query_and_plan_regression | rule | fingerprint, impact, plan change | `dbhealth:Query`, `PlanRegression` |
+| run_diagnostics_via_execution_service | tool | R0 only; allow-listed | `dbhealth:DiagnosticCommand` |
+| human_gate_dba_review | human_gate | DBA decides any action | `orch:ApprovalPolicy` |
+
+## 5.2 Ontology `dbhealth`
+**Classes:** `DatabaseInstance` → `PrimaryInstance`, `ReplicaInstance`; `Engine` (individuals added after confirmation, e.g., Oracle, PostgreSQL, SQL Server, MySQL); `Session`; `WaitEvent` (canonical classes: `IO`, `Lock`, `CPU`, `Network`, `Commit`, `Other`, mapped from engine-specific events via a mapping table); `Lock`, `BlockingChain`; `Query` (fingerprint with literals masked), `Plan`, `PlanRegression`; `StorageObject` (tablespace, filesystem, volume); `CapacityForecast`; `Backup` (kind: full, incremental, log); `RestoreTest`; `ReplicationLink`; `LagMeasure`; `ConnectionPool`; `DeadlockEvent`; `Finding`; `DiagnosticCommand` (allow-listed); `RPO`, `RTO`.
+**Object properties:** `ReplicaInstance replicates PrimaryInstance`; `Session blockedBy Session`; `BlockingChain hasRoot Session`; `Query executedBy Session`; `PlanRegression affects Query`; `Backup of DatabaseInstance`; `RestoreTest validates Backup`; `Finding about DatabaseInstance`; `Finding supportedBy Evidence`.
+**Datatype properties:** `lagSeconds`, `lagSource`, `usedPct`, `daysToExhaustion`, `p50/p90`, `queryLatencyMs`, `executionsPerMin`, `poolUsedPct`, `backupAgeHours`.
+**Constraints**
+1. Only allow-listed read statements and approved diagnostic commands may run; no agent-generated SQL (P-DB-01). Adapter credentials are read-only.
+2. Query text is stored as a fingerprint with literals masked; raw values never enter prompts.
+3. `Backup` is `proven` only with a successful `RestoreTest` within the configured period.
+4. `LagMeasure` states its source and unit; lag compared to `RPO` of the owning business service.
+5. Storage forecasts carry intervals and the data window used; forecasts with insufficient history are labelled low confidence.
+6. Engine-specific wait events map to canonical classes via the mapping table; unmapped events are counted, not guessed.
+7. Findings with potential customer impact link to the business services through the CMDB; unknown stays unknown.
+8. Any state-changing action (terminate session, failover, restart) is outside the agent: it appears only as a guided step or an R2/R3 directive.
+**Not to be confused with:** `Replication lag` vs `Apply lag` vs `Transport lag`; `Blocked session` vs `Waiting on I/O`; `Backup succeeded` vs `Recoverable`; `Slow query` vs `High-frequency cheap query`; `Tablespace` vs `Filesystem` usage.
+**Standards anchors (PROPOSED):** OpenTelemetry database semantic conventions; vendor-neutral wait-event taxonomy; ISO/IEC concepts for recovery objectives; ITIL problem concepts.
+**Local extensions:** engines in use by target banks (Oracle prominent in many banks; confirm per customer), core-banking schema names as assets, EOD batch windows and month-end patterns from the bank's calendar.
+**Interface:** exports `Finding`, `CapacityForecast`, `RecoveryProof`; imports `BatchWindow`/job status (from batch agent), asset/service mapping (CMDB), constraints.
+**Competency questions:** 1. Which databases will exhaust storage within N days and with what interval? 2. Which blocking chains exist now and who is the root session? 3. Which replicas exceed RPO? 4. Which databases lack a proven restore? 5. Which queries regressed after change C? 6. Which wait events are unmapped? 7. Which pools exceeded N% for M minutes? 8. Which findings affect Tier-1 services? 9. Which diagnostics ran and were all allow-listed? 10. Which instances had data-gap flags in the last 24 h?
+
+---
+
+# PART 6. REMEDIATION AND RUNBOOK AGENT (`remediation`) (shared)
+
+## 6.1 Workflow `remediation.handle_finding`
+```mermaid
+flowchart TD
+  A[receive_finding] --> B[select_candidate_runbooks]
+  B -->|none found| B1[open_missing_runbook_task]
+  B1 --> Z1([terminal: manual_handling_needed])
+  B --> C[parameterise_from_evidence]
+  C --> D[classify_category_and_risk]
+  D --> E[policy_checks]
+  E -->|denied| F[downgrade_to_guidance_only]
+  E --> G{category_is_security}
+  G -->|yes| H[manual_analyst_guidance_only]
+  G -->|no| I{risk_class}
+  I -->|R0 or R1 with matching grant| J[submit_to_execution_service]
+  I -->|R2| K[human_gate_maker_checker]
+  I -->|R3| L[guided_manual_with_cab_reference]
+  K --> J
+  J --> M[track_execution]
+  M --> N[verify_outcome]
+  N -->|failed| O[rollback_per_runbook]
+  O --> P[escalate_to_owner]
+  N -->|ok| Q[close_directive]
+  F --> R[present_guided_steps]
+  H --> R
+  L --> R
+  R --> S[record_manual_outcome]
+  P --> T[learn_and_update_effectiveness]
+  Q --> T
+  S --> T
+  T --> U[verify_and_audit]
+  U --> V([terminal: directive_closed])
+```
+| Node | Type | Logic / tools | Ontology binding |
+|---|---|---|---|
+| select_candidate_runbooks | rule | trigger rules + `applies_to` ontology classes; ranked | `remediation:Runbook`, `Trigger` |
+| parameterise_from_evidence | rule | fill asset/env/thresholds from evidence only | `remediation:Parameter` |
+| classify_category_and_risk | rule | highest risk of any step; category | `remediation:RiskClass`, `Category` |
+| policy_checks | rule | P-SEC-01, P-RB-01..04, P-ATM-01, P-DB-01, change freeze | `remediation:PolicyDecision` |
+| human_gate_maker_checker | human_gate | R2 approvals with SLA | `orch:ApprovalPolicy` |
+| submit_to_execution_service | tool | signed directive to separate service | `remediation:ExecutionRun` |
+| verify_outcome / rollback_per_runbook | tool | verification checks; rollback steps if defined | `remediation:Verification`, `Rollback` |
+| learn_and_update_effectiveness | rule | success/rollback rates, time-to-restore | `remediation:Effectiveness` |
+**Guards:** the agent cannot create a runbook or step; security category never reaches `submit_to_execution_service`; kill switch checked before every transition.
+
+## 6.2 Ontology `remediation`
+**Classes:** `Runbook` (attrs: id, version, owner, signature, approvedBy, lastTested, reviewDate, status); `RunbookStep` → `DiagnosticStep`, `GuidanceStep`, `ActionStep`; `RiskClass` (`R0 | R1 | R2 | R3`); `Category` (`Infrastructure | Application | Database | Network | AtmPos | Security`); `ExecutionMode` (`Manual | Assisted | AutomatedPreapproved`); `AutomationGrant`; `Directive`; `Precondition`; `Verification`; `Rollback`; `BlastRadius`; `Approval`; `ExecutionRun`; `ChangeFreezeCalendar`; `Ticket`; `Effectiveness`; `PolicyDecision`; `Trigger`.
+**Object properties:** `Runbook appliesTo Class (from other namespaces via interface)`; `Runbook hasStep RunbookStep`; `Directive instantiates Runbook`; `Directive requiresApproval Approval`; `AutomationGrant permits Runbook`; `ExecutionRun executes Directive`; `ExecutionRun verifiedBy Verification`; `Directive addresses Finding`.
+**Datatype properties:** `riskClass`, `maxBlastRadius`, `maxRunsPerHour`, `timeWindow`, `signatureValid`, `reviewDue`.
+**Constraints (block)**
+1. **P-SEC-01:** if `Category = Security` then `ExecutionMode = Manual`; any other value is rejected.
+2. `AutomatedPreapproved` allowed only when `RiskClass ∈ {R0, R1}`, a matching `AutomationGrant` exists, preconditions pass, no change freeze, and blast radius within limit.
+3. R2 requires an approved `Approval` by a role different from the requester; R3 requires a CAB/change reference and is manual only.
+4. A runbook must be signed, approved, within review date and tested; otherwise it cannot be selected for automation.
+5. Every state-changing step has a `Verification` and (where technically possible) a `Rollback`.
+6. A `Directive` references evidence from a finding and carries owner, SLA and expected effect.
+7. Agents may select and parameterise runbooks only; free-form command text is invalid.
+**Not to be confused with:** `Directive` (instance for a finding) vs `Runbook` (reusable procedure); `Approval` (maker-checker) vs `Acknowledgement` (notice); `Diagnostic` (read-only) vs `Action` (state change); `Rollback` vs `Revert change request`.
+**Standards anchors (PROPOSED):** ITIL change/release/incident concepts; NIST-style incident handling phases for security guidance content; ISO 27001 change-management control references.
+**Interface:** exports `Directive`, `ExecutionResult`, `Effectiveness`; imports `Finding` from all infra/app/db agents (via crosswalks to `applies_to` classes), `Constraint` set, change-freeze calendar.
+**Competency questions:** 1. Which directives are automated and what grants authorise them? 2. Which security-category directives exist and are all manual (must be true for all)? 3. Which runbooks are past review date or unsigned? 4. Which R2 directives await approval beyond SLA? 5. Which runbooks have the highest rollback rate? 6. Which findings had no applicable runbook? 7. Which executions ran during change freeze (must be none)? 8. Which grants are about to expire? 9. What is mean time-to-restore by runbook? 10. Which directives lack verification results?
+
+---
+
+# PART 7. DELIVERABLES CHECKLIST (this pass)
+For each of `rca`, `atm`, `threat`, `apphealth`, `dbhealth`, `remediation`:
+- [ ] `workflow.yaml` + generated Mermaid + generated docs + compiled LangGraph + tests (structural, path coverage, fault injection, scenario with planted data)
+- [ ] ontology YAML + released version in PostgreSQL + competency questions passing + interface and crosswalks approved
+- [ ] term-resolution and code-mapping evals (vendor codes, wait events, ATT&CK mappings) with unmapped-rate reports
+- [ ] IFRR rules from the agent specs file, Part D wired and in shadow mode first
+- [ ] policy tests: P-SEC-01, P-RB-*, P-DB-01, P-ATM-01, P-TEL-01
+- [ ] injection/hostile-telemetry suite passing (0 hijacks)
+- [ ] SME task list (standards anchors, vendor codes, ATT&CK mapping, regulatory references, local terms and translations)
+- [ ] iteration report (Workflows and Ontology master prompt §11) with evidence

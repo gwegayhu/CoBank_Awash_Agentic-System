@@ -1,0 +1,65 @@
+flowchart TD
+  %% Generated from workflow.yaml (apphealth.evaluate_service v1, ontology: apphealth@1)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  collect_golden_signals["Collect Golden Signals"]
+  class collect_golden_signals tool
+  coverage_check["Coverage Check"]
+  class coverage_check rule
+  emit_data_gap_flag["Emit Data-Gap Flag"]
+  class emit_data_gap_flag rule
+  baseline_and_slo_burn_eval["Baseline & SLO Burn Eval"]
+  class baseline_and_slo_burn_eval rule
+  corroborated_or_hard_failure{"Corroborated or Hard Failure?"}
+  class corroborated_or_hard_failure router
+  watch_only["Watch Only"]
+  class watch_only rule
+  trace_dependency_analysis["Trace Dependency Analysis"]
+  class trace_dependency_analysis tool
+  release_change_correlation["Release Change Correlation"]
+  class release_change_correlation tool
+  journey_impact_check["Journey Impact Check"]
+  class journey_impact_check tool
+  classify_failure["Classify Failure"]
+  class classify_failure rule
+  request_directives_subgraph["Request Directives (Subgraph)"]
+  class request_directives_subgraph subgraph
+  notify_owner_and_ticket[["👤 Notify Owner & Ticket"]]
+  class notify_owner_and_ticket human_gate
+  monitor_recovery["Monitor Recovery"]
+  class monitor_recovery rule
+  verify_and_audit[("✓ Verify & Audit")]
+  class verify_and_audit verifier
+
+  service_evaluation_done((("service_evaluation_done")))
+  class service_evaluation_done terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  collect_golden_signals --> coverage_check
+  coverage_check -->|"gap"| emit_data_gap_flag
+  coverage_check -->|"not state.has_gap"| baseline_and_slo_burn_eval
+  emit_data_gap_flag --> baseline_and_slo_burn_eval
+  baseline_and_slo_burn_eval --> corroborated_or_hard_failure
+  corroborated_or_hard_failure -->|"no"| watch_only
+  corroborated_or_hard_failure -->|"yes"| trace_dependency_analysis
+  trace_dependency_analysis --> release_change_correlation
+  release_change_correlation --> journey_impact_check
+  journey_impact_check --> classify_failure
+  classify_failure --> request_directives_subgraph
+  request_directives_subgraph --> notify_owner_and_ticket
+  notify_owner_and_ticket --> monitor_recovery
+  monitor_recovery -->|"not recovered"| trace_dependency_analysis
+  monitor_recovery -->|"recovered"| verify_and_audit
+  watch_only --> verify_and_audit
+  verify_and_audit --> service_evaluation_done

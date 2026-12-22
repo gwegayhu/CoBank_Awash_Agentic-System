@@ -1,0 +1,29 @@
+namespace: atm
+standards:
+  - concept: FailureClass
+    standard: ISO8583
+    ref_id: ISO8583-ResponseCodes-Candidate
+    standard_version: null
+    match_type: broadMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify host decline code mapping.
+  - concept: TamperIndicator
+    standard: PCI_DSS
+    ref_id: PCI-PTS-Tamper-Candidate
+    standard_version: null
+    match_type: relatedMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — verify PCI device security controls.
+  - concept: CashLevel
+    standard: ISO4217
+    ref_id: ISO-4217
+    standard_version: null
+    match_type: exactMatch
+    verification: proposed
+    verified_by: null
+    verified_on: null
+    note: PROPOSED — ETB denomination rules.

@@ -1,0 +1,200 @@
+namespace: apphealth
+labels:
+  - concept: Service
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Service
+    review_status: approved
+  - concept: SLI
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SLI
+    review_status: approved
+  - concept: SLO
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SLO
+    review_status: approved
+  - concept: ErrorBudget
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Error Budget
+    review_status: approved
+  - concept: BurnRate
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Burn Rate
+    review_status: approved
+  - concept: GoldenSignal
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Golden Signal
+    review_status: approved
+  - concept: Latency
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Latency
+    review_status: approved
+  - concept: Traffic
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Traffic
+    review_status: approved
+  - concept: Errors
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Errors
+    review_status: approved
+  - concept: Saturation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Saturation
+    review_status: approved
+  - concept: Release
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Release
+    review_status: approved
+  - concept: ReleaseCorrelation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Release Correlation
+    review_status: approved
+  - concept: Trace
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Trace
+    review_status: approved
+  - concept: Span
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Span
+    review_status: approved
+  - concept: ServiceDependency
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Service Dependency
+    review_status: approved
+  - concept: Journey
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Journey
+    review_status: approved
+  - concept: JourneyStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Journey Step
+    review_status: approved
+  - concept: SyntheticProbe
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Synthetic Probe
+    review_status: approved
+  - concept: Regression
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Regression
+    review_status: approved
+  - concept: FailureClass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Failure Class
+    review_status: approved
+  - concept: CodeDefect
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Code Defect
+    review_status: approved
+  - concept: ConfigError
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Config Error
+    review_status: approved
+  - concept: DependencyFailure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Dependency Failure
+    review_status: approved
+  - concept: CapacitySaturation
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Capacity Saturation
+    review_status: approved
+  - concept: CertificateOrCredential
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Certificate Or Credential
+    review_status: approved
+  - concept: DataIssue
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Data Issue
+    review_status: approved
+  - concept: InfrastructureFault
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Infrastructure Fault
+    review_status: approved
+  - concept: ExternalPartner
+    lang: en
+    script: Latn
+    label_type: pref
+    text: External Partner
+    review_status: approved
+  - concept: Unknown
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Unknown
+    review_status: approved
+  - concept: Finding
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Finding
+    review_status: approved
+  - concept: Corroboration
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Corroboration
+    review_status: approved
+  - concept: Service
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የመተግበሪያ አገልግሎት
+    review_status: machine_draft
+  - concept: SyntheticProbe
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የሙከራ ጉዞ ምርመራ
+    review_status: machine_draft

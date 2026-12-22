@@ -1,0 +1,26 @@
+namespace: atm
+interfaces:
+  - direction: export
+    concept: CashLevel
+    handoff_field: at_risk_cash_list
+    counterpart_agent: liquidity
+    required: true
+    description: Cash-out forecast handoff to Cash Flow Agent (7.3).
+  - direction: export
+    concept: TamperIndicator
+    handoff_field: tamper_signal
+    counterpart_agent: threat
+    required: true
+    description: Restricted tamper indicator handoff to Threat agent (12.9).
+  - direction: export
+    concept: ServiceTicket
+    handoff_field: alert_group
+    counterpart_agent: rca
+    required: false
+    description: Clustered ATM failures forwarded to RCA.
+  - direction: import
+    concept: RootCauseSplit
+    handoff_field: host_decline_evidence
+    counterpart_agent: rca
+    required: false
+    description: Host decline surge evidence from switch/RCA.

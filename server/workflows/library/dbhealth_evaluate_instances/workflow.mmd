@@ -1,0 +1,83 @@
+flowchart TD
+  %% Generated from workflow.yaml (dbhealth.evaluate_instances v1, ontology: dbhealth@1)
+  classDef tool fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#0f172a
+  classDef rule fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#0f172a
+  classDef llm fill:#f5f3ff,stroke:#6d28d9,stroke-width:1.5px,color:#0f172a
+  classDef router fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,color:#0f172a
+  classDef fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef parallel_fanout fill:#e0f2fe,stroke:#0369a1,stroke-width:1.5px,color:#0f172a
+  classDef join fill:#e0e7ff,stroke:#4338ca,stroke-width:1.5px,color:#0f172a
+  classDef human_gate fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef verifier fill:#ecfeff,stroke:#0e7490,stroke-width:2px,color:#164e63
+  classDef compensate fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+  classDef terminal fill:#0f172a,stroke:#0f172a,color:#ffffff
+
+  collect_stats_read_only["Collect Stats (Read-Only)"]
+  class collect_stats_read_only tool
+  coverage_check["Coverage Check"]
+  class coverage_check rule
+  evaluate_rules_fanout[/"Evaluate Rules Fanout"/]
+  class evaluate_rules_fanout parallel_fanout
+  storage_forecast["Storage Forecast"]
+  class storage_forecast tool
+  locks_and_blocking["Locks & Blocking Chains"]
+  class locks_and_blocking rule
+  replication_lag["Replication Lag vs RPO"]
+  class replication_lag rule
+  backup_and_restore_proof["Backup & Restore Proof"]
+  class backup_and_restore_proof rule
+  slow_query_and_plan_regression["Slow Query & Plan Regression"]
+  class slow_query_and_plan_regression rule
+  connection_pool_saturation["Connection Pool Saturation"]
+  class connection_pool_saturation rule
+  join_findings[/"Join Findings"/]
+  class join_findings join
+  correlate_with_app_and_batch["Correlate App & Batch"]
+  class correlate_with_app_and_batch tool
+  classify_and_prioritise["Classify & Prioritise"]
+  class classify_and_prioritise rule
+  request_directives_subgraph["Request Directives (Subgraph)"]
+  class request_directives_subgraph subgraph
+  r0_diagnostics_granted{"R0 Diagnostics Granted?"}
+  class r0_diagnostics_granted router
+  run_diagnostics_via_execution_service["Run R0 Diagnostics (Exec Svc)"]
+  class run_diagnostics_via_execution_service tool
+  guided_steps_only["Guided Steps Only"]
+  class guided_steps_only rule
+  human_gate_dba_review[["👤 Human Gate: DBA Review"]]
+  class human_gate_dba_review human_gate
+  verify_outcome["Verify Outcome"]
+  class verify_outcome rule
+  verify_and_audit[("✓ Verify P-DB-01 & Audit")]
+  class verify_and_audit verifier
+
+  db_evaluation_done((("db_evaluation_done")))
+  class db_evaluation_done terminal
+  needs_human((("needs_human")))
+  class needs_human terminal
+
+  collect_stats_read_only --> coverage_check
+  coverage_check --> evaluate_rules_fanout
+  evaluate_rules_fanout --> storage_forecast
+  evaluate_rules_fanout --> locks_and_blocking
+  evaluate_rules_fanout --> replication_lag
+  evaluate_rules_fanout --> backup_and_restore_proof
+  evaluate_rules_fanout --> slow_query_and_plan_regression
+  evaluate_rules_fanout --> connection_pool_saturation
+  storage_forecast --> join_findings
+  locks_and_blocking --> join_findings
+  replication_lag --> join_findings
+  backup_and_restore_proof --> join_findings
+  slow_query_and_plan_regression --> join_findings
+  connection_pool_saturation --> join_findings
+  join_findings --> correlate_with_app_and_batch
+  correlate_with_app_and_batch --> classify_and_prioritise
+  classify_and_prioritise --> request_directives_subgraph
+  request_directives_subgraph --> r0_diagnostics_granted
+  r0_diagnostics_granted -->|"yes"| run_diagnostics_via_execution_service
+  r0_diagnostics_granted -->|"no"| guided_steps_only
+  run_diagnostics_via_execution_service --> human_gate_dba_review
+  guided_steps_only --> human_gate_dba_review
+  human_gate_dba_review --> verify_outcome
+  verify_outcome --> verify_and_audit
+  verify_and_audit --> db_evaluation_done

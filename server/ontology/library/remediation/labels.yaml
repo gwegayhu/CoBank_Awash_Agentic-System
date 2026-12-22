@@ -1,0 +1,218 @@
+namespace: remediation
+labels:
+  - concept: Runbook
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Runbook
+    review_status: approved
+  - concept: RunbookStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Runbook Step
+    review_status: approved
+  - concept: DiagnosticStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Diagnostic Step
+    review_status: approved
+  - concept: GuidanceStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Guidance Step
+    review_status: approved
+  - concept: ActionStep
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Action Step
+    review_status: approved
+  - concept: RiskClass
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Risk Class
+    review_status: approved
+  - concept: R0
+    lang: en
+    script: Latn
+    label_type: pref
+    text: R0
+    review_status: approved
+  - concept: R1
+    lang: en
+    script: Latn
+    label_type: pref
+    text: R1
+    review_status: approved
+  - concept: R2
+    lang: en
+    script: Latn
+    label_type: pref
+    text: R2
+    review_status: approved
+  - concept: R3
+    lang: en
+    script: Latn
+    label_type: pref
+    text: R3
+    review_status: approved
+  - concept: Category
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Category
+    review_status: approved
+  - concept: Infrastructure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Infrastructure
+    review_status: approved
+  - concept: Application
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Application
+    review_status: approved
+  - concept: Database
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Database
+    review_status: approved
+  - concept: Network
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Network
+    review_status: approved
+  - concept: AtmPos
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Atm Pos
+    review_status: approved
+  - concept: Security
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Security
+    review_status: approved
+  - concept: ExecutionMode
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Execution Mode
+    review_status: approved
+  - concept: Manual
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Manual
+    review_status: approved
+  - concept: Assisted
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Assisted
+    review_status: approved
+  - concept: AutomatedPreapproved
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Automated Preapproved
+    review_status: approved
+  - concept: AutomationGrant
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Automation Grant
+    review_status: approved
+  - concept: Directive
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Directive
+    review_status: approved
+  - concept: Precondition
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Precondition
+    review_status: approved
+  - concept: Verification
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Verification
+    review_status: approved
+  - concept: Rollback
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Rollback
+    review_status: approved
+  - concept: BlastRadius
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Blast Radius
+    review_status: approved
+  - concept: Approval
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Approval
+    review_status: approved
+  - concept: ExecutionRun
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Execution Run
+    review_status: approved
+  - concept: ChangeFreezeCalendar
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Change Freeze Calendar
+    review_status: approved
+  - concept: Ticket
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Ticket
+    review_status: approved
+  - concept: Effectiveness
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Effectiveness
+    review_status: approved
+  - concept: PolicyDecision
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Policy Decision
+    review_status: approved
+  - concept: Trigger
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Trigger
+    review_status: approved
+  - concept: Runbook
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የመፍትሄ መመሪያ (Runbook)
+    review_status: machine_draft
+  - concept: Directive
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የተፈረመ ትዕዛዝ (Directive)
+    review_status: machine_draft

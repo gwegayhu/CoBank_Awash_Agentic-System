@@ -1,0 +1,93 @@
+namespace: atm
+constraints:
+  - id: ATM-C01
+    concept: DeviceState
+    kind: dependency
+    severity: block
+    message_key: atm.gap_must_be_unknown
+    description: A telemetry gap MUST yield DeviceState = Unknown, never
+      OutOfService or PowerLoss.
+    spec:
+      when_field: telemetry_gap
+      when_values:
+        - true
+      require_field: device_state
+      require_values:
+        - Unknown
+    violating_fixture:
+      telemetry_gap: true
+      device_state: PowerLoss
+  - id: ATM-C02
+    concept: VendorCodeMapping
+    kind: requires_evidence
+    severity: block
+    message_key: atm.mapping_verified_by
+    description: Every mapped vendor code requires verified_by SME attribution.
+    spec:
+      field: verified_by
+    violating_fixture:
+      vendor_code: M-04
+      canonical_class: CashDispenserFault
+  - id: ATM-C03
+    concept: ATMDevice
+    kind: negative
+    severity: block
+    message_key: atm.no_cash_or_security_cmd
+    description: "P-ATM-01: Remote ATM commands may never change cash, config, or
+      security settings."
+    spec:
+      field: command
+      forbidden_patterns:
+        - \b(dispense|cash_adjust|set_config|reset_pinpad|unlock_safe|disable_alarm)\b
+    violating_fixture:
+      command: unlock_safe
+  - id: ATM-C04
+    concept: TamperIndicator
+    kind: dependency
+    severity: block
+    message_key: atm.tamper_recommend_only
+    description: TamperIndicator handling is recommend-only and restricted; never
+      auto-locks device.
+    spec:
+      when_field: finding_type
+      when_values:
+        - TamperIndicator
+      require_field: execution_mode
+      require_values:
+        - analystManual
+    violating_fixture:
+      finding_type: TamperIndicator
+      execution_mode: autoLock
+  - id: ATM-C05
+    concept: CashLevel
+    kind: unit
+    severity: block
+    message_key: atm.cash_currency
+    description: CashLevel amounts must carry a valid ISO 4217 currency code.
+    spec:
+      field: currency
+      allowed_units:
+        - ETB
+        - USD
+        - EUR
+        - GBP
+    violating_fixture:
+      cash_amount: 185000
+      currency: BIRR_INVALID
+  - id: ATM-C06
+    concept: DispatchProposal
+    kind: dependency
+    severity: block
+    message_key: atm.dispatch_requires_approval
+    description: DispatchProposal requires human dispatcher approval before external
+      field notification.
+    spec:
+      when_field: notify_field_team
+      when_values:
+        - true
+      require_field: dispatcher_approved
+      require_values:
+        - true
+    violating_fixture:
+      notify_field_team: true
+      dispatcher_approved: false

@@ -4,8 +4,10 @@ import {
   ClipboardCheck,
   Database,
   GitCommitHorizontal,
+  Lock,
   Play,
   RefreshCw,
+  ShieldAlert,
   ShieldBan,
   ShieldCheck,
   Terminal,
@@ -25,6 +27,8 @@ import {
 import { apiFetch } from '../../lib/api';
 import { PageHeader } from '../ui/DesignSystem';
 import { DynamicIfrrPanel } from '../DynamicIfrrPanel';
+import { AgentSpecMatrix, type AgentSpecDto, type HandoffSeedDto } from './AgentSpecMatrix';
+import { PilotDeliverablesPanel } from './PilotDeliverablesPanel';
 
 interface AppDbViewProps {
   onAuditRefresh?: () => void;
@@ -38,7 +42,8 @@ type AppDbTab =
   | 'databases'
   | 'changes'
   | 'runbooks'
-  | 'evals';
+  | 'evals'
+  | 'specs';
 
 interface AppDbOverview {
   as_of: string;
@@ -195,6 +200,118 @@ interface ReuseAuditRow {
   detail: string;
 }
 
+interface AppDbSpecsPayload {
+  as_of: string;
+  source_label: 'SYNTHETIC';
+  soc_authorized: boolean;
+  synthetic_vantages: {
+    safety_rule: string;
+    probes: Array<{
+      journey: string;
+      dc1: string;
+      internet: string;
+      branch_wan: string;
+      fraud_ignored: boolean;
+    }>;
+  };
+  integrations: Array<{
+    id: string;
+    name: string;
+    type: string;
+    availability_pct: number;
+    p95_ms: number;
+    queue_depth: number;
+    dlq_count: number;
+    drain_eta_min: number;
+    error_class: string;
+    cert_days_left: number;
+    idempotent_reprocess_ok: boolean;
+    status: string;
+  }>;
+  batch_notifications: Array<{
+    event: string;
+    job: string;
+    projected_overrun_min: number;
+    consumers: string[];
+  }>;
+  data_integrity: {
+    overhead_limit: string;
+    checks: Array<{
+      id: string;
+      check: string;
+      tables: string;
+      variance: string;
+      freshness: string;
+      status: string;
+      consumers: string;
+    }>;
+  };
+  change_risk_details: Array<{
+    change_id: string;
+    risk_score: number;
+    blast_radius: string;
+    complexity: string;
+    hist_fail_rate: string;
+    timing: string;
+    rollback_ready: boolean;
+    freeze_violation: boolean;
+    collision: boolean;
+    regression_alert: string;
+  }>;
+  db_app_security: {
+    classification: 'restricted';
+    policy_enforced: string;
+    findings: Array<{
+      id: string;
+      target: string;
+      anomaly: string;
+      actor_masked: string;
+      mitre_proposed: string;
+      analyst_action: string;
+    }>;
+  } | null;
+  runbook_learning: {
+    effectiveness_pct: number;
+    missing_runbooks_suggested: Array<{
+      trigger_pattern: string;
+      suggested_title: string;
+      owner: string;
+    }>;
+  };
+  reliability_report: {
+    period: string;
+    mttd_min: number;
+    mtta_min: number;
+    mttr_min: number;
+    repeat_incident_delta_pct: number;
+    problems: Array<{
+      problem_id: string;
+      title: string;
+      count_30d: number;
+      owner: string;
+      status: string;
+      fix_plan: string;
+    }>;
+    pir_actions: Array<{
+      id: string;
+      incident: string;
+      action: string;
+      owner: string;
+      due: string;
+      status: string;
+    }>;
+    vendor_scorecards: Array<{
+      vendor: string;
+      uptime_pct: number;
+      sla_target: number;
+      mttr_min: number;
+      status: string;
+    }>;
+  };
+  agent_specs: AgentSpecDto[];
+  handoff_seeds: HandoffSeedDto[];
+}
+
 function pill(status: string) {
   const s = status.toLowerCase();
   const cls =
@@ -218,6 +335,7 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
   const [directivesData, setDirectivesData] = useState<DirectivesPayload | null>(null);
   const [evalResult, setEvalResult] = useState<EvalSuiteResult | null>(null);
   const [reuseAudit, setReuseAudit] = useState<ReuseAuditRow[]>([]);
+  const [specs, setSpecs] = useState<AppDbSpecsPayload | null>(null);
   const [selectedRunbookId, setSelectedRunbookId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -226,14 +344,16 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [ov, dir, infra] = await Promise.all([
+      const [ov, dir, infra, extSpecs] = await Promise.all([
         apiFetch<AppDbOverview>('/api/appdb/overview'),
         apiFetch<DirectivesPayload>('/api/directives'),
         apiFetch<{ reuse_audit?: ReuseAuditRow[] }>('/api/infra/overview'),
+        apiFetch<AppDbSpecsPayload>('/api/appdb/specs'),
       ]);
       setOverview(ov);
       setDirectivesData(dir);
       setReuseAudit(infra.reuse_audit ?? []);
+      setSpecs(extSpecs);
       if (!selectedRunbookId && dir.runbooks.length > 0) {
         setSelectedRunbookId(dir.runbooks[0].runbook_id);
       }
@@ -308,6 +428,7 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
     { id: 'changes', label: 'Changes & Releases' },
     { id: 'runbooks', label: 'Runbooks & Directives' },
     { id: 'evals', label: 'Reports & Safety Evals' },
+    { id: 'specs', label: 'Agent Specs & Handoffs' },
   ];
 
   const selectedRunbook = directivesData?.runbooks.find((r) => r.runbook_id === selectedRunbookId) ?? null;
@@ -412,85 +533,212 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
 
           {/* JOURNEYS TAB */}
           {tab === 'journeys' && (
-            <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
-              <h3 className="text-sm font-bold text-[#010066] mb-3">End-to-End Customer Journeys & Synthetic Probes</h3>
-              <table className="w-full text-left text-xs min-w-[640px]">
-                <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
-                  <tr>
-                    <th className="py-2 pr-3">Journey</th>
-                    <th className="py-2 pr-3">Success %</th>
-                    <th className="py-2 pr-3">p95 Latency</th>
-                    <th className="py-2 pr-3">Failing Step</th>
-                    <th className="py-2">Probe Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7F0]">
-                  {overview.customer_journeys.map((j) => (
-                    <tr key={j.id}>
-                      <td className="py-2.5 pr-3 font-semibold text-[#010066]">{j.name}</td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums">{j.success_pct}%</td>
-                      <td className="py-2.5 pr-3 font-mono tabular-nums">{j.p95_ms}ms</td>
-                      <td className="py-2.5 pr-3 font-mono text-[11px] text-rose-700">{j.failing_step ?? '—'}</td>
-                      <td className="py-2.5">{pill(j.synthetic_status)}</td>
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                <h3 className="text-sm font-bold text-[#010066] mb-3">End-to-End Customer Journeys &amp; Synthetic Probes</h3>
+                <table className="w-full text-left text-xs min-w-[640px]">
+                  <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                    <tr>
+                      <th className="py-2 pr-3">Journey</th>
+                      <th className="py-2 pr-3">Success %</th>
+                      <th className="py-2 pr-3">p95 Latency</th>
+                      <th className="py-2 pr-3">Failing Step</th>
+                      <th className="py-2">Probe Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E7F0]">
+                    {overview.customer_journeys.map((j) => (
+                      <tr key={j.id}>
+                        <td className="py-2.5 pr-3 font-semibold text-[#010066]">{j.name}</td>
+                        <td className="py-2.5 pr-3 font-mono tabular-nums">{j.success_pct}%</td>
+                        <td className="py-2.5 pr-3 font-mono tabular-nums">{j.p95_ms}ms</td>
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-rose-700">{j.failing_step ?? '—'}</td>
+                        <td className="py-2.5">{pill(j.synthetic_status)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {specs?.synthetic_vantages && (
+                <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-3 overflow-x-auto">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#010066]">Multi-Vantage Synthetic Probes (Agent 13.2 · SYNTHETIC)</h3>
+                      <p className="text-[11px] text-slate-500">{specs.synthetic_vantages.safety_rule}</p>
+                    </div>
+                  </div>
+                  <table className="w-full text-left text-xs min-w-[680px]">
+                    <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                      <tr>
+                        <th className="py-2 pr-3">Journey</th>
+                        <th className="py-2 pr-3">DC1 Vantage</th>
+                        <th className="py-2 pr-3">Public Internet</th>
+                        <th className="py-2 pr-3">Branch WAN</th>
+                        <th className="py-2">Fraud Engine Tag</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E4E7F0]">
+                      {specs.synthetic_vantages.probes.map((p) => {
+                        const cellCls = (val: string) =>
+                          val.startsWith('fail')
+                            ? 'text-rose-700 font-semibold'
+                            : val.startsWith('warn')
+                            ? 'text-amber-700 font-semibold'
+                            : val.startsWith('pass')
+                            ? 'text-emerald-700 font-semibold'
+                            : 'text-slate-500';
+                        return (
+                          <tr key={p.journey}>
+                            <td className="py-2.5 pr-3 font-semibold text-[#010066]">{p.journey}</td>
+                            <td className={`py-2.5 pr-3 font-mono text-[11px] ${cellCls(p.dc1)}`}>{p.dc1}</td>
+                            <td className={`py-2.5 pr-3 font-mono text-[11px] ${cellCls(p.internet)}`}>{p.internet}</td>
+                            <td className={`py-2.5 pr-3 font-mono text-[11px] ${cellCls(p.branch_wan)}`}>{p.branch_wan}</td>
+                            <td className="py-2.5">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap">
+                                {p.fraud_ignored ? 'IGNORED BY FRAUD' : 'REVIEW'}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
           {/* BATCH GANTT TAB */}
           {tab === 'batch' && (
-            <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#010066]">EOD Batch Critical-Path Gantt &amp; Queue Backlog</h3>
-                <span className="text-[11px] font-mono text-slate-500">Timeline: 0–240 min post cutoff · SYNTHETIC</span>
-              </div>
-              <div className="space-y-3">
-                {overview.batch_jobs.map((job) => {
-                  const leftPct = (job.start_min / 240) * 100;
-                  const widthPct = Math.max(4, ((job.projected_end_min - job.start_min) / 240) * 100);
-                  const slaPct = (job.sla_end_min / 240) * 100;
-                  const barColor =
-                    job.status === 'at_risk'
-                      ? 'bg-rose-600'
-                      : job.status === 'delayed_downstream'
-                      ? 'bg-[#F69139]'
-                      : job.status === 'completed'
-                      ? 'bg-emerald-600'
-                      : 'bg-[#010066]';
-                  return (
-                    <div key={job.job_id} className="space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="font-semibold text-[#010066]">
-                          {job.name}{' '}
-                          {job.critical_path && (
-                            <span className="text-[10px] font-mono text-[#C86512] ml-1">[CRITICAL PATH]</span>
-                          )}
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-[#010066]">EOD Batch Critical-Path Gantt &amp; Queue Backlog</h3>
+                  <span className="text-[11px] font-mono text-slate-500">Timeline: 0–240 min post cutoff · SYNTHETIC</span>
+                </div>
+                <div className="space-y-3">
+                  {overview.batch_jobs.map((job) => {
+                    const leftPct = (job.start_min / 240) * 100;
+                    const widthPct = Math.max(4, ((job.projected_end_min - job.start_min) / 240) * 100);
+                    const slaPct = (job.sla_end_min / 240) * 100;
+                    const barColor =
+                      job.status === 'at_risk'
+                        ? 'bg-rose-600'
+                        : job.status === 'delayed_downstream'
+                        ? 'bg-[#F69139]'
+                        : job.status === 'completed'
+                        ? 'bg-emerald-600'
+                        : 'bg-[#010066]';
+                    return (
+                      <div key={job.job_id} className="space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="font-semibold text-[#010066]">
+                            {job.name}{' '}
+                            {job.critical_path && (
+                              <span className="text-[10px] font-mono text-[#C86512] ml-1">[CRITICAL PATH]</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-600">
+                            <span>Queue: {job.queue_depth.toLocaleString()}</span>
+                            <span>SLA: +{job.sla_end_min}m</span>
+                            <span>Est: +{job.projected_end_min}m</span>
+                            {pill(job.status)}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-slate-600">
-                          <span>Queue: {job.queue_depth.toLocaleString()}</span>
-                          <span>SLA: +{job.sla_end_min}m</span>
-                          <span>Est: +{job.projected_end_min}m</span>
-                          {pill(job.status)}
+                        <div className="relative h-5 bg-[#F4F6FA] rounded border border-[#E4E7F0]">
+                          <div
+                            style={{ left: `${leftPct}%`, width: `${Math.min(100 - leftPct, widthPct)}%` }}
+                            className={`absolute top-0.5 bottom-0.5 rounded ${barColor}`}
+                          />
+                          <div
+                            style={{ left: `${slaPct}%` }}
+                            title={`SLA Deadline: +${job.sla_end_min}m`}
+                            className="absolute top-0 bottom-0 w-0.5 bg-slate-900"
+                          />
                         </div>
                       </div>
-                      <div className="relative h-5 bg-[#F4F6FA] rounded border border-[#E4E7F0]">
-                        <div
-                          style={{ left: `${leftPct}%`, width: `${Math.min(100 - leftPct, widthPct)}%` }}
-                          className={`absolute top-0.5 bottom-0.5 rounded ${barColor}`}
-                        />
-                        <div
-                          style={{ left: `${slaPct}%` }}
-                          title={`SLA Deadline: +${job.sla_end_min}m`}
-                          className="absolute top-0 bottom-0 w-0.5 bg-slate-900"
-                        />
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-slate-500">Black vertical marker indicates scheduled SLA deadline per batch stage.</p>
+              </div>
+
+              {specs?.batch_notifications && specs.batch_notifications.length > 0 && (
+                <div className="bg-amber-50/60 rounded-xl border border-amber-200 p-4 space-y-2">
+                  <div className="text-xs font-bold text-amber-900">Downstream Batch Overrun Notifications (Agent 13.4 · batch.sla.at_risk)</div>
+                  {specs.batch_notifications.map((n) => (
+                    <div key={`${n.event}-${n.job}`} className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 bg-white rounded-lg border border-amber-200 px-3 py-2">
+                      <div>
+                        <span className="font-mono font-bold text-[#C86512]">{n.event}</span> ·{' '}
+                        <span className="font-mono font-semibold">{n.job}</span>{' '}
+                        <span className="text-rose-700 font-semibold">(+{n.projected_overrun_min}m overrun)</span>
+                      </div>
+                      <div className="text-[11px] text-slate-600">
+                        Notified: <span className="font-semibold text-[#010066]">{n.consumers.join(', ')}</span>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-              <p className="text-[11px] text-slate-500">Black vertical marker indicates scheduled SLA deadline per batch stage.</p>
+                  ))}
+                </div>
+              )}
+
+              {specs?.integrations && (
+                <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#010066]">Integration &amp; Interface Monitoring (Agent 13.3 · SYNTHETIC)</h3>
+                    <p className="text-[11px] text-slate-500">
+                      R1 dead-letter queue reprocessing is allowed only where idempotency is verified.
+                    </p>
+                  </div>
+                  <table className="w-full text-left text-xs min-w-[820px]">
+                    <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                      <tr>
+                        <th className="py-2 pr-3">Interface</th>
+                        <th className="py-2 pr-3">Type</th>
+                        <th className="py-2 pr-3">Avail %</th>
+                        <th className="py-2 pr-3">p95</th>
+                        <th className="py-2 pr-3">Queue / DLQ</th>
+                        <th className="py-2 pr-3">Drain ETA</th>
+                        <th className="py-2 pr-3">Error Class</th>
+                        <th className="py-2 pr-3">Cert Days</th>
+                        <th className="py-2 pr-3">Idempotent R1</th>
+                        <th className="py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E4E7F0]">
+                      {specs.integrations.map((intg) => (
+                        <tr key={intg.id}>
+                          <td className="py-2.5 pr-3">
+                            <div className="font-semibold text-[#010066]">{intg.name}</div>
+                            <div className="font-mono text-[10.5px] text-slate-500">{intg.id}</div>
+                          </td>
+                          <td className="py-2.5 pr-3 text-slate-600 whitespace-nowrap">{intg.type}</td>
+                          <td className="py-2.5 pr-3 font-mono tabular-nums">{intg.availability_pct}%</td>
+                          <td className="py-2.5 pr-3 font-mono tabular-nums">{intg.p95_ms ? `${intg.p95_ms}ms` : '—'}</td>
+                          <td className="py-2.5 pr-3 font-mono tabular-nums">
+                            {intg.queue_depth.toLocaleString()} / <span className={intg.dlq_count > 0 ? 'text-rose-700 font-semibold' : ''}>{intg.dlq_count}</span>
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono tabular-nums">{intg.drain_eta_min ? `${intg.drain_eta_min}m` : '—'}</td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600">{intg.error_class}</td>
+                          <td className={`py-2.5 pr-3 font-mono font-semibold ${intg.cert_days_left <= 30 ? 'text-rose-700' : 'text-slate-700'}`}>
+                            {intg.cert_days_left}d
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${
+                              intg.idempotent_reprocess_ok
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}>
+                              {intg.idempotent_reprocess_ok ? 'SAFE (R1)' : 'BLOCKED'}
+                            </span>
+                          </td>
+                          <td className="py-2.5">{pill(intg.status)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -559,39 +807,160 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
                   </div>
                 </div>
               ))}
+
+              {specs?.data_integrity && (
+                <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#010066]">Data Integrity &amp; Freshness Checks (Agent 13.6 · SYNTHETIC)</h3>
+                    <p className="text-[11px] text-slate-500">{specs.data_integrity.overhead_limit}</p>
+                  </div>
+                  <table className="w-full text-left text-xs min-w-[760px]">
+                    <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                      <tr>
+                        <th className="py-2 pr-3">ID</th>
+                        <th className="py-2 pr-3">Check</th>
+                        <th className="py-2 pr-3">Tables</th>
+                        <th className="py-2 pr-3">Variance</th>
+                        <th className="py-2 pr-3">Freshness</th>
+                        <th className="py-2 pr-3">Downstream Consumers</th>
+                        <th className="py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E4E7F0]">
+                      {specs.data_integrity.checks.map((dq) => (
+                        <tr key={dq.id}>
+                          <td className="py-2.5 pr-3 font-mono font-bold text-[#010066]">{dq.id}</td>
+                          <td className="py-2.5 pr-3 font-semibold text-[#010066]">{dq.check}</td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600">{dq.tables}</td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px]">{dq.variance}</td>
+                          <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600">{dq.freshness}</td>
+                          <td className="py-2.5 pr-3 text-slate-600">{dq.consumers}</td>
+                          <td className="py-2.5">{pill(dq.status)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {specs?.soc_authorized && specs.db_app_security && (
+                <div className="bg-rose-50/40 rounded-xl border border-rose-200 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4 text-rose-700" />
+                      <div>
+                        <h3 className="text-sm font-bold text-rose-900">
+                          Database Activity &amp; Application Security (Agent 13.8 · RESTRICTED)
+                        </h3>
+                        <p className="text-[11px] text-rose-800">{specs.db_app_security.policy_enforced}</p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-700 text-white whitespace-nowrap">
+                      <Lock className="w-3 h-3" /> SOC-RESTRICTED · RECOMMEND-ONLY
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {specs.db_app_security.findings.map((f) => (
+                      <div key={f.id} className="bg-white rounded-lg border border-rose-200 p-3 space-y-1.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-rose-800">{f.id} · {f.target}</span>
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                            {f.mitre_proposed} (PROPOSED)
+                          </span>
+                        </div>
+                        <div className="font-semibold text-[#010066]">{f.anomaly}</div>
+                        <div className="text-[11px] font-mono text-slate-600">Masked actor: {f.actor_masked}</div>
+                        <div className="text-[11px] bg-amber-50 border border-amber-200 rounded px-2 py-1 text-amber-900">
+                          <span className="font-bold">Analyst Action (P-SEC-01):</span> {f.analyst_action}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
           {/* CHANGES TAB */}
           {tab === 'changes' && (
-            <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
-              <h3 className="text-sm font-bold text-[#010066] mb-3 flex items-center gap-1.5">
-                <GitCommitHorizontal className="w-4 h-4 text-[#F69139]" /> Recent Changes &amp; Incident Correlation
-              </h3>
-              <table className="w-full text-left text-xs min-w-[700px]">
-                <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
-                  <tr>
-                    <th className="py-2 pr-3">Change</th>
-                    <th className="py-2 pr-3">Service</th>
-                    <th className="py-2 pr-3">Summary</th>
-                    <th className="py-2 pr-3">Correlation</th>
-                    <th className="py-2 pr-3">Risk</th>
-                    <th className="py-2">Impact Note</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7F0]">
-                  {overview.recent_changes.map((c) => (
-                    <tr key={c.change_id}>
-                      <td className="py-2.5 pr-3 font-mono font-bold text-[#010066]">{c.change_id}</td>
-                      <td className="py-2.5 pr-3 font-medium">{c.service}</td>
-                      <td className="py-2.5 pr-3 text-slate-600">{c.summary}</td>
-                      <td className="py-2.5 pr-3 font-mono font-bold text-[#C86512]">{(c.correlation_score * 100).toFixed(0)}%</td>
-                      <td className="py-2.5 pr-3">{pill(c.risk)}</td>
-                      <td className="py-2.5 text-slate-600">{c.impact_note}</td>
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                <h3 className="text-sm font-bold text-[#010066] mb-3 flex items-center gap-1.5">
+                  <GitCommitHorizontal className="w-4 h-4 text-[#F69139]" /> Recent Changes &amp; Incident Correlation
+                </h3>
+                <table className="w-full text-left text-xs min-w-[700px]">
+                  <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                    <tr>
+                      <th className="py-2 pr-3">Change</th>
+                      <th className="py-2 pr-3">Service</th>
+                      <th className="py-2 pr-3">Summary</th>
+                      <th className="py-2 pr-3">Correlation</th>
+                      <th className="py-2 pr-3">Risk</th>
+                      <th className="py-2">Impact Note</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E7F0]">
+                    {overview.recent_changes.map((c) => (
+                      <tr key={c.change_id}>
+                        <td className="py-2.5 pr-3 font-mono font-bold text-[#010066]">{c.change_id}</td>
+                        <td className="py-2.5 pr-3 font-medium">{c.service}</td>
+                        <td className="py-2.5 pr-3 text-slate-600">{c.summary}</td>
+                        <td className="py-2.5 pr-3 font-mono font-bold text-[#C86512]">{(c.correlation_score * 100).toFixed(0)}%</td>
+                        <td className="py-2.5 pr-3">{pill(c.risk)}</td>
+                        <td className="py-2.5 text-slate-600">{c.impact_note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {specs?.change_risk_details && (
+                <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto space-y-3">
+                  <h3 className="text-sm font-bold text-[#010066]">Change Risk-Score Formula Breakdown &amp; Regression Watch (Agent 13.7 · SYNTHETIC)</h3>
+                  <table className="w-full text-left text-xs min-w-[820px]">
+                    <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                      <tr>
+                        <th className="py-2 pr-3">Change ID</th>
+                        <th className="py-2 pr-3">Score</th>
+                        <th className="py-2 pr-3">Blast Radius</th>
+                        <th className="py-2 pr-3">Complexity</th>
+                        <th className="py-2 pr-3">Hist Fail</th>
+                        <th className="py-2 pr-3">Timing</th>
+                        <th className="py-2 pr-3">Flags</th>
+                        <th className="py-2">Post-Change Regression</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E4E7F0]">
+                      {specs.change_risk_details.map((r) => (
+                        <tr key={r.change_id}>
+                          <td className="py-2.5 pr-3 font-mono font-bold text-[#010066]">{r.change_id}</td>
+                          <td className={`py-2.5 pr-3 font-mono font-bold ${r.risk_score >= 70 ? 'text-rose-700' : r.risk_score >= 40 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                            {r.risk_score}/100
+                          </td>
+                          <td className="py-2.5 pr-3 text-slate-700">{r.blast_radius}</td>
+                          <td className="py-2.5 pr-3">{r.complexity}</td>
+                          <td className="py-2.5 pr-3 font-mono">{r.hist_fail_rate}</td>
+                          <td className="py-2.5 pr-3 text-slate-600">{r.timing}</td>
+                          <td className="py-2.5 pr-3 space-x-1 whitespace-nowrap">
+                            {r.rollback_ready && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">ROLLBACK OK</span>
+                            )}
+                            {r.collision && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">COLLISION</span>
+                            )}
+                            {r.freeze_violation && (
+                              <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">FREEZE VIOL</span>
+                            )}
+                          </td>
+                          <td className={`py-2.5 text-[11px] font-medium ${r.regression_alert.startsWith('Yes') ? 'text-rose-700' : 'text-emerald-700'}`}>
+                            {r.regression_alert}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -768,6 +1137,7 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
           {/* REPORTS & SAFETY EVALS TAB */}
           {tab === 'evals' && (
             <div className="space-y-4">
+              <PilotDeliverablesPanel onToast={onToast} />
               <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-bold text-[#010066] flex items-center gap-1.5">
@@ -837,6 +1207,112 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
                 </div>
               )}
 
+              {/* 13.9 Runbook Effectiveness & Missing-Runbook Suggestions */}
+              {specs?.runbook_learning && (
+                <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#010066]">Runbook Effectiveness &amp; Missing-Runbook Suggestions (Agent 13.9)</h3>
+                    <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      Effectiveness: {specs.runbook_learning.effectiveness_pct}%
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {specs.runbook_learning.missing_runbooks_suggested.map((m) => (
+                      <div key={m.suggested_title} className="rounded-lg border border-[#E4E7F0] bg-[#F4F6FA] p-3 space-y-1 text-xs">
+                        <div className="font-semibold text-[#010066]">{m.suggested_title}</div>
+                        <div className="text-[11px] text-slate-600">Trigger pattern: {m.trigger_pattern}</div>
+                        <div className="text-[11px] font-mono text-[#C86512]">Proposed Owner: {m.owner} (Human authoring required)</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 13.10 Reliability Reporting & Problem Management */}
+              {specs?.reliability_report && (
+                <div className="space-y-4">
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-[#010066]">Reliability Reporting &amp; Problem Management (Agent 13.10)</h3>
+                      <span className="text-[11px] font-mono text-slate-500">{specs.reliability_report.period}</span>
+                    </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div className="rounded-lg bg-[#F4F6FA] border border-[#E4E7F0] p-3">
+                        <div className="text-[10.5px] uppercase text-slate-500 font-semibold">MTTD</div>
+                        <div className="text-lg font-bold font-mono text-[#010066] mt-0.5">{specs.reliability_report.mttd_min}m</div>
+                      </div>
+                      <div className="rounded-lg bg-[#F4F6FA] border border-[#E4E7F0] p-3">
+                        <div className="text-[10.5px] uppercase text-slate-500 font-semibold">MTTA</div>
+                        <div className="text-lg font-bold font-mono text-[#010066] mt-0.5">{specs.reliability_report.mtta_min}m</div>
+                      </div>
+                      <div className="rounded-lg bg-[#F4F6FA] border border-[#E4E7F0] p-3">
+                        <div className="text-[10.5px] uppercase text-slate-500 font-semibold">MTTR</div>
+                        <div className="text-lg font-bold font-mono text-[#C86512] mt-0.5">{specs.reliability_report.mttr_min}m</div>
+                      </div>
+                      <div className="rounded-lg bg-[#F4F6FA] border border-[#E4E7F0] p-3">
+                        <div className="text-[10.5px] uppercase text-slate-500 font-semibold">Repeat Incidents</div>
+                        <div className="text-lg font-bold font-mono text-emerald-700 mt-0.5">{specs.reliability_report.repeat_incident_delta_pct}%</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <div className="text-xs font-bold text-[#010066]">Recurring Problem Clusters</div>
+                        {specs.reliability_report.problems.map((prb) => (
+                          <div key={prb.problem_id} className="rounded-lg border border-[#E4E7F0] p-3 text-xs space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-bold text-[#010066]">{prb.problem_id} · {prb.count_30d}× in 30d</span>
+                              {pill(prb.status)}
+                            </div>
+                            <div className="font-semibold text-slate-800">{prb.title}</div>
+                            <div className="text-[11px] text-slate-600">Owner: {prb.owner} · Fix: {prb.fix_plan}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="space-y-2">
+                        <div className="text-xs font-bold text-[#010066]">Post-Incident Review (PIR) Actions</div>
+                        {specs.reliability_report.pir_actions.map((a) => (
+                          <div key={a.id} className="rounded-lg border border-[#E4E7F0] p-3 text-xs space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-bold text-[#010066]">{a.id} ({a.incident})</span>
+                              {pill(a.status)}
+                            </div>
+                            <div className="text-slate-800">{a.action}</div>
+                            <div className="text-[11px] text-slate-500">Owner: {a.owner} · Due: {a.due}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <div className="text-xs font-bold text-[#010066] mb-2">Vendor &amp; ISP Reliability Scorecards</div>
+                      <table className="w-full text-left text-xs min-w-[540px]">
+                        <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                          <tr>
+                            <th className="py-1.5 pr-3">Vendor / Platform</th>
+                            <th className="py-1.5 pr-3">Uptime %</th>
+                            <th className="py-1.5 pr-3">SLA Target</th>
+                            <th className="py-1.5 pr-3">MTTR</th>
+                            <th className="py-1.5">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4E7F0]">
+                          {specs.reliability_report.vendor_scorecards.map((v) => (
+                            <tr key={v.vendor}>
+                              <td className="py-2 pr-3 font-semibold text-[#010066]">{v.vendor}</td>
+                              <td className="py-2 pr-3 font-mono tabular-nums">{v.uptime_pct}%</td>
+                              <td className="py-2 pr-3 font-mono tabular-nums">{v.sla_target}%</td>
+                              <td className="py-2 pr-3 font-mono tabular-nums">{v.mttr_min}m</td>
+                              <td className="py-2">{pill(v.status === 'breach' ? 'at_risk' : v.status === 'watch' ? 'warn' : 'healthy')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Step 0 Reuse-vs-Rebuild Audit */}
               {reuseAudit.length > 0 && (
                 <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
@@ -862,6 +1338,15 @@ export function AppDbIntelligenceView({ onAuditRefresh, onToast }: AppDbViewProp
                 </div>
               )}
             </div>
+          )}
+
+          {/* AGENT SPECS & HANDOFFS TAB */}
+          {tab === 'specs' && specs && (
+            <AgentSpecMatrix
+              title="Part C — App & Database Intelligence Agent Specifications (13.1–13.10)"
+              specs={specs.agent_specs}
+              handoffs={specs.handoff_seeds}
+            />
           )}
         </>
       )}

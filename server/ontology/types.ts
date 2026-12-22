@@ -96,7 +96,30 @@ export interface OntConstraintDef {
 
 export interface OntStandardRef {
   concept: string;
-  standard: 'BIAN' | 'FIBO' | 'ISO20022' | 'ISO4217' | 'ISO639' | 'ISO15924' | 'ISO8601' | 'FATF' | 'NBE' | 'IFRS9' | 'BASEL';
+  standard:
+    | 'BIAN'
+    | 'FIBO'
+    | 'ISO20022'
+    | 'ISO4217'
+    | 'ISO639'
+    | 'ISO15924'
+    | 'ISO8601'
+    | 'FATF'
+    | 'NBE'
+    | 'IFRS9'
+    | 'BASEL'
+    | 'ITIL'
+    | 'OTEL'
+    | 'ISO8583'
+    | 'PCI_DSS'
+    | 'MITRE_ATTACK'
+    | 'OCSF'
+    | 'SIGMA'
+    | 'STIX_TAXII'
+    | 'NIST_CSF'
+    | 'ISO27001'
+    | 'SRE'
+    | 'ISO22301';
   ref_id: string;
   standard_version?: string | null;
   match_type: string;

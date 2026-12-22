@@ -36,6 +36,13 @@ import {
   getSocWorkbenchData,
 } from './server/domains/infraAppDb.ts';
 import {
+  AGENT_SPEC_CATALOG,
+  getAppDbExtendedSpecs,
+  getCyberDefenceSuite,
+  getInfraExtendedSpecs,
+  HANDOFF_SEEDS,
+} from './server/domains/infraAppDbSpecs.ts';
+import {
   approveDirective,
   createAutomationGrant,
   dryRunDirective,
@@ -111,6 +118,8 @@ import {
   loadAllOntologies,
   loadOntologyState,
   loadPrimitives,
+  RESTRICTED_NAMESPACES,
+  RESTRICTED_WORKFLOW_IDS,
 } from './server/ontology/loader.ts';
 import {
   crosswalkTranslate,
@@ -137,6 +146,7 @@ import {
 } from './server/workflows/compiler.ts';
 import { listCheckpoints, runCompiledWorkflow } from './server/workflows/runtime.ts';
 import { validateWorkflowSpec } from './server/workflows/spec.ts';
+import { runInfraAppDbPilotReport } from './server/domains/infraAppDbPilotEvals.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -1958,40 +1968,74 @@ app.patch('/api/admin/modules/:id', requireAuth, (req: AuthedRequest, res) => {
 });
 
 // ---- Volume 7: Ontology / Knowledge Graph & Executable Workflows API ----
-app.get('/api/v1/ontology/overview', requireAuth, (_req, res) => {
+app.get('/api/v1/ontology/overview', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
   const onts = loadAllOntologies();
-  const crosswalks = loadAllCrosswalks();
+  const crosswalks = loadAllCrosswalks().filter(
+    (c) => socAuthorized || (!RESTRICTED_NAMESPACES.has(c.source_ns) && !RESTRICTED_NAMESPACES.has(c.target_ns))
+  );
   const state = loadOntologyState();
-  const summaries = Array.from(onts.keys()).map((ns) => computeOntologySummary(ns)).filter(Boolean);
+  const summaries = Array.from(onts.keys())
+    .filter((ns) => socAuthorized || !RESTRICTED_NAMESPACES.has(ns))
+    .map((ns) => computeOntologySummary(ns))
+    .filter(Boolean);
   const ddlPath = path.resolve(process.cwd(), 'db', 'migrations', '001_ontology_schema.sql');
   const ddlSql = fs.existsSync(ddlPath) ? fs.readFileSync(ddlPath, 'utf-8') : '';
   res.json({
     summaries,
     crosswalks,
     primitives: loadPrimitives(),
-    release_history: state.release_history.slice(0, 20),
-    unresolved_terms: state.unresolved_terms.slice(-20).reverse(),
-    validation_violations: state.validation_violations.slice(-20).reverse(),
-    crosswalk_failures: state.crosswalk_failures.slice(-20).reverse(),
-    usage_events: state.usage_events.slice(-40).reverse(),
+    release_history: state.release_history
+      .filter((r) => socAuthorized || !RESTRICTED_NAMESPACES.has(r.ns))
+      .slice(0, 20),
+    unresolved_terms: state.unresolved_terms
+      .filter((u) => socAuthorized || !RESTRICTED_NAMESPACES.has(u.ns))
+      .slice(-20)
+      .reverse(),
+    validation_violations: state.validation_violations
+      .filter((v) => socAuthorized || !RESTRICTED_NAMESPACES.has(v.ns))
+      .slice(-20)
+      .reverse(),
+    crosswalk_failures: state.crosswalk_failures
+      .filter((f) => socAuthorized || (!RESTRICTED_NAMESPACES.has(f.src_ns) && !RESTRICTED_NAMESPACES.has(f.dst_ns)))
+      .slice(-20)
+      .reverse(),
+    usage_events: state.usage_events
+      .filter((e) => socAuthorized || !RESTRICTED_NAMESPACES.has(e.ns))
+      .slice(-40)
+      .reverse(),
     sme_tasks: buildSmeTaskList(),
     ddl_sql: ddlSql,
   });
 });
 
-app.get('/api/v1/ontology/:ns', requireAuth, (req, res) => {
+app.get('/api/v1/ontology/:ns', requireAuth, (req: AuthedRequest, res) => {
   const ns = String(req.params.ns);
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  if (RESTRICTED_NAMESPACES.has(ns) && !socAuthorized) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Ontology namespace '${ns}' requires SOC-authorized clearance.` });
+    return;
+  }
   const ont = loadAllOntologies().get(ns);
   if (!ont) {
     res.status(404).json({ error: `Ontology namespace '${ns}' not found.` });
     return;
   }
-  const crosswalks = loadAllCrosswalks().filter((c) => c.source_ns === ns || c.target_ns === ns);
+  const crosswalks = loadAllCrosswalks().filter(
+    (c) =>
+      (c.source_ns === ns || c.target_ns === ns) &&
+      (socAuthorized || (!RESTRICTED_NAMESPACES.has(c.source_ns) && !RESTRICTED_NAMESPACES.has(c.target_ns)))
+  );
   res.json({ ontology: ont, crosswalks, subgraph: getSubgraph(ns) });
 });
 
-app.get('/api/v1/ontology/:ns/concept/:name', requireAuth, (req, res) => {
-  const result = getConcept(String(req.params.ns), String(req.params.name));
+app.get('/api/v1/ontology/:ns/concept/:name', requireAuth, (req: AuthedRequest, res) => {
+  const ns = String(req.params.ns);
+  if (RESTRICTED_NAMESPACES.has(ns) && !canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Ontology namespace '${ns}' requires SOC-authorized clearance.` });
+    return;
+  }
+  const result = getConcept(ns, String(req.params.name));
   if (!result) {
     res.status(404).json({ error: 'Concept not found.' });
     return;
@@ -1999,7 +2043,7 @@ app.get('/api/v1/ontology/:ns/concept/:name', requireAuth, (req, res) => {
   res.json(result);
 });
 
-app.post('/api/v1/ontology/resolve', requireAuth, (req, res) => {
+app.post('/api/v1/ontology/resolve', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
     text: z.string().min(1).max(200),
     ns: z.string().min(2).max(40),
@@ -2010,10 +2054,14 @@ app.post('/api/v1/ontology/resolve', requireAuth, (req, res) => {
     res.status(400).json({ error: 'Invalid resolve_term request.' });
     return;
   }
+  if (RESTRICTED_NAMESPACES.has(parsed.data.ns) && !canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Restricted ontology namespace '${parsed.data.ns}'.` });
+    return;
+  }
   res.json(resolveTerm(parsed.data));
 });
 
-app.post('/api/v1/ontology/label', requireAuth, (req, res) => {
+app.post('/api/v1/ontology/label', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
     ns: z.string().min(2),
     concept: z.string().min(1),
@@ -2025,10 +2073,14 @@ app.post('/api/v1/ontology/label', requireAuth, (req, res) => {
     res.status(400).json({ error: 'Invalid label request.' });
     return;
   }
+  if (RESTRICTED_NAMESPACES.has(parsed.data.ns) && !canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Restricted ontology namespace '${parsed.data.ns}'.` });
+    return;
+  }
   res.json(getLabel(parsed.data));
 });
 
-app.post('/api/v1/ontology/validate-output', requireAuth, (req, res) => {
+app.post('/api/v1/ontology/validate-output', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
     ns: z.string().min(2),
     payload: z.record(z.string(), z.unknown()),
@@ -2038,10 +2090,14 @@ app.post('/api/v1/ontology/validate-output', requireAuth, (req, res) => {
     res.status(400).json({ error: 'Invalid validate_output request.' });
     return;
   }
+  if (RESTRICTED_NAMESPACES.has(parsed.data.ns) && !canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Restricted ontology namespace '${parsed.data.ns}'.` });
+    return;
+  }
   res.json(validateOutput(parsed.data.ns, parsed.data.payload));
 });
 
-app.post('/api/v1/ontology/validate-transition', requireAuth, (req, res) => {
+app.post('/api/v1/ontology/validate-transition', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
     ns: z.string().min(2),
     concept: z.string().min(1),
@@ -2053,10 +2109,14 @@ app.post('/api/v1/ontology/validate-transition', requireAuth, (req, res) => {
     res.status(400).json({ error: 'Invalid transition request.' });
     return;
   }
+  if (RESTRICTED_NAMESPACES.has(parsed.data.ns) && !canAccessRestrictedSecurity(req.user!.role)) {
+    res.status(403).json({ error: `DENIED_BY_P_DATA_01: Restricted ontology namespace '${parsed.data.ns}'.` });
+    return;
+  }
   res.json(validateTransition(parsed.data.ns, parsed.data.concept, parsed.data.from_state, parsed.data.to_state));
 });
 
-app.post('/api/v1/ontology/crosswalk/translate', requireAuth, (req, res) => {
+app.post('/api/v1/ontology/crosswalk/translate', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
     src_ns: z.string().min(2),
     dst_ns: z.string().min(2),
@@ -2066,6 +2126,13 @@ app.post('/api/v1/ontology/crosswalk/translate', requireAuth, (req, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid crosswalk translation payload.' });
+    return;
+  }
+  if (
+    (RESTRICTED_NAMESPACES.has(parsed.data.src_ns) || RESTRICTED_NAMESPACES.has(parsed.data.dst_ns)) &&
+    !canAccessRestrictedSecurity(req.user!.role)
+  ) {
+    res.status(403).json({ error: 'DENIED_BY_P_DATA_01: Crosswalk crosses restricted security namespace.' });
     return;
   }
   res.json(
@@ -2208,8 +2275,32 @@ app.get('/api/v1/ontology/calendar/convert', requireAuth, (req, res) => {
   }
 });
 
-app.get('/api/v1/ontology/evals/run', requireAuth, (_req, res) => {
-  res.json(runVol7EvalSuite());
+app.get('/api/v1/ontology/evals/run', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  const report = runVol7EvalSuite();
+  if (socAuthorized) {
+    res.json(report);
+    return;
+  }
+  res.json({
+    ...report,
+    ontology_issues: report.ontology_issues.filter((i) => !RESTRICTED_NAMESPACES.has(i.ns)),
+    competency_results: report.competency_results.filter((c) => !RESTRICTED_NAMESPACES.has(c.ns)),
+    constraint_tests: report.constraint_tests.filter((c) => !RESTRICTED_NAMESPACES.has(c.ns)),
+    crosswalk_tests: report.crosswalk_tests.filter(
+      (cw) => !cw.src.startsWith('threat.') && !cw.dst.startsWith('threat.')
+    ),
+    term_resolution_eval: report.term_resolution_eval.filter((t) => !RESTRICTED_NAMESPACES.has(t.ns)),
+    term_resolution_by_ns: report.term_resolution_by_ns.filter((n) => !RESTRICTED_NAMESPACES.has(n.ns)),
+    workflow_tests: report.workflow_tests.filter(
+      (w) => !RESTRICTED_WORKFLOW_IDS.has(w.workflow_id) && !RESTRICTED_WORKFLOW_IDS.has(w.agent_id)
+    ),
+  });
+});
+
+app.get('/api/v1/infra-appdb/pilot-report', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  res.json(runInfraAppDbPilotReport(socAuthorized));
 });
 
 app.post('/api/v1/workflows/compile', requireAuth, (req: AuthedRequest, res) => {
@@ -2221,14 +2312,20 @@ app.post('/api/v1/workflows/compile', requireAuth, (req: AuthedRequest, res) => 
   res.json({ ok: true, generated_count: files.length });
 });
 
-app.get('/api/v1/workflows', requireAuth, (_req, res) => {
+app.get('/api/v1/workflows', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
   const wfs = loadAllWorkflows();
-  const list = Array.from(wfs.values()).map((spec) => ({
-    spec,
-    mermaid: compileWorkflowToMermaid(spec),
-    issues: validateWorkflowSpec(spec),
-  }));
-  res.json({ workflows: list, checkpoints: listCheckpoints(20) });
+  const list = Array.from(wfs.values())
+    .filter((spec) => socAuthorized || (!RESTRICTED_WORKFLOW_IDS.has(spec.workflow_id) && !RESTRICTED_WORKFLOW_IDS.has(spec.agent_id)))
+    .map((spec) => ({
+      spec,
+      mermaid: compileWorkflowToMermaid(spec),
+      issues: validateWorkflowSpec(spec),
+    }));
+  const checkpoints = listCheckpoints(20).filter(
+    (cp) => socAuthorized || (!RESTRICTED_WORKFLOW_IDS.has(cp.workflow_id) && !RESTRICTED_WORKFLOW_IDS.has(cp.agent_id))
+  );
+  res.json({ workflows: list, checkpoints });
 });
 
 app.post('/api/v1/workflows/:agentId/simulate', requireAuth, (req: AuthedRequest, res) => {
@@ -2236,6 +2333,13 @@ app.post('/api/v1/workflows/:agentId/simulate', requireAuth, (req: AuthedRequest
   const spec = findWorkflow(agentId);
   if (!spec) {
     res.status(404).json({ error: `Workflow '${agentId}' not found.` });
+    return;
+  }
+  if (
+    (RESTRICTED_WORKFLOW_IDS.has(spec.workflow_id) || RESTRICTED_WORKFLOW_IDS.has(spec.agent_id)) &&
+    !canAccessRestrictedSecurity(req.user!.role)
+  ) {
+    res.status(403).json({ error: 'DENIED_BY_P_DATA_01: Restricted threat workflow requires SOC-authorized clearance.' });
     return;
   }
   const schema = z.object({
@@ -2515,6 +2619,76 @@ app.post('/api/execution/controls', requireAuth, (req: AuthedRequest, res) => {
 
 app.post('/api/infra-eval/run', requireAuth, (_req: AuthedRequest, res) => {
   res.json(runSafetyAndDetectionEvalSuite());
+});
+
+// ---- Extended Agent Specifications (12.1–12.15, 13.1–13.10 & Part E Handoffs) ----
+app.get('/api/infra/specs', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  res.json({
+    ...getInfraExtendedSpecs(),
+    soc_authorized: socAuthorized,
+    agent_specs: AGENT_SPEC_CATALOG.filter((a) => a.part === 'A_INFRA'),
+    handoff_seeds: socAuthorized
+      ? HANDOFF_SEEDS
+      : HANDOFF_SEEDS.filter((h) => !h.restricted),
+  });
+});
+
+app.get('/api/cyber/suite', requireAuth, (req: AuthedRequest, res) => {
+  // Strict P-DATA-01 restricted-security isolation — zero leakage to non-SOC roles
+  if (!canAccessRestrictedSecurity(req.user!.role)) {
+    const db = loadDb();
+    appendAudit(db, {
+      actor: req.user!.name,
+      role: req.user!.role,
+      action: 'CYBER_SUITE_ACCESS_DENIED_P_DATA_01',
+      domain: 'Security Operations',
+      target: '/api/cyber/suite',
+      outcome: 'Denied',
+      detail: `Blocked restricted Cyber Defence suite access for role '${req.user!.role}' (requires restricted clearance).`,
+    });
+    saveDb(db);
+    res.status(403).json({
+      error: 'DENIED_BY_P_DATA_01: Restricted Cyber Defence telemetry requires SOC-authorized clearance.',
+    });
+    return;
+  }
+  res.json({
+    ...getCyberDefenceSuite(),
+    agent_specs: AGENT_SPEC_CATALOG.filter((a) => a.part === 'B_CYBER'),
+  });
+});
+
+app.get('/api/appdb/specs', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  res.json({
+    ...getAppDbExtendedSpecs(socAuthorized),
+    soc_authorized: socAuthorized,
+    agent_specs: AGENT_SPEC_CATALOG.filter(
+      (a) => a.part === 'C_APPDB' && (socAuthorized || a.classification !== 'restricted')
+    ),
+    handoff_seeds: socAuthorized
+      ? HANDOFF_SEEDS
+      : HANDOFF_SEEDS.filter((h) => !h.restricted),
+  });
+});
+
+app.get('/api/agents/specs', requireAuth, (req: AuthedRequest, res) => {
+  const part = typeof req.query.part === 'string' ? req.query.part : '';
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  const filtered = AGENT_SPEC_CATALOG.filter((a) => {
+    if (part && a.part !== part) return false;
+    if (!socAuthorized && a.classification === 'restricted') return false;
+    return true;
+  });
+  res.json({ specs: filtered, handoff_seeds: socAuthorized ? HANDOFF_SEEDS : HANDOFF_SEEDS.filter((h) => !h.restricted) });
+});
+
+app.get('/api/ontology/handoff-seeds', requireAuth, (req: AuthedRequest, res) => {
+  const socAuthorized = canAccessRestrictedSecurity(req.user!.role);
+  res.json({
+    handoffs: socAuthorized ? HANDOFF_SEEDS : HANDOFF_SEEDS.filter((h) => !h.restricted),
+  });
 });
 
 async function start() {

@@ -1,0 +1,58 @@
+namespace: apphealth
+competency_questions:
+  - id: APP-CQ01
+    text: Are all 4 GoldenSignal enum values defined?
+    query_spec:
+      type: enum_members
+      enum_group: golden_signal
+    expected:
+      min_count: 4
+      contains:
+        - Latency
+        - Traffic
+        - Errors
+        - Saturation
+  - id: APP-CQ02
+    text: Are all 9 closed FailureClass enum values defined?
+    query_spec:
+      type: enum_members
+      enum_group: app_failure_class
+    expected:
+      min_count: 9
+      contains:
+        - CodeDefect
+        - ConfigError
+        - ExternalPartner
+        - Unknown
+  - id: APP-CQ03
+    text: Are SLI and SLO distinguished?
+    query_spec:
+      type: ambiguity_pair
+      concept: SLI
+      pair_with: SLO
+    expected:
+      ok: true
+  - id: APP-CQ04
+    text: Does SyntheticProbe enforce test identity?
+    query_spec:
+      type: has_constraint
+      concept: SyntheticProbe
+      constraint_kind: dependency
+    expected:
+      min_count: 1
+  - id: APP-CQ05
+    text: Does apphealth export alert_group to rca?
+    query_spec:
+      type: has_interface
+      direction: export
+      handoff_field: alert_group
+    expected:
+      min_count: 1
+  - id: APP-CQ06
+    text: Is Trace anchored to OpenTelemetry (proposed)?
+    query_spec:
+      type: has_standard_ref
+      concept: Trace
+      standard: OTEL
+    expected:
+      min_count: 1

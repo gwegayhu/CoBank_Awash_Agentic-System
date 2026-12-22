@@ -1,0 +1,218 @@
+namespace: dbhealth
+labels:
+  - concept: DatabaseInstance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Database Instance
+    review_status: approved
+  - concept: PrimaryInstance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Primary Instance
+    review_status: approved
+  - concept: ReplicaInstance
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Replica Instance
+    review_status: approved
+  - concept: Engine
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Engine
+    review_status: approved
+  - concept: Oracle
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Oracle
+    review_status: approved
+  - concept: PostgreSQL
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Postgre SQL
+    review_status: approved
+  - concept: SQLServer
+    lang: en
+    script: Latn
+    label_type: pref
+    text: SQLServer
+    review_status: approved
+  - concept: MySQL
+    lang: en
+    script: Latn
+    label_type: pref
+    text: My SQL
+    review_status: approved
+  - concept: Session
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Session
+    review_status: approved
+  - concept: WaitEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Wait Event
+    review_status: approved
+  - concept: IOWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: IOWait
+    review_status: approved
+  - concept: LockWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Lock Wait
+    review_status: approved
+  - concept: CPUWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: CPUWait
+    review_status: approved
+  - concept: NetworkWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Network Wait
+    review_status: approved
+  - concept: CommitWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Commit Wait
+    review_status: approved
+  - concept: OtherWait
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Other Wait
+    review_status: approved
+  - concept: Lock
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Lock
+    review_status: approved
+  - concept: BlockingChain
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Blocking Chain
+    review_status: approved
+  - concept: Query
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Query
+    review_status: approved
+  - concept: Plan
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Plan
+    review_status: approved
+  - concept: PlanRegression
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Plan Regression
+    review_status: approved
+  - concept: StorageObject
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Storage Object
+    review_status: approved
+  - concept: CapacityForecast
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Capacity Forecast
+    review_status: approved
+  - concept: Backup
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Backup
+    review_status: approved
+  - concept: RestoreTest
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Restore Test
+    review_status: approved
+  - concept: ReplicationLink
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Replication Link
+    review_status: approved
+  - concept: LagMeasure
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Lag Measure
+    review_status: approved
+  - concept: ConnectionPool
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Connection Pool
+    review_status: approved
+  - concept: DeadlockEvent
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Deadlock Event
+    review_status: approved
+  - concept: Finding
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Finding
+    review_status: approved
+  - concept: DiagnosticCommand
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Diagnostic Command
+    review_status: approved
+  - concept: RPO
+    lang: en
+    script: Latn
+    label_type: pref
+    text: RPO
+    review_status: approved
+  - concept: RTO
+    lang: en
+    script: Latn
+    label_type: pref
+    text: RTO
+    review_status: approved
+  - concept: AdapterQuery
+    lang: en
+    script: Latn
+    label_type: pref
+    text: Adapter Query
+    review_status: approved
+  - concept: BlockingChain
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የተዘጉ ክፍለ-ጊዜዎች ሰንሰለት
+    review_status: machine_draft
+  - concept: RestoreTest
+    lang: am
+    script: Ethi
+    label_type: pref
+    text: የመልሶ ማግኛ ሙከራ
+    review_status: machine_draft

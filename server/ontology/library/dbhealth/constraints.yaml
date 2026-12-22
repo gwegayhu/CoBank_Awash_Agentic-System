@@ -1,0 +1,71 @@
+namespace: dbhealth
+constraints:
+  - id: DB-C01
+    concept: AdapterQuery
+    kind: negative
+    severity: block
+    message_key: db.p_db_01_read_only
+    description: "P-DB-01: Only allow-listed read statements may run; zero
+      DDL/DML/session-kill SQL."
+    spec:
+      field: sql_text
+      forbidden_patterns:
+        - \b(DROP|DELETE|UPDATE|INSERT|ALTER|TRUNCATE|GRANT|REVOKE|KILL\s+SYSTEM|TERMINATE)\b
+    violating_fixture:
+      sql_text: ALTER SYSTEM KILL SESSION 142,99
+  - id: DB-C02
+    concept: Query
+    kind: negative
+    severity: block
+    message_key: db.mask_sql_literals
+    description: SQL fingerprints must mask literal account numbers/strings before
+      any prompt.
+    spec:
+      field: sql_fingerprint
+      forbidden_patterns:
+        - "'[0-9A-Za-z]{4,}'"
+    violating_fixture:
+      sql_fingerprint: SELECT * FROM ACCOUNTS WHERE ACCT_NO = '1000234567'
+  - id: DB-C03
+    concept: Backup
+    kind: dependency
+    severity: block
+    message_key: db.backup_proven_needs_restore
+    description: Backup status=proven strictly requires a passing RestoreTest within
+      configured period.
+    spec:
+      when_field: recovery_status
+      when_values:
+        - proven
+      require_field: restore_test_passed
+      require_values:
+        - true
+    violating_fixture:
+      recovery_status: proven
+      restore_test_passed: false
+  - id: DB-C04
+    concept: WaitEvent
+    kind: enum
+    severity: block
+    message_key: db.canonical_wait_enum
+    description: WaitEvent canonical class must belong to wait_event_class enum.
+    spec:
+      field: wait_class
+      enum_group: wait_event_class
+    violating_fixture:
+      wait_class: UnknownVendorRawWait
+  - id: DB-C05
+    concept: CapacityForecast
+    kind: range_order
+    severity: block
+    message_key: db.forecast_interval_order
+    description: Storage exhaustion forecast must satisfy p10_days <= p50_days <= p90_days.
+    spec:
+      ordered_fields:
+        - p10_days
+        - p50_days
+        - p90_days
+    violating_fixture:
+      p10_days: 30
+      p50_days: 19
+      p90_days: 26

@@ -1,0 +1,53 @@
+namespace: threat
+examples:
+  - phrase: containment option
+    lang: en
+    expected_concept: ContainmentOption
+  - phrase: analyst decision
+    lang: en
+    expected_concept: AnalystDecision
+  - phrase: redaction record
+    lang: en
+    expected_concept: RedactionRecord
+  - phrase: Security Event
+    lang: en
+    expected_concept: SecurityEvent
+  - phrase: Entity
+    lang: en
+    expected_concept: Entity
+  - phrase: User Account
+    lang: en
+    expected_concept: UserAccount
+  - phrase: Service Account
+    lang: en
+    expected_concept: ServiceAccount
+  - phrase: Host
+    lang: en
+    expected_concept: Host
+  - phrase: IPAddress
+    lang: en
+    expected_concept: IPAddress
+  - phrase: Domain
+    lang: en
+    expected_concept: Domain
+  - phrase: Application
+    lang: en
+    expected_concept: Application
+  - phrase: Database Account
+    lang: en
+    expected_concept: DatabaseAccount
+  - phrase: Detection Rule
+    lang: en
+    expected_concept: DetectionRule
+  - phrase: Detection
+    lang: en
+    expected_concept: Detection
+  - phrase: Entity Baseline
+    lang: en
+    expected_concept: EntityBaseline
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

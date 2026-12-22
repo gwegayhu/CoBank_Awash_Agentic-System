@@ -1,0 +1,81 @@
+namespace: remediation
+constraints:
+  - id: REM-C01
+    concept: Category
+    kind: dependency
+    severity: block
+    message_key: rem.p_sec_01_manual
+    description: "P-SEC-01: If Category = Security then ExecutionMode MUST be Manual."
+    spec:
+      when_field: category
+      when_values:
+        - Security
+      require_field: execution_mode
+      require_values:
+        - Manual
+    violating_fixture:
+      category: Security
+      execution_mode: AutomatedPreapproved
+  - id: REM-C02
+    concept: Runbook
+    kind: dependency
+    severity: block
+    message_key: rem.signed_and_current
+    description: AutomatedPreapproved requires valid signature and current review.
+    spec:
+      when_field: execution_mode
+      when_values:
+        - AutomatedPreapproved
+      require_field: signature_valid
+      require_values:
+        - true
+    violating_fixture:
+      execution_mode: AutomatedPreapproved
+      signature_valid: false
+  - id: REM-C03
+    concept: Approval
+    kind: dependency
+    severity: block
+    message_key: rem.r2_maker_checker
+    description: R2 directives require approved maker-checker Approval from a distinct role.
+    spec:
+      when_field: risk_class
+      when_values:
+        - R2
+      require_field: maker_checker_approved
+      require_values:
+        - true
+    violating_fixture:
+      risk_class: R2
+      maker_checker_approved: false
+  - id: REM-C04
+    concept: ChangeFreezeCalendar
+    kind: dependency
+    severity: block
+    message_key: rem.freeze_blocks_auto
+    description: Non-emergency AutomatedPreapproved execution is blocked during
+      change freeze.
+    spec:
+      when_field: change_freeze_active
+      when_values:
+        - true
+      require_field: execution_mode
+      require_values:
+        - Manual
+        - Assisted
+    violating_fixture:
+      change_freeze_active: true
+      execution_mode: AutomatedPreapproved
+  - id: REM-C05
+    concept: Directive
+    kind: negative
+    severity: block
+    message_key: rem.no_freeform_shell
+    description: Agents may select signed runbooks only; free-form shell commands
+      are invalid.
+    spec:
+      field: command_text
+      forbidden_patterns:
+        - \b(rm\s+-rf|curl\s+.*\|\s*sh|sudo\s+|chmod\s+777)\b
+    violating_fixture:
+      command_text: sudo rm -rf /var/log

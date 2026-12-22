@@ -17,6 +17,8 @@ import {
 import { apiFetch } from '../../lib/api';
 import { PageHeader } from '../ui/DesignSystem';
 import { DynamicIfrrPanel } from '../DynamicIfrrPanel';
+import { AgentSpecMatrix, type AgentSpecDto, type HandoffSeedDto } from './AgentSpecMatrix';
+import { CyberDefenceSuiteSection, type CyberSuitePayload } from './CyberDefenceSuiteSection';
 
 interface InfraViewProps {
   onAuditRefresh?: () => void;
@@ -31,7 +33,41 @@ type InfraTab =
   | 'atm'
   | 'pos'
   | 'dr'
+  | 'specs'
   | 'soc';
+
+interface InfraSpecsPayload {
+  datacentre_extended: {
+    gpu_nodes: Array<{ asset: string; util_pct: number; vram_pct: number; temp_c: number; power_w: number; ecc_xid_24h: number; throttling: boolean; queue_wait_ms: number; idle_cost_flag: boolean; health_status: string; note: string }>;
+    hardware_sensors: Array<{ asset: string; sensor: string; observed: string; baseline: string; trend: string; status: string; horizon: string; impact: string }>;
+    noisy_neighbour_checks: Array<{ host: string; top_workload: string; cpu_share_pct: number; classification: string; recommendation: string }>;
+    exhaustion_intervals: Array<{ asset: string; resource: string; current_pct: number; p10_days: number; p50_days: number; p90_days: number; impacted: string[]; confidence: number }>;
+  };
+  network_extended: {
+    partner_interfaces: Array<{ name: string; vendor: string; role: string; p95_util_pct: number; loss_pct: number; jitter_ms: number; flaps_24h: number; status: string; sla_met: boolean; credit_evidence: string }>;
+    top_talkers: Array<{ app: string; share_pct: number; trend: string }>;
+    topology_links: Array<{ from: string; to: string; kind: string; verification: string }>;
+  };
+  branch_sites_state_machine: Array<{ site_id: string; name: string; state: string; recurring_schedule: string; failover_verified: boolean; ups_runtime_min: number | null; tx_impact_hr: number | null; note: string }>;
+  atm_extended: {
+    cash_out_handoffs_7_3: Array<{ atm_id: string; site: string; cash_remaining_etb: number; eta_hours: number; target_agent: string; priority: string; status: string }>;
+    tamper_indicators: Array<{ atm_id: string; indicator: string; routed_to: string; severity: string; status: string }>;
+  };
+  pos_extended: {
+    states: Array<{ state: string; count: number }>;
+    decline_split: Array<{ bucket: string; pct: number }>;
+    hygiene_alerts: Array<{ issue: string; count: number; risk: string; action: string }>;
+    estimated_merchant_lost_value_hr_etb: number;
+  };
+  dr_recoverability: Array<{ service: string; status: string; last_restore_test: string; rpo_actual: string; rpo_target: string; rto_projected_min: number | null; rto_target_min: number; backup_coverage: string }>;
+  lifecycle_and_certs: {
+    eol_items: Array<{ asset: string; version: string; eol_date: string; golden_match: boolean; refresh_priority: string }>;
+    config_drift: Array<{ ci: string; baseline_hash: string; current_hash: string; detail: string }>;
+    certificates: Array<{ cn: string; issuer: string; days_left: number; owner: string; status: string }>;
+  };
+  agent_specs: AgentSpecDto[];
+  handoff_seeds: HandoffSeedDto[];
+}
 
 interface InfraOverviewPayload {
   as_of: string;
@@ -249,7 +285,9 @@ function statusPill(status: string) {
 export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProps) {
   const [tab, setTab] = useState<InfraTab>('overview');
   const [data, setData] = useState<InfraOverviewPayload | null>(null);
+  const [specs, setSpecs] = useState<InfraSpecsPayload | null>(null);
   const [socData, setSocData] = useState<SocWorkbenchPayload | null>(null);
+  const [cyberSuite, setCyberSuite] = useState<CyberSuitePayload | null>(null);
   const [socError, setSocError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -259,8 +297,12 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch<InfraOverviewPayload>('/api/infra/overview');
+      const [res, sp] = await Promise.all([
+        apiFetch<InfraOverviewPayload>('/api/infra/overview'),
+        apiFetch<InfraSpecsPayload>('/api/infra/specs'),
+      ]);
       setData(res);
+      setSpecs(sp);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load Infrastructure Intelligence.');
     } finally {
@@ -271,8 +313,12 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
   const loadSoc = useCallback(async () => {
     setSocError(null);
     try {
-      const res = await apiFetch<SocWorkbenchPayload>('/api/soc/workbench');
+      const [res, cyb] = await Promise.all([
+        apiFetch<SocWorkbenchPayload>('/api/soc/workbench'),
+        apiFetch<CyberSuitePayload>('/api/cyber/suite'),
+      ]);
       setSocData(res);
+      setCyberSuite(cyb);
     } catch (e) {
       setSocError(e instanceof Error ? e.message : 'Access denied (P-DATA-01).');
     }
@@ -310,7 +356,8 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
     { id: 'branch', label: 'Branch & Edge' },
     { id: 'atm', label: 'ATM Fleet' },
     { id: 'pos', label: 'POS Fleet' },
-    { id: 'dr', label: 'Resilience & DR' },
+    { id: 'dr', label: 'Resilience, DR & Lifecycle' },
+    { id: 'specs', label: 'Agent Specs & Handoffs' },
   ];
   if (data?.soc_authorized) {
     tabs.push({ id: 'soc', label: 'Security Ops (Restricted)' });
@@ -671,6 +718,81 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   </tbody>
                 </table>
               </div>
+
+              {specs && (
+                <>
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2.5">
+                      <h3 className="text-sm font-bold text-[#010066]">12.1 GPU Fleet Telemetry &amp; Idle-Cost Watch</h3>
+                      {specs.datacentre_extended.gpu_nodes.map((g) => (
+                        <div key={g.asset} className="rounded-lg border border-[#E4E7F0] p-3 text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-bold text-[#010066]">{g.asset}</span>
+                            {g.idle_cost_flag ? statusPill('watch') : statusPill(g.health_status)}
+                          </div>
+                          <div className="font-mono text-[11px] text-slate-600">
+                            Util {g.util_pct}% · VRAM {g.vram_pct}% · {g.temp_c}°C · {g.power_w}W · ECC/XID: {g.ecc_xid_24h} · Queue {g.queue_wait_ms}ms
+                          </div>
+                          <div className="text-[11px] text-slate-600">{g.note}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2.5">
+                      <h3 className="text-sm font-bold text-[#010066]">12.1 Noisy-Neighbour vs Genuine Growth</h3>
+                      {specs.datacentre_extended.noisy_neighbour_checks.map((nn) => (
+                        <div key={nn.host} className="rounded-lg border border-[#E4E7F0] p-3 text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-bold text-[#010066]">{nn.host}</span>
+                            <span className="font-mono text-[10.5px] font-semibold text-[#C86512]">{nn.classification.replace(/_/g, ' ').toUpperCase()}</span>
+                          </div>
+                          <div className="text-slate-700">{nn.top_workload} ({nn.cpu_share_pct}% share)</div>
+                          <div className="text-[11px] text-slate-600">{nn.recommendation}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                      <h3 className="text-sm font-bold text-[#010066] mb-2">12.1 Redfish/IPMI Hardware Pre-Failure Sensors</h3>
+                      <table className="w-full text-left text-xs min-w-[520px]">
+                        <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                          <tr><th className="py-1.5 pr-2">Asset / Sensor</th><th className="py-1.5 pr-2">Observed / Base</th><th className="py-1.5 pr-2">Horizon</th><th className="py-1.5">Status</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4E7F0]">
+                          {specs.datacentre_extended.hardware_sensors.map((s) => (
+                            <tr key={`${s.asset}-${s.sensor}`}>
+                              <td className="py-2 pr-2"><div className="font-mono font-semibold text-[#010066]">{s.asset}</div><div className="text-[10.5px] text-slate-600">{s.sensor}</div></td>
+                              <td className="py-2 pr-2 font-mono text-[11px]">{s.observed} / {s.baseline}</td>
+                              <td className="py-2 pr-2 font-mono text-[11px]">{s.horizon}</td>
+                              <td className="py-2">{statusPill(s.status)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                      <h3 className="text-sm font-bold text-[#010066] mb-2">12.1 Time-to-Exhaustion Intervals (P10 / P50 / P90)</h3>
+                      <table className="w-full text-left text-xs min-w-[520px]">
+                        <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                          <tr><th className="py-1.5 pr-2">Resource</th><th className="py-1.5 pr-2">P10</th><th className="py-1.5 pr-2">P50</th><th className="py-1.5 pr-2">P90</th><th className="py-1.5">Conf</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4E7F0]">
+                          {specs.datacentre_extended.exhaustion_intervals.map((iv) => (
+                            <tr key={`${iv.asset}-${iv.resource}`}>
+                              <td className="py-2 pr-2"><div className="font-mono font-semibold text-[#010066]">{iv.asset}</div><div className="text-[10.5px] text-slate-600">{iv.resource} ({iv.current_pct}%)</div></td>
+                              <td className="py-2 pr-2 font-mono text-rose-700 font-semibold">{iv.p10_days}d</td>
+                              <td className="py-2 pr-2 font-mono text-[#C86512] font-bold">{iv.p50_days}d</td>
+                              <td className="py-2 pr-2 font-mono text-slate-600">{iv.p90_days}d</td>
+                              <td className="py-2 font-mono">{(iv.confidence * 100).toFixed(0)}%</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -709,6 +831,50 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   </tbody>
                 </table>
               </div>
+
+              {specs && (
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                  <div className="xl:col-span-7 bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                    <h3 className="text-sm font-bold text-[#010066] mb-2">12.2 External Partner Interfaces &amp; ISP SLA Credit Evidence</h3>
+                    <table className="w-full text-left text-xs min-w-[600px]">
+                      <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                        <tr><th className="py-1.5 pr-2">Interface</th><th className="py-1.5 pr-2">P95 / Loss / Jitter</th><th className="py-1.5 pr-2">Flaps</th><th className="py-1.5 pr-2">SLA</th><th className="py-1.5">Evidence</th></tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4E7F0]">
+                        {specs.network_extended.partner_interfaces.map((pi) => (
+                          <tr key={pi.name}>
+                            <td className="py-2 pr-2"><div className="font-semibold text-[#010066]">{pi.name}</div><div className="text-[10.5px] text-slate-500">{pi.role}</div></td>
+                            <td className="py-2 pr-2 font-mono text-[11px]">{pi.p95_util_pct}% / {pi.loss_pct}% / {pi.jitter_ms}ms</td>
+                            <td className="py-2 pr-2 font-mono">{pi.flaps_24h}</td>
+                            <td className="py-2 pr-2">{statusPill(pi.sla_met ? 'healthy' : 'critical')}</td>
+                            <td className="py-2 text-[11px] text-slate-600">{pi.credit_evidence}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="xl:col-span-5 space-y-4">
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2 text-xs">
+                      <h3 className="text-sm font-bold text-[#010066]">12.2 Flow Top Talkers</h3>
+                      {specs.network_extended.top_talkers.map((tt) => (
+                        <div key={tt.app} className="flex items-center justify-between gap-2 border-b border-[#E4E7F0] pb-1.5 last:border-0">
+                          <div><div className="font-semibold text-[#010066]">{tt.app}</div><div className="text-[10.5px] text-slate-500">{tt.trend}</div></div>
+                          <span className="font-mono font-bold text-[#C86512]">{tt.share_pct}%</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-1.5 text-xs">
+                      <h3 className="text-sm font-bold text-[#010066]">12.2 Topology Links (Confirmed vs Inferred)</h3>
+                      {specs.network_extended.topology_links.map((tl, i) => (
+                        <div key={i} className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-mono text-[#010066]">{tl.from} → {tl.to}</span>
+                          <span className={`font-mono font-semibold ${tl.verification === 'confirmed' ? 'text-emerald-700' : 'text-amber-700'}`}>{tl.verification.toUpperCase()} ({tl.kind})</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -747,6 +913,28 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   ))}
                 </tbody>
               </table>
+
+              {specs && (
+                <div className="mt-4 pt-4 border-t border-[#E4E7F0] overflow-x-auto">
+                  <h4 className="text-xs font-bold text-[#010066] mb-2">12.3 Per-Site State Machine (normal | on_battery | power_lost | link_down_power_ok | device_fault | unknown)</h4>
+                  <table className="w-full text-left text-xs min-w-[700px]">
+                    <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                      <tr><th className="py-1.5 pr-2">Site</th><th className="py-1.5 pr-2">State</th><th className="py-1.5 pr-2">Recurring Schedule</th><th className="py-1.5 pr-2">Failover</th><th className="py-1.5">UPS Runtime / Note</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E4E7F0]">
+                      {specs.branch_sites_state_machine.map((s) => (
+                        <tr key={s.site_id} className={s.state === 'unknown' ? 'bg-amber-50/50' : ''}>
+                          <td className="py-2 pr-2"><div className="font-semibold text-[#010066]">{s.name}</div><div className="font-mono text-[10.5px] text-slate-500">{s.site_id}</div></td>
+                          <td className="py-2 pr-2 font-mono font-bold text-[11px] text-[#C86512]">{s.state}</td>
+                          <td className="py-2 pr-2 text-slate-600">{s.recurring_schedule}</td>
+                          <td className="py-2 pr-2 font-mono text-[11px]">{s.failover_verified ? 'VERIFIED' : 'NOT VERIFIED'}</td>
+                          <td className="py-2 text-slate-600">{s.ups_runtime_min !== null ? `${s.ups_runtime_min}m · ` : 'UNKNOWN · '}{s.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -855,6 +1043,33 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   ))}
                 </div>
               </div>
+
+              {specs && (
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.4 Cash-Out Forecast Handoff (→ Cash Flow 7.3)</h3>
+                    {specs.atm_extended.cash_out_handoffs_7_3.map((c) => (
+                      <div key={c.atm_id} className="rounded-lg border border-[#E4E7F0] p-2.5 flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono font-bold text-[#010066]">{c.atm_id} · {c.site}</div>
+                          <div className="text-[11px] text-slate-600">ETB {c.cash_remaining_etb.toLocaleString()} left → {c.target_agent}</div>
+                        </div>
+                        <span className="font-mono font-bold text-rose-700">ETA {c.eta_hours}h</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-white rounded-xl border border-amber-200 bg-amber-50/20 p-4 space-y-2 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.4 Tamper &amp; Logical-Attack Indicators (Recommend-Only)</h3>
+                    {specs.atm_extended.tamper_indicators.map((t) => (
+                      <div key={t.atm_id} className="rounded-lg border border-amber-200 bg-white p-2.5 space-y-0.5">
+                        <div className="flex items-center justify-between"><span className="font-mono font-bold text-[#010066]">{t.atm_id}</span>{statusPill(t.severity)}</div>
+                        <div className="text-slate-700">{t.indicator}</div>
+                        <div className="text-[10.5px] font-medium text-[#9A4A06]">Routed to: {t.routed_to}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -903,6 +1118,39 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   </tbody>
                 </table>
               </div>
+
+              {specs && (
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.5 Terminal 6-State Machine</h3>
+                    {specs.pos_extended.states.map((s) => (
+                      <div key={s.state} className="flex justify-between border-b border-[#E4E7F0] pb-1 last:border-0">
+                        <span className="font-mono text-slate-700">{s.state}</span>
+                        <span className="font-mono font-bold text-[#010066]">{s.count.toLocaleString()}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.5 Decline Taxonomy Split</h3>
+                    {specs.pos_extended.decline_split.map((d) => (
+                      <div key={d.bucket} className="flex justify-between border-b border-[#E4E7F0] pb-1 last:border-0">
+                        <span className="text-slate-700">{d.bucket}</span>
+                        <span className="font-mono font-bold text-[#C86512]">{d.pct}%</span>
+                      </div>
+                    ))}
+                    <div className="pt-1 text-[11px] text-slate-500">Est. lost merchant value: <strong className="font-mono text-rose-700">ETB {specs.pos_extended.estimated_merchant_lost_value_hr_etb.toLocaleString()}/hr</strong></div>
+                  </div>
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-2 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.5 Fleet Hygiene &amp; Fraud Flags</h3>
+                    {specs.pos_extended.hygiene_alerts.map((h) => (
+                      <div key={h.issue} className="rounded border border-[#E4E7F0] p-2">
+                        <div className="flex justify-between font-semibold text-[#010066]"><span>{h.issue}</span><span className="font-mono text-rose-700">{h.count}</span></div>
+                        <div className="text-[10.5px] text-slate-600">{h.risk} — {h.action}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -940,7 +1188,58 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                   </div>
                 ))}
               </div>
+              {specs && (
+                <div className="xl:col-span-2 grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 overflow-x-auto">
+                    <h3 className="text-sm font-bold text-[#010066] mb-2">12.7 Per-Service Recoverability Status (proven | at_risk | unproven | failed)</h3>
+                    <table className="w-full text-left text-xs min-w-[540px]">
+                      <thead className="text-[11px] uppercase text-slate-500 border-b border-[#E4E7F0]">
+                        <tr><th className="py-1.5 pr-2">Service</th><th className="py-1.5 pr-2">Status</th><th className="py-1.5 pr-2">RPO Actual / Target</th><th className="py-1.5">RTO Proj / Target</th></tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4E7F0]">
+                        {specs.dr_recoverability.map((r) => (
+                          <tr key={r.service}>
+                            <td className="py-2 pr-2"><div className="font-semibold text-[#010066]">{r.service}</div><div className="text-[10.5px] text-slate-500">Test: {r.last_restore_test} · Cov {r.backup_coverage}</div></td>
+                            <td className="py-2 pr-2 font-mono font-bold text-[10.5px] uppercase">{r.status}</td>
+                            <td className="py-2 pr-2 font-mono text-[11px]">{r.rpo_actual} / {r.rpo_target}</td>
+                            <td className="py-2 font-mono text-[11px]">{r.rto_projected_min !== null ? `${r.rto_projected_min}m` : 'N/A'} / {r.rto_target_min}m</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="bg-white rounded-xl border border-[#E4E7F0] p-4 space-y-3 text-xs">
+                    <h3 className="text-sm font-bold text-[#010066]">12.8 Lifecycle, Golden Config Drift &amp; Cert Expiry</h3>
+                    {specs.lifecycle_and_certs.certificates.map((cert) => (
+                      <div key={cert.cn} className="flex items-center justify-between gap-2 border-b border-[#E4E7F0] pb-1.5">
+                        <div><div className="font-mono font-semibold text-[#010066]">{cert.cn}</div><div className="text-[10.5px] text-slate-500">{cert.issuer} · {cert.owner}</div></div>
+                        <span className={`font-mono font-bold ${cert.days_left <= 30 ? 'text-rose-700' : 'text-emerald-700'}`}>{cert.days_left}d left</span>
+                      </div>
+                    ))}
+                    {specs.lifecycle_and_certs.eol_items.map((eol) => (
+                      <div key={eol.asset} className="flex items-center justify-between gap-2 border-b border-[#E4E7F0] pb-1.5">
+                        <div><div className="font-mono font-semibold text-[#010066]">{eol.asset}</div><div className="text-[10.5px] text-slate-500">{eol.version} · EOL {eol.eol_date}</div></div>
+                        <span className="font-mono text-[10.5px] font-semibold text-[#C86512]">{eol.refresh_priority}</span>
+                      </div>
+                    ))}
+                    {specs.lifecycle_and_certs.config_drift.map((cd) => (
+                      <div key={cd.ci} className="text-[11px] bg-slate-50 rounded p-2 border border-slate-200">
+                        <span className="font-mono font-bold text-[#010066]">{cd.ci}</span>: {cd.detail}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
+          )}
+
+          {/* PART A AGENT SPECS & PART E HANDOFFS */}
+          {tab === 'specs' && specs && (
+            <AgentSpecMatrix
+              title="Part A — Infrastructure Intelligence Agent Specifications (12.1–12.8)"
+              specs={specs.agent_specs}
+              handoffs={specs.handoff_seeds}
+            />
           )}
 
           {/* SECURITY OPERATIONS (RESTRICTED — P-DATA-01 & P-SEC-01) */}
@@ -1012,6 +1311,12 @@ export function InfraIntelligenceView({ onAuditRefresh, onToast }: InfraViewProp
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {cyberSuite && (
+                <div className="pt-2 border-t border-[#E4E7F0]">
+                  <CyberDefenceSuiteSection suite={cyberSuite} />
                 </div>
               )}
             </div>

@@ -160,6 +160,13 @@
 |---|---|---|---|---|
 | `CW-CREDIT-ORCH-MEMO` | `credit.credit_memo_ref` | `orch.credit_memo_ref` | `closeMatch` | **approved** |
 | `CW-CREDIT-ORCH-VERDICT` | `credit.credit_policy_verdict` | `orch.credit_policy_verdict` | `exactMatch` | **approved** |
+| `CW-RCA-ORCH-CASE` | `rca.incident_case` | `orch.incident_case` | `closeMatch` | **approved** |
+| `CW-RCA-ORCH-DEGRADED` | `rca.service_degraded_signal` | `orch.service_degraded_signal` | `relatedMatch` | **proposed** |
+| `CW-REM-ORCH-RESULT` | `remediation.execution_result` | `orch.execution_result` | `exactMatch` | **approved** |
+| `CW-THREAT-ORCH-CARD` | `threat.threat_incident_card` | `orch.threat_incident_card` | `relatedMatch` | **proposed** |
+| `CW-ORCH-APP-CHANGE` | `orch.change_event` | `apphealth.change_event` | `relatedMatch` | **proposed** |
+| `CW-ORCH-RCA-CHANGE` | `orch.change_event` | `rca.change_event` | `closeMatch` | **proposed** |
+| `CW-ORCH-DB-BATCH` | `orch.batch_window` | `dbhealth.batch_window` | `relatedMatch` | **proposed** |
 | `CW-KNOW-ORCH-CITE` | `knowledge.knowledge_citation_ref` | `orch.knowledge_citation_ref` | `closeMatch` | **approved** |
 | `CW-ORCH-RECON-INTENT` | `orch.intent` | `recon.intent` | `exactMatch` | **approved** |
 | `CW-ORCH-RECON-TW` | `orch.time_window_constraint` | `recon.time_window_constraint` | `exactMatch` | **approved** |

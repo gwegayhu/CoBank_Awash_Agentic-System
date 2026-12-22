@@ -1,0 +1,569 @@
+meta:
+  prefix: atm
+  agent_id: atm
+  title: ATM Fleet Intelligence Ontology (12.4)
+  base_iri: https://agenticbank.alta.et/ont/atm#
+  owner: Head of Self-Service Channels
+  technical_owner: ATM & Switch Operations Engineering
+  status: active
+  version: 1
+  description: "Pilot namespace for atm.fleet_cycle: 6-state machine with Unknown
+    telemetry gap rule, vendor-code mapping provenance, restricted
+    recommend-only tamper signals, and P-ATM-01 command allow-list."
+concepts:
+  - local_name: ATMDevice
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Self-service cash machine asset managed within the fleet ontology.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: ATMModule
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Hardware or sensor module inside an ATMDevice.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CashDispenser
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Cash Dispenser."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Cassette
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Cassette."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CardReader
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Card Reader."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: PinPad
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Pin Pad."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: ReceiptPrinter
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Receipt Printer."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DepositModule
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Deposit Module."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DoorSensor
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Door Sensor."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Safe
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Safe."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: UPS
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: UPS."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: NetworkInterface
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Network Interface."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Camera
+    kind: class
+    parent: ATMModule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "ATM module: Camera."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DeviceStatusEvent
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Raw telemetry event emitted by an ATM device or monitoring collector.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DeviceState
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Closed 6-state operational machine; telemetry gaps MUST yield Unknown.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: InService
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: ATM accepting customer transactions normally.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: InServiceLimited
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: ATM serving subset of functions (e.g., balance ok, receipt empty).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: OutOfService
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: ATM reachable but refusing service due to device fault or cash-out.
+    source: Pilot Workflows & Ontologies Part 2
+    not_confused_with:
+      - concept: Offline
+        note: OutOfService means reachable but refusing service; Offline means no
+          connectivity.
+  - local_name: Offline
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: ATM unreachable over network.
+    source: Pilot Workflows & Ontologies Part 2
+    not_confused_with:
+      - concept: OutOfService
+        note: Offline means connectivity lost; OutOfService means device fault while
+          reachable.
+  - local_name: Maintenance
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: ATM in scheduled maintenance window excluded from availability denominator.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Unknown
+    kind: enum_value
+    status: active
+    valid_from: 2026-12-22
+    enum_group: device_state
+    definition_en: Telemetry feed gap — never assumed OutOfService or PowerLoss
+      without signal.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: FailureClass
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Canonical vendor-neutral ATM failure classification.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CashDispenserFault
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Cash Dispenser Fault."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CardReaderFault
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Card Reader Fault."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: PinPadFault
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Pin Pad Fault."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: PrinterFault
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Printer Fault."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: NetworkDown
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Network Down."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: HostUnreachable
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Host Unreachable."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: OutOfCash
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Out Of Cash."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CassetteLow
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Cassette Low."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: PowerLoss
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Power Loss."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DoorOpenUnscheduled
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Door Open Unscheduled."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: SoftwareHang
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Software Hang."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: HostDeclineSurge
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Host Decline Surge."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: UnknownFault
+    kind: individual
+    parent: FailureClass
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Canonical ATM failure class: Unknown Fault."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: VendorModel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Vendor/model catalog entry populated only after SME confirmation.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: FirmwareVersion
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Installed ATM firmware build identifier.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: VendorCodeMapping
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: SME-verified mapping from vendor/model/firmware code to canonical
+      FailureClass.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: RootCauseSplit
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Evidence-backed split across power, network, device, host, and
+      decline surge.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: AvailabilityMeasure
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: In-service time divided by scheduled service time (maintenance excluded).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: ScheduledServiceTime
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Defined operating window denominator for availability KPI.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: ServiceTicket
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Maintenance ticket proposed for field engineers.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DispatchProposal
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Batched field-service dispatch route requiring human dispatcher approval.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: FieldEngineer
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Technician assigned to approved dispatch proposals.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: SparePart
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Required replacement part tracked in dispatch proposals.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CashLevel
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Remaining cash balance with currency, denomination, and cash-out interval.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: FailureRisk
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Predicted module failure risk within a horizon (e.g., 7 days).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: TamperIndicator
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Restricted recommend-only physical or logical tamper signal
+      (never auto-locks device).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: DoorOpenUnscheduledInd
+    kind: individual
+    parent: TamperIndicator
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Restricted tamper indicator: Door Open Unscheduled Ind."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: UnexpectedPeripheralInd
+    kind: individual
+    parent: TamperIndicator
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Restricted tamper indicator: Unexpected Peripheral Ind."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: AbnormalCommandSequenceInd
+    kind: individual
+    parent: TamperIndicator
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Restricted tamper indicator: Abnormal Command Sequence Ind."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: CardReaderAnomalyInd
+    kind: individual
+    parent: TamperIndicator
+    status: active
+    valid_from: 2026-12-22
+    definition_en: "Restricted tamper indicator: Card Reader Anomaly Ind."
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Site
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Physical location hosting one or more ATMs.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: Branch
+    kind: class
+    parent: null
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Bank branch owning or adjacent to an ATM site.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: hasModule
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ATMDevice
+    range: ATMModule
+    definition_en: ATMDevice contains hardware module.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: locatedAt
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ATMDevice
+    range: Site
+    definition_en: ATMDevice located at physical Site.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: about
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: DeviceStatusEvent
+    range: ATMDevice
+    definition_en: Telemetry event concerns ATMDevice.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: mappedTo
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: DeviceStatusEvent
+    range: FailureClass
+    definition_en: Event mapped via VendorCodeMapping to canonical FailureClass.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: forDevice
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ServiceTicket
+    range: ATMDevice
+    definition_en: ServiceTicket created for ATMDevice.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: covers
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: DispatchProposal
+    range: ServiceTicket
+    definition_en: DispatchProposal batches one or more ServiceTickets.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: predictedFor
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: FailureRisk
+    range: ATMModule
+    definition_en: FailureRisk predicted for specific ATMModule.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: observedOn
+    kind: object_property
+    status: active
+    valid_from: 2026-12-22
+    domain: TamperIndicator
+    range: ATMDevice
+    definition_en: TamperIndicator observed on ATMDevice (restricted).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: availabilityPct
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: AvailabilityMeasure
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Availability percentage (in-service / scheduled).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: mtbfHours
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ATMDevice
+    range: xsd:decimal
+    unit: hours
+    definition_en: Mean time between failures.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: mttrHours
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ATMDevice
+    range: xsd:decimal
+    unit: hours
+    definition_en: Mean time to repair.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: cashAmount
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: CashLevel
+    range: xsd:decimal
+    unit: ETB
+    definition_en: Remaining cassette cash amount (ISO 4217).
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: predictedFailureWithinHours
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: FailureRisk
+    range: xsd:integer
+    unit: hours
+    definition_en: Predicted failure horizon.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: firmwareVersion
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: ATMDevice
+    range: xsd:string
+    definition_en: Installed firmware version.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: unmappedCodeRate
+    kind: data_property
+    status: active
+    valid_from: 2026-12-22
+    domain: VendorCodeMapping
+    range: xsd:decimal
+    unit: "%"
+    definition_en: Fraction of events with unmapped vendor codes.
+    source: Pilot Workflows & Ontologies Part 2
+  - local_name: AvailabilityFormulaRule
+    kind: rule
+    status: active
+    valid_from: 2026-12-22
+    definition_en: Availability = in-service time / scheduled service time excluding
+      approved maintenance windows.
+    source: Pilot Workflows & Ontologies Part 2
+edges:
+  - subject: ATMDevice
+    predicate: hasModule
+    object: ATMModule
+    provenance: infra-appdb-pilot-v1
+  - subject: ATMDevice
+    predicate: locatedAt
+    object: Site
+    provenance: infra-appdb-pilot-v1
+  - subject: DeviceStatusEvent
+    predicate: about
+    object: ATMDevice
+    provenance: infra-appdb-pilot-v1
+  - subject: DeviceStatusEvent
+    predicate: mappedTo
+    object: FailureClass
+    provenance: infra-appdb-pilot-v1
+  - subject: ServiceTicket
+    predicate: forDevice
+    object: ATMDevice
+    provenance: infra-appdb-pilot-v1
+  - subject: DispatchProposal
+    predicate: covers
+    object: ServiceTicket
+    provenance: infra-appdb-pilot-v1
+  - subject: FailureRisk
+    predicate: predictedFor
+    object: ATMModule
+    provenance: infra-appdb-pilot-v1
+  - subject: TamperIndicator
+    predicate: observedOn
+    object: ATMDevice
+    provenance: infra-appdb-pilot-v1

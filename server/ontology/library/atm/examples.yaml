@@ -1,0 +1,56 @@
+namespace: atm
+examples:
+  - phrase: cash dispenser
+    lang: en
+    expected_concept: CashDispenser
+  - phrase: out of service
+    lang: en
+    expected_concept: OutOfService
+  - phrase: tamper indicator
+    lang: en
+    expected_concept: TamperIndicator
+  - phrase: ገንዘብ አልቋል
+    lang: am
+    expected_concept: OutOfCash
+  - phrase: ATMDevice
+    lang: en
+    expected_concept: ATMDevice
+  - phrase: ATMModule
+    lang: en
+    expected_concept: ATMModule
+  - phrase: Cash Dispenser
+    lang: en
+    expected_concept: CashDispenser
+  - phrase: Cassette
+    lang: en
+    expected_concept: Cassette
+  - phrase: Card Reader
+    lang: en
+    expected_concept: CardReader
+  - phrase: Pin Pad
+    lang: en
+    expected_concept: PinPad
+  - phrase: Receipt Printer
+    lang: en
+    expected_concept: ReceiptPrinter
+  - phrase: Deposit Module
+    lang: en
+    expected_concept: DepositModule
+  - phrase: Door Sensor
+    lang: en
+    expected_concept: DoorSensor
+  - phrase: Safe
+    lang: en
+    expected_concept: Safe
+  - phrase: UPS
+    lang: en
+    expected_concept: UPS
+  - phrase: Network Interface
+    lang: en
+    expected_concept: NetworkInterface
+  - phrase: quantum warp telemetry widget zzz99
+    lang: en
+    expected_concept: null
+  - phrase: orbital mars switch protocol xy77
+    lang: en
+    expected_concept: null

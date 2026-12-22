@@ -1,0 +1,26 @@
+namespace: remediation
+interfaces:
+  - direction: import
+    concept: Directive
+    handoff_field: root_finding
+    counterpart_agent: rca
+    required: false
+    description: Inbound RCA root finding.
+  - direction: import
+    concept: Directive
+    handoff_field: app_finding
+    counterpart_agent: apphealth
+    required: false
+    description: Inbound App Health finding.
+  - direction: import
+    concept: Directive
+    handoff_field: db_finding
+    counterpart_agent: dbhealth
+    required: false
+    description: Inbound DB Health finding.
+  - direction: export
+    concept: ExecutionRun
+    handoff_field: execution_result
+    counterpart_agent: orchestrator
+    required: true
+    description: Audited execution result & effectiveness.
