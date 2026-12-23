@@ -1,10 +1,33 @@
-import { useState } from 'react';
-import { RefreshCw, ShieldCheck, Check, X } from 'lucide-react';
-import type { ApprovalItem, AuditChainStatus, ConnectorRecord, ModuleLicense, PlatformSnapshot } from '../../types/banking';
+import { useEffect, useState } from 'react';
+import { RefreshCw, ShieldCheck, Check, X, UserPlus, KeyRound } from 'lucide-react';
+import type {
+  ApprovalItem,
+  AuditChainStatus,
+  AuthUser,
+  ConnectorRecord,
+  ModuleLicense,
+  PlatformSnapshot,
+  UserRole,
+} from '../../types/banking';
 import { apiFetch } from '../../lib/api';
 import { PageHeader } from '../ui/DesignSystem';
 
+interface DirectoryUser {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  department: string;
+  title: string;
+  active: boolean;
+  passwordSet: boolean;
+  createdAt: string;
+}
+
 interface Props {
+  currentUser: AuthUser;
   snapshot: PlatformSnapshot;
   onApprovalsChange: (approvals: ApprovalItem[]) => void;
   onConnectorsChange: (connectors: ConnectorRecord[]) => void;
@@ -12,20 +35,138 @@ interface Props {
   onAuditRefresh: () => void;
 }
 
+const USER_ROLE_OPTIONS: UserRole[] = [
+  'Executive (CEO Office)',
+  'Operations Officer',
+  'Risk & Compliance Officer',
+  'Platform Administrator',
+];
+
 export function AdminView({
+  currentUser,
   snapshot,
   onApprovalsChange,
   onConnectorsChange,
   onModulesChange,
   onAuditRefresh,
 }: Props) {
-  const [tab, setTab] = useState<'approvals' | 'connectors' | 'modules' | 'audit'>('approvals');
+  const canManageUsers =
+    currentUser.role === 'Platform Administrator' || currentUser.role === 'Executive (CEO Office)';
+  const [tab, setTab] = useState<'approvals' | 'users' | 'connectors' | 'modules' | 'audit'>('approvals');
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [chainStatus, setChainStatus] = useState<AuditChainStatus | null>(null);
   const [verifyingChain, setVerifyingChain] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // User Directory State
+  const [users, setUsers] = useState<DirectoryUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userNotice, setUserNotice] = useState<string | null>(null);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newUsername, setNewUsername] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState<UserRole>('Operations Officer');
+  const [newDepartment, setNewDepartment] = useState('');
+  const [resetUserId, setResetUserId] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab !== 'users' || !canManageUsers) return;
+    setUsersLoading(true);
+    setActionError(null);
+    apiFetch<{ users: DirectoryUser[] }>('/api/admin/users')
+      .then((res) => setUsers(res.users))
+      .catch((err) => setActionError(err instanceof Error ? err.message : 'Unable to load user directory.'))
+      .finally(() => setUsersLoading(false));
+  }, [tab, canManageUsers]);
+
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    setActionError(null);
+    setUserNotice(null);
+    setCreatingUser(true);
+    try {
+      const res = await apiFetch<{ user: DirectoryUser; users: DirectoryUser[] }>('/api/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: newName.trim(),
+          username: newUsername.trim(),
+          email: newEmail.trim(),
+          phone: newPhone.trim(),
+          password: newPassword,
+          role: newRole,
+          department: newDepartment.trim() || undefined,
+        }),
+      });
+      setUsers(res.users);
+      setNewName('');
+      setNewUsername('');
+      setNewEmail('');
+      setNewPhone('');
+      setNewPassword('');
+      setNewDepartment('');
+      setUserNotice(`Created account for ${res.user.name} (${res.user.username}).`);
+      onAuditRefresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to create user account.');
+    } finally {
+      setCreatingUser(false);
+    }
+  }
+
+  async function toggleUserActive(target: DirectoryUser) {
+    setActionError(null);
+    setUserNotice(null);
+    setUpdatingUserId(target.id);
+    try {
+      const res = await apiFetch<{ user: DirectoryUser; users: DirectoryUser[] }>(`/api/admin/users/${target.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: !target.active }),
+      });
+      setUsers(res.users);
+      setUserNotice(
+        res.user.active
+          ? `Reactivated account ${res.user.username}.`
+          : `Deactivated account ${res.user.username} and signed out active sessions.`,
+      );
+      onAuditRefresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update user status.');
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
+
+  async function handleResetPassword(target: DirectoryUser) {
+    if (resetPassword.length < 8) {
+      setActionError('New password must be at least 8 characters.');
+      return;
+    }
+    setActionError(null);
+    setUserNotice(null);
+    setUpdatingUserId(target.id);
+    try {
+      const res = await apiFetch<{ user: DirectoryUser; users: DirectoryUser[] }>(`/api/admin/users/${target.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password: resetPassword }),
+      });
+      setUsers(res.users);
+      setResetUserId(null);
+      setResetPassword('');
+      setUserNotice(`Password reset for ${target.username}. Previous sessions were revoked.`);
+      onAuditRefresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to reset password.');
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
 
   async function decideApproval(id: string, decision: 'Approved' | 'Rejected') {
     setApprovalError(null);
@@ -98,6 +239,7 @@ export function AdminView({
       <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-200/70 w-fit">
         {([
           ['approvals', `Approvals (${snapshot.approvals.filter((a) => a.status === 'Pending').length})`],
+          ...(canManageUsers ? ([['users', 'User Accounts']] as const) : []),
           ['connectors', 'Banking Connectors'],
           ['modules', 'Module Licensing'],
           ['audit', 'Execution Audit Log'],
@@ -109,8 +251,9 @@ export function AdminView({
               setTab(key);
               setApprovalError(null);
               setActionError(null);
+              setUserNotice(null);
             }}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               tab === key ? 'bg-white text-[#010066] shadow-xs' : 'text-slate-600'
             }`}
           >
@@ -119,7 +262,214 @@ export function AdminView({
         ))}
       </div>
 
-      {actionError && tab !== 'approvals' && (
+      {tab === 'users' && canManageUsers && (
+        <div className="space-y-4">
+          {actionError && (
+            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+              {actionError}
+            </div>
+          )}
+          {userNotice && (
+            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
+              {userNotice}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleCreateUser}
+            className="bg-white rounded-xl border border-slate-200 p-4 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold text-[#010066]">
+              <UserPlus className="w-4 h-4 text-[#C86512]" />
+              <span>Create User Account</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Full Name</label>
+                <input
+                  required
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Abebe Kebede"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Username</label>
+                <input
+                  required
+                  value={newUsername}
+                  onChange={(e) => setNewUsername(e.target.value)}
+                  placeholder="abebe.k"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Email</label>
+                <input
+                  required
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder="abebe.k@awashbank.example"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Phone</label>
+                <input
+                  required
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  placeholder="+251-11-557-0199"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Role</label>
+                <select
+                  value={newRole}
+                  onChange={(e) => setNewRole(e.target.value as UserRole)}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white"
+                >
+                  {USER_ROLE_OPTIONS.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Initial Password (8+ chars)</label>
+                <input
+                  required
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Assign password"
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <input
+                value={newDepartment}
+                onChange={(e) => setNewDepartment(e.target.value)}
+                placeholder="Department (optional)"
+                className="w-full sm:w-64 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={creatingUser}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#010066] hover:bg-[#1A2499] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                {creatingUser ? 'Creating...' : 'Create User'}
+              </button>
+            </div>
+          </form>
+
+          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th className="py-2.5 px-4 font-semibold">Full Name</th>
+                  <th className="py-2.5 px-3 font-semibold">Username</th>
+                  <th className="py-2.5 px-3 font-semibold">Email</th>
+                  <th className="py-2.5 px-3 font-semibold">Phone</th>
+                  <th className="py-2.5 px-3 font-semibold">Role</th>
+                  <th className="py-2.5 px-3 font-semibold">Status</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {usersLoading ? (
+                  <tr>
+                    <td colSpan={7} className="py-6 px-4 text-center text-slate-400">Loading user directory...</td>
+                  </tr>
+                ) : (
+                  users.map((u) => (
+                    <tr key={u.id} className="hover:bg-slate-50">
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        <div className="font-semibold text-[#111633]">{u.name}</div>
+                        <div className="text-[10.5px] text-slate-400">{u.department}</div>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-[#010066] whitespace-nowrap">{u.username}</td>
+                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{u.email}</td>
+                      <td className="py-2.5 px-3 text-slate-600 tabular-nums whitespace-nowrap">{u.phone || '—'}</td>
+                      <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">{u.role}</td>
+                      <td className="py-2.5 px-3 whitespace-nowrap font-medium">
+                        <span className={u.active ? 'text-[#16845B]' : 'text-[#C83D4B]'}>
+                          {u.active ? 'Active' : 'Inactive'}
+                        </span>
+                        {!u.passwordSet && (
+                          <span className="text-amber-700"> · Password unset</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        {resetUserId === u.id ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <input
+                              type="password"
+                              value={resetPassword}
+                              onChange={(e) => setResetPassword(e.target.value)}
+                              placeholder="New 8+ char password"
+                              className="w-36 rounded-md border border-slate-200 px-2 py-1 text-[11px]"
+                            />
+                            <button
+                              type="button"
+                              disabled={updatingUserId === u.id}
+                              onClick={() => handleResetPassword(u)}
+                              className="px-2 py-1 rounded-md bg-[#010066] text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetUserId(null);
+                                setResetPassword('');
+                              }}
+                              className="px-2 py-1 rounded-md border border-slate-200 text-slate-600 text-[11px] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetUserId(u.id);
+                                setResetPassword('');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-[#010066] cursor-pointer"
+                            >
+                              <KeyRound className="w-3 h-3" />
+                              Reset Password
+                            </button>
+                            {u.id !== currentUser.id && (
+                              <button
+                                type="button"
+                                disabled={updatingUserId === u.id}
+                                onClick={() => toggleUserActive(u)}
+                                className="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-medium text-slate-700 cursor-pointer disabled:opacity-50"
+                              >
+                                {u.active ? 'Deactivate' : 'Activate'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {actionError && tab !== 'approvals' && tab !== 'users' && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
           {actionError}
         </div>

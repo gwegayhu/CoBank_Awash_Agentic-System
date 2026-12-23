@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, Sparkles, Download, Loader2 } from 'lucide-react';
+import { FileText, Sparkles, Download, Loader2, AlertTriangle } from 'lucide-react';
 import type { PlatformSnapshot, ReportRecord } from '../../types/banking';
 import { apiFetch } from '../../lib/api';
 import { PageHeader } from '../ui/DesignSystem';
@@ -15,19 +15,33 @@ export function ReportsView({ snapshot, onReportsChange, onAuditRefresh }: Props
   const [format, setFormat] = useState<'PDF' | 'Excel' | 'CSV'>('PDF');
   const [title, setTitle] = useState('Executive Monthly Performance & Risk Briefing');
   const [generating, setGenerating] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [degradedNotice, setDegradedNotice] = useState<string | null>(null);
   const [activeReport, setActiveReport] = useState<ReportRecord | null>(snapshot.reports[0] ?? null);
 
   async function generateReport(e: React.FormEvent) {
     e.preventDefault();
     setGenerating(true);
+    setErrorMsg(null);
+    setDegradedNotice(null);
     try {
-      const res = await apiFetch<{ report: ReportRecord; reports: ReportRecord[] }>('/api/reports/generate', {
+      const res = await apiFetch<{
+        report: ReportRecord;
+        reports: ReportRecord[];
+        degraded?: boolean;
+        notice?: string;
+      }>('/api/reports/generate', {
         method: 'POST',
         body: JSON.stringify({ title, domain, format }),
       });
       onReportsChange(res.reports);
       setActiveReport(res.report);
+      if (res.degraded && res.notice) {
+        setDegradedNotice(res.notice);
+      }
       onAuditRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to generate report right now.');
     } finally {
       setGenerating(false);
     }
@@ -89,6 +103,20 @@ export function ReportsView({ snapshot, onReportsChange, onAuditRefresh }: Props
           </button>
         </div>
       </form>
+
+      {errorMsg && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {degradedNotice && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <span>{degradedNotice}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">

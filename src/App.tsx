@@ -22,7 +22,7 @@ import {
   Server,
   Database,
 } from 'lucide-react';
-import type { AuthUser, NavRoute, PlatformSnapshot, UserRole } from './types/banking';
+import type { AuthUser, NavRoute, PlatformSnapshot } from './types/banking';
 import { apiFetch, setApiToken, setUnauthorizedHandler } from './lib/api';
 import { AppShell, type NavItemConfig } from './components/AppShell';
 import { PageHeader } from './components/ui/DesignSystem';
@@ -60,12 +60,12 @@ const NAV_PRIMARY: NavItemConfig[] = [
   { id: 'credit', route: 'credit', label: 'Credit Intelligence', icon: Landmark },
   { id: 'treasury', route: 'treasury', label: 'Treasury Intelligence', icon: Wallet },
   { id: 'regulatory', route: 'regulatory', label: 'Regulatory Intelligence', icon: Scale },
-  { id: 'knowledge', route: 'knowledge', label: 'Knowledge Intelligence', icon: BookOpen },
   { id: 'strategic', route: 'strategic', label: 'Strategic Intelligence', icon: Target },
 ];
 
 const NAV_ADMIN_SUBMENUS: NavItemConfig[] = [
   { id: 'copilot', route: 'copilot', label: 'Agentic Copilot', icon: Sparkles },
+  { id: 'knowledge', route: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'agents', route: 'agents', label: 'Agent Management', icon: Bot },
   { id: 'traces', route: 'traces', label: 'Traces & Evals', icon: ClipboardCheck },
   { id: 'ontology', route: 'ontology', label: 'Ontology & Workflows', icon: Network },
@@ -108,21 +108,25 @@ export default function App() {
     }, 4200);
   }
 
-  async function handleLogin(role: UserRole) {
+  async function completeSessionLogin(token: string) {
+    setApiToken(token);
+    const boot = await apiFetch<{ user: AuthUser; snapshot: PlatformSnapshot }>('/api/bootstrap');
+    setUser(boot.user);
+    setSnapshot(boot.snapshot);
+    setRoute('executive');
+  }
+
+  async function handleSignIn(identifier: string, password: string) {
     setAuthLoading(true);
     setAuthError(null);
     try {
-      const loginRes = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/demo', {
+      const loginRes = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ role }),
+        body: JSON.stringify({ identifier, password }),
       });
-      setApiToken(loginRes.token);
-      const boot = await apiFetch<{ user: AuthUser; snapshot: PlatformSnapshot }>('/api/bootstrap');
-      setUser(boot.user);
-      setSnapshot(boot.snapshot);
-      setRoute('executive');
+      await completeSessionLogin(loginRes.token);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setAuthError(err instanceof Error ? err.message : 'Invalid username, email, or password.');
     } finally {
       setAuthLoading(false);
     }
@@ -171,7 +175,7 @@ export default function App() {
     }
     for (const d of snapshot.documents) {
       if (d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)) {
-        results.push({ label: d.title, sub: `Knowledge · ${d.category}`, route: 'knowledge' });
+        results.push({ label: d.title, sub: `Knowledge Base · ${d.category}`, route: 'knowledge' });
       }
     }
     for (const b of snapshot.branches) {
@@ -183,7 +187,14 @@ export default function App() {
   }, [snapshot, searchQuery]);
 
   if (!user || !snapshot) {
-    return <LoginScreen onLogin={handleLogin} loading={authLoading} error={authError} />;
+    return (
+      <LoginScreen
+        onSignIn={handleSignIn}
+        loading={authLoading}
+        error={authError}
+        onClearError={() => setAuthError(null)}
+      />
+    );
   }
 
   const pendingApprovalsCount = snapshot.approvals.filter((a) => a.status === 'Pending').length;
@@ -362,6 +373,7 @@ export default function App() {
         )}
         {route === 'admin' && (
           <AdminView
+            currentUser={user}
             snapshot={snapshot}
             onApprovalsChange={(approvals) => setSnapshot((s) => (s ? { ...s, approvals } : s))}
             onConnectorsChange={(connectors) => setSnapshot((s) => (s ? { ...s, connectors } : s))}

@@ -274,7 +274,7 @@ export function KnowledgeView({ snapshot, onDocumentsChange, onAuditRefresh }: P
     <div className="space-y-4">
       <PageHeader
         variant="hero"
-        title="Knowledge Intelligence (Enterprise RAG)"
+        title="Knowledge Base (Enterprise RAG)"
         subtitle="Upload PDF, DOCX, TXT, MD, CSV, or JSON documents — automatically chunked, vectorized, stored, and queried by the AI Assistant"
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
@@ -442,8 +442,8 @@ export function KnowledgeView({ snapshot, onDocumentsChange, onAuditRefresh }: P
               <PdfActionBar
                 compact
                 getReportInput={() => ({
-                  title: question || 'Knowledge Intelligence Answer',
-                  subtitle: 'Knowledge Intelligence · Vector RAG Sources',
+                  title: question || 'Knowledge Base Answer',
+                  subtitle: 'Knowledge Base · Vector RAG Sources',
                   timestamp: new Date().toLocaleString(),
                   sections: [
                     {

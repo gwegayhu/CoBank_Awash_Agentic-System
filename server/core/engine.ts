@@ -15,9 +15,15 @@ import { listSignals } from './signalBus.ts';
 import { detectPromptInjection, runNineCheckVerifier, wrapUntrustedBlock } from './verifier.ts';
 import { classifyAgentsForQuery, runAgentPrompt, stripMarkdownSymbols } from '../gemini.ts';
 import { appendAudit } from '../store.ts';
-import { searchKnowledgeChunks } from '../knowledge/vectorStore.ts';
+import {
+  isKnowledgeInventoryQuery,
+  searchKnowledgeChunks,
+  type RetrievedChunk,
+} from '../knowledge/vectorStore.ts';
 import { buildHandoffEnvelope, checkDelegationGuard, detectLanguageAndNormalize, verifyConstraintEcho } from './ifrr.ts';
 import { glossarySlice, routeIntentFromOntology } from '../ontology/service.ts';
+import { getAppDbOverview, getInfraOverview } from '../domains/infraAppDb.ts';
+import { getActiveCampaigns } from '../domains/scamService.ts';
 
 export interface WorkflowTemplateDef {
   id: string;
@@ -210,71 +216,491 @@ function chooseDefaultPlan(prompt: string, workflowTemplate?: string | null): {
   return { templateId: 'monthly_management_briefing', steps: WORKFLOW_TEMPLATES[4].steps };
 }
 
-function buildDeterministicFallback(params: {
+function buildQueryAwareFallback(params: {
   prompt: string;
   db: PlatformSnapshot;
+  userRole: string;
+  authorizedDocs: PlatformSnapshot['documents'];
+  retrievedChunks: RetrievedChunk[];
   agents: string[];
   domainLabel: string;
   ciValue: string;
   openExceptionCount: number;
   openExceptionSum: string;
   activeSignalCount: number;
-  docsCount: number;
   injectionDetected: boolean;
+  canReadConfidential: boolean;
 }): string {
-  const { db, domainLabel, ciValue, openExceptionCount, openExceptionSum, activeSignalCount, docsCount, injectionDetected } = params;
-  const openExceptions = db.exceptions.filter((e) => e.status === 'Open' || e.status === 'In Review');
-  const highExceptions = openExceptions.filter((e) => e.priority === 'High');
-  const highSum = highExceptions.reduce((s, e) => s + e.amount, 0).toFixed(2);
-  const blockedAgents = db.agents.filter((a) => a.status === 'Blocked' || a.status === 'Paused' || a.status === 'Waiting');
-  const degradedConns = db.connectors.filter((c) => c.status !== 'Connected');
-  const reviewDueDocs = db.documents.filter((d) => d.freshness !== 'Current');
-  const pendingApprovals = db.approvals.filter((a) => a.status === 'Pending');
-  const activeFraud = db.fraudAlerts.filter((f) => f.status !== 'False Positive');
-  const regLoanSum = db.credit.regionalTable.reduce((s, r) => s + r.totalLoans, 0);
-  const stage3 = db.credit.educationSplit.find((e) => /stage 3/i.test(e.name));
-  const decPerf = db.overview.performanceSeries[db.overview.performanceSeries.length - 1];
-  const opIncome = (db.financial.niiETBB + db.financial.nonInterestIncomeETBB).toFixed(2);
-  const breachedFx = db.treasury.fxExposure.filter((f) => f.breached).map((f) => f.currency).join(', ') || 'None';
+  const {
+    prompt,
+    db,
+    userRole,
+    authorizedDocs,
+    retrievedChunks,
+    domainLabel,
+    ciValue,
+    openExceptionCount,
+    openExceptionSum,
+    activeSignalCount,
+    injectionDetected,
+    canReadConfidential,
+  } = params;
 
-  const lines = [
-    'Executive Summary',
-    `Degraded deterministic synthesis across ${domainLabel} covering ${openExceptionCount} open/in-review reconciliation breaks ($${openExceptionSum}), ${activeFraud.length} active fraud/AML cases, ${pendingApprovals.length} pending approvals, and ${docsCount} matched authorized RAG document chunk(s) [db.overview, db.exceptions, db.fraudAlerts, db.approvals, knowledge-vectors]. Overall posture requires immediate Risk Committee and Operations escalation due to breached FX sub-limits (${breachedFx}), aged high-priority breaks, and stalled governance/connector states.`,
+  const q = prompt.toLowerCase();
+  const infra = getInfraOverview();
+  const appDb = getAppDbOverview();
+  const scamCampaigns = getActiveCampaigns();
+
+  const inventoryAsk = isKnowledgeInventoryQuery(prompt);
+  const openExceptions = db.exceptions.filter((e) => e.status === 'Open' || e.status === 'In Review');
+  const activeFraud = db.fraudAlerts.filter((f) => f.status !== 'False Positive');
+  const pendingApprovals = db.approvals.filter((a) => a.status === 'Pending');
+  const degradedConns = db.connectors.filter((c) => c.status !== 'Connected');
+  const nonRunningAgents = db.agents.filter((a) => a.status === 'Blocked' || a.status === 'Paused' || a.status === 'Waiting');
+
+  // Exact entity matches against portal records
+  const matchedBranches = db.branches.filter((b) => {
+    const base = b.name.toLowerCase().replace(/\b(branch|main|hub|central|port)\b/g, '').trim();
+    return q.includes(b.name.toLowerCase()) || (base.length >= 4 && q.includes(base));
+  });
+  const matchedBorrowers = db.credit.borrowers.filter(
+    (b) => q.includes(b.id.toLowerCase()) || b.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+  const matchedCustomers = db.customers.records.filter(
+    (c) => q.includes(c.id.toLowerCase()) || c.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+  const matchedExceptions = db.exceptions.filter(
+    (e) =>
+      q.includes(e.id.toLowerCase()) ||
+      q.includes(e.ref.toLowerCase()) ||
+      (e.channel && q.includes(e.channel.toLowerCase().replace(/t24\s*↔\s*/g, '').trim()))
+  );
+  const matchedFraud = db.fraudAlerts.filter(
+    (f) =>
+      q.includes(f.caseId.toLowerCase()) ||
+      f.entityName.toLowerCase().split(/\s+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+  const matchedApprovals = db.approvals.filter(
+    (a) => q.includes(a.id.toLowerCase()) || a.title.toLowerCase().split(/\s+/).filter((w) => w.length >= 6).some((w) => q.includes(w))
+  );
+  const matchedDirectives = db.regulatory.directives.filter(
+    (d) =>
+      q.includes(d.code.toLowerCase()) ||
+      q.includes(d.code.toLowerCase().replace(/^nbe\//, '')) ||
+      d.title.toLowerCase().split(/\s+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+  const matchedDocsByRef = authorizedDocs.filter(
+    (d) =>
+      q.includes(d.id.toLowerCase()) ||
+      d.title.toLowerCase().split(/[^a-z0-9/]+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+  const matchedAgents = db.agents.filter(
+    (a) => q.includes(a.id.toLowerCase()) || q.includes(a.name.toLowerCase())
+  );
+  const matchedConnectors = db.connectors.filter(
+    (c) => q.includes(c.name.toLowerCase()) || c.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 5).some((w) => q.includes(w))
+  );
+
+  // Domain intent flags
+  const isTreasury = /\b(jpy|fx|forex|currency|foreign exchange|liquid|liquidity|lcr|nsfr|cash|intraday|sweep|nostro|treasury|transfer|eur|gbp|usd|exposure)\b/i.test(prompt);
+  const isRecon = /\b(recon|reconciliation|exception|exceptions|break|breaks|ethswitch|rtgs|cbe birr|payroll|gl|sub-ledger|close|month-end|settlement|match)\b/i.test(prompt);
+  const isCredit = /\b(credit|loan|loans|npl|dti|lti|borrower|borrowers|collateral|default|watchlist|stage\s*[123]|ifrs|lending|aum|portfolio|regional)\b/i.test(prompt);
+  const isFraud = /\b(fraud|aml|cft|scam|scams|phish|mule|shell|bluestone|str|ctr|offshore|wire|campaign|takeover|suspicious|layering)\b/i.test(prompt);
+  const isCustomer = /\b(customer|customers|churn|deposit|deposits|float|segment|tenure|income|fee|fees|nps)\b/i.test(prompt);
+  const isBranchOrFin = /\b(branch|branches|roe|revenue|expense|expenses|opex|nii|cost[- ]to[- ]income|profit|profitability|budget|forecast|financial|margin|quarter|income)\b/i.test(prompt);
+  const isRiskOrReg = /\b(risk|directive|directives|nbe|compliance|regulatory|filing|calendar|sovereign|rating|ratings|op\s*risk|operational risk)\b/i.test(prompt);
+  const isInfraOrApp = /\b(infra|infrastructure|atm|atms|pos|terminal|terminals|batch|eod|database|db|slo|burn|latency|outage|incident|collector|cmdb|dr|replication|backup|mobile banking|card auth)\b/i.test(prompt);
+  const isPlatform = /\b(agent|agents|connector|connectors|module|modules|approval|approvals|maker[- ]checker|audit|healthy|degraded|blocked|paused|report|reports)\b/i.test(prompt);
+  const isTx = /\b(transaction|transactions|tx|payment|payments|volume|channel)\b/i.test(prompt);
+  const isBroadSummary = /\b(summary|summarize|briefing|overview|status|executive|dashboard|what changed|top priority|priorities|morning|monthly|kpi|kpis|all)\b/i.test(prompt)
+    && !isTreasury && !isRecon && !isCredit && !isFraud && !isCustomer && !isInfraOrApp && !inventoryAsk;
+
+  const hasEntityHit =
+    matchedBranches.length > 0 ||
+    matchedBorrowers.length > 0 ||
+    matchedCustomers.length > 0 ||
+    matchedExceptions.length > 0 ||
+    matchedFraud.length > 0 ||
+    matchedApprovals.length > 0 ||
+    matchedDirectives.length > 0 ||
+    matchedDocsByRef.length > 0 ||
+    matchedAgents.length > 0 ||
+    matchedConnectors.length > 0;
+
+  const hasTopicHit =
+    inventoryAsk || isTreasury || isRecon || isCredit || isFraud || isCustomer ||
+    isBranchOrFin || isRiskOrReg || isInfraOrApp || isPlatform || isTx || isBroadSummary;
+
+  const portalLines: string[] = [];
+  const summaryParts: string[] = [];
+  const caveatLines: string[] = [];
+  const actionLines: string[] = [];
+
+  // Abstain cleanly when neither portal data nor authorized RAG docs match the query
+  if (!hasEntityHit && !hasTopicHit && retrievedChunks.length === 0) {
+    return [
+      'Direct Answer',
+      `I could not find relevant records in the portal contents or authorized Knowledge Base documents for "${prompt}". Try asking about bank KPIs, branches, reconciliation exceptions, credit loans/NPLs, treasury FX/liquidity, fraud/AML cases, customers, regulatory directives, infrastructure/App & DB health, or uploaded documents.`,
+      '',
+      'Authorized RAG Documents Available',
+      ...(authorizedDocs.length
+        ? authorizedDocs.map((d) => `• ${d.id}: ${d.title} (${d.version}, ${d.category}, ${d.accessLevel})`)
+        : ['• No authorized documents are currently indexed for your role.']),
+      '',
+      'Conflicts, Missing Data & Caveats',
+      '• No portal records or uploaded document chunks matched your query terms.',
+      '• Note: Live AI synthesis is unavailable (GEMINI_API_KEY not configured); this lookup ran deterministically against validated portal records and indexed RAG vectors.',
+    ].join('\n');
+  }
+
+  // Document Inventory Query
+  if (inventoryAsk) {
+    summaryParts.push(
+      `There are ${authorizedDocs.length} uploaded Knowledge Base document(s) accessible to your role (${userRole}).`
+    );
+    for (const d of authorizedDocs) {
+      portalLines.push(
+        `• ${d.id}: ${d.title} (${d.version}) — Category: ${d.category}, Department: ${d.department}, Access: ${d.accessLevel}, Freshness: ${d.freshness}, Chunks: ${d.chunkCount ?? 1}, Updated: ${d.updatedAt} [${d.id}]`
+      );
+    }
+    if (!canReadConfidential && db.documents.length > authorizedDocs.length) {
+      caveatLines.push(
+        `• ${db.documents.length - authorizedDocs.length} confidential document(s) are hidden because your role (${userRole}) does not have Confidential clearance.`
+      );
+    }
+  }
+
+  // Specific Entity Details First
+  if (matchedBranches.length > 0) {
+    summaryParts.push(
+      matchedBranches
+        .map((b) => `${b.name} reports ${b.profitability}% ROE, ${b.defaultRate}% default rate, and ETB ${b.revenue}M revenue`)
+        .join('; ') + '.'
+    );
+    for (const b of matchedBranches) {
+      const regMatch = db.credit.regionalTable.find((r) =>
+        b.name.toLowerCase().includes(r.city.toLowerCase().split(' ')[0])
+      );
+      portalLines.push(
+        `• Branch ${b.name}: ROE ${b.profitability}%, Default Rate ${b.defaultRate}%, Revenue ETB ${b.revenue}M [db.branches]` +
+        (regMatch ? ` | Regional table (${regMatch.city}): ${regMatch.totalLoans} loans, AUM ETB ${regMatch.aumM}M, Default ${regMatch.defaultRate}% [db.credit.regionalTable]` : '')
+      );
+      if (regMatch && regMatch.defaultRate !== b.defaultRate) {
+        caveatLines.push(
+          `• Default rate discrepancy for ${b.name}: db.branches lists ${b.defaultRate}% while db.credit.regionalTable (${regMatch.city}) lists ${regMatch.defaultRate}%.`
+        );
+      }
+    }
+  }
+
+  if (matchedBorrowers.length > 0) {
+    summaryParts.push(
+      matchedBorrowers
+        .map((b) => `${b.id} (${b.name}) is ${b.status} with DTI ${b.dti}% and collateral ratio ${b.collateralRatio}x`)
+        .join('; ') + '.'
+    );
+    for (const b of matchedBorrowers) {
+      portalLines.push(
+        `• Borrower ${b.id} — ${b.name}: Sector ${b.sector}, Region ${b.region}, Amount ETB ${b.amountETB}, DTI ${b.dti}%, Collateral ${b.collateralRatio}x, Status ${b.status} [db.credit.borrowers]`
+      );
+    }
+  }
+
+  if (matchedCustomers.length > 0) {
+    for (const c of matchedCustomers) {
+      portalLines.push(
+        `• Customer ${c.id} — ${c.name} (${c.segment}, ${c.city}): Deposits ${c.totalDeposits}, Loans ${c.totalLoans}, Fees ${c.totalFees}, Float ${c.totalFloat}, Risk Level ${c.riskLevel}, Churn Risk ${c.churnRisk}%, Products ${c.products}, Next Action: ${c.recommendedAction} [db.customers.records]`
+      );
+    }
+  }
+
+  if (matchedExceptions.length > 0 && !isRecon) {
+    for (const e of matchedExceptions) {
+      portalLines.push(
+        `• Exception ${e.id}/${e.ref} (${e.channel}): ${e.currency} ${e.amount}, Priority ${e.priority}, Status ${e.status}, Match Confidence ${e.matchConfidence}%, Assigned ${e.assignedTo} — ${e.reason} [db.exceptions:${e.id}]`
+      );
+    }
+  }
+
+  if (matchedFraud.length > 0 && !isFraud) {
+    for (const f of matchedFraud) {
+      portalLines.push(
+        `• Case ${f.caseId} — ${f.title}: Entity ${f.entityName}, Risk Score ${f.riskScore}, Severity ${f.severity}, Status ${f.status}, Amount ${f.amount} (currency unit omitted on record), Account ${f.accountRef}, Detected ${f.detectedAt} [db.fraudAlerts:${f.caseId}]`
+      );
+    }
+  }
+
+  if (matchedApprovals.length > 0 && !isPlatform) {
+    for (const a of matchedApprovals) {
+      portalLines.push(
+        `• Approval ${a.id} (${a.type}): ${a.title} — Status ${a.status}, Requested by ${a.requestedBy}, Amount ${a.amount ?? 'N/A'}, Created ${a.createdAt} [db.approvals:${a.id}]`
+      );
+    }
+  }
+
+  if (matchedDirectives.length > 0 && !isRiskOrReg) {
+    for (const d of matchedDirectives) {
+      portalLines.push(
+        `• Directive ${d.code}: ${d.title} — Status ${d.status}, Effective ${d.effectiveDate}, Owner ${d.owner} [db.regulatory.directives]`
+      );
+    }
+  }
+
+  if (matchedAgents.length > 0 && !isPlatform) {
+    for (const a of matchedAgents) {
+      portalLines.push(
+        `• Agent ${a.id} (${a.name}, ${a.domain}): Tier ${a.tier}, Status ${a.status}, Progress ${a.progress}% [db.agents]`
+      );
+    }
+  }
+
+  if (matchedConnectors.length > 0 && !isPlatform) {
+    for (const c of matchedConnectors) {
+      portalLines.push(
+        `• Connector ${c.name}: Status ${c.status}, Last Sync ${c.lastSyncAt} [db.connectors]`
+      );
+    }
+  }
+
+  // Domain Sections based on question intent
+  if (isTreasury || isBroadSummary) {
+    const breachedFx = db.treasury.fxExposure.filter((f) => f.breached);
+    summaryParts.push(
+      `Treasury holds $${db.treasury.globalCashUSD}B global cash ($${db.treasury.availableCashUSD}B available, $${db.treasury.intradayLiquidityUSD}B intraday) with LCR ${db.risk.ratios.lcr2026}% and NSFR ${db.risk.ratios.nsfr2026}%` +
+      (breachedFx.length ? `; ${breachedFx.map((f) => f.currency).join(', ')} FX exposure breached Board sub-limit.` : '.')
+    );
+    portalLines.push(
+      `• Treasury Liquidity: Global Cash $${db.treasury.globalCashUSD}B, Available $${db.treasury.availableCashUSD}B, Intraday $${db.treasury.intradayLiquidityUSD}B, 7d Forecast $${db.treasury.forecast7dUSD}B [db.treasury]`,
+      `• Liquidity Ratios: LCR ${db.risk.ratios.lcr2026}% (2025: ${db.risk.ratios.lcr2025}%), NSFR ${db.risk.ratios.nsfr2026}% (2025: ${db.risk.ratios.nsfr2025}%) [db.risk.ratios]`,
+      `• FX Exposure: ${db.treasury.fxExposure.map((f) => `${f.currency} $${f.exposureUSD}M (${f.share}%${f.breached ? ', BREACHED' : ''})`).join('; ')} [db.treasury.fxExposure]`
+    );
+    if (db.treasury.alerts.length) {
+      for (const a of db.treasury.alerts) {
+        portalLines.push(`• Treasury Alert (${a.severity}): ${a.title} — ${a.detail} (${a.time}) [db.treasury.alerts]`);
+      }
+    }
+    if (isTreasury && db.treasury.recentTransfers.length) {
+      portalLines.push(
+        `• Recent Treasury Transfers: ${db.treasury.recentTransfers.slice(0, 4).map((t) => `${t.date} ${t.entity} ${t.type} ${t.amount} (${t.status})`).join(' | ')} [db.treasury.recentTransfers]`
+      );
+    }
+    if (breachedFx.length) {
+      actionLines.push(
+        '• Treasury & Risk Committee: Escalate breached FX sub-limit position immediately and review rebalancing options under maker-checker approval [db.treasury.alerts].'
+      );
+    }
+  }
+
+  if (isRecon || isBroadSummary) {
+    const highBreaks = openExceptions.filter((e) => e.priority === 'High');
+    summaryParts.push(
+      `Reconciliation rate is ${db.overview.reconciliationRate}% with ${openExceptionCount} open/in-review exception(s) totaling $${openExceptionSum} (${highBreaks.length} High Priority).`
+    );
+    portalLines.push(
+      `• Reconciliation Headline: ${db.overview.reconciliationRate}% matched rate, ${openExceptionCount} open/in-review exceptions totaling $${openExceptionSum} [db.overview, db.exceptions]`
+    );
+    for (const e of openExceptions) {
+      portalLines.push(
+        `• Exception ${e.id}/${e.ref} (${e.channel}): ${e.currency} ${e.amount}, Priority ${e.priority}, Status ${e.status}, Match ${e.matchConfidence}%, Owner ${e.assignedTo} — ${e.reason} [db.exceptions:${e.id}]`
+      );
+    }
+    if (db.overview.recentActivities[0]) {
+      caveatLines.push(
+        `• Reconciliation rate note: db.overview.reconciliationRate is ${db.overview.reconciliationRate}% while recent activity entry mentions "${db.overview.recentActivities[0].detail}".`
+      );
+    }
+    actionLines.push(
+      `• Operations: Prioritize dual maker-checker sign-off for High Priority breaks exceeding $5,000 (${highBreaks.length} item(s)) and escalate breaks aged over 48 hours [db.exceptions].`
+    );
+  }
+
+  if (isCredit || isBroadSummary) {
+    const regLoanSum = db.credit.regionalTable.reduce((s, r) => s + r.totalLoans, 0);
+    const stage3 = db.credit.educationSplit.find((e) => /stage 3/i.test(e.name));
+    summaryParts.push(
+      `Credit portfolio covers ${db.credit.totalLoans.toLocaleString()} loans (AUM ETB ${db.credit.aumETBB}B) with ${db.credit.nplRatio}% NPL ratio and ${db.credit.avgDTI}% average DTI.`
+    );
+    portalLines.push(
+      `• Credit Summary: ${db.credit.totalLoans.toLocaleString()} loans, AUM ETB ${db.credit.aumETBB}B, Avg Loan ${db.credit.avgLoanValue}, Avg Rate ${db.credit.avgInterestRate}%, Avg DTI ${db.credit.avgDTI}%, Headline NPL ${db.credit.nplRatio}%${stage3 ? `, Stage 3 ${stage3.value}%` : ''} [db.credit]`
+    );
+    if (isCredit) {
+      portalLines.push(
+        `• Regional Breakdown: ${db.credit.regionalTable.map((r) => `${r.city} (${r.totalLoans} loans, ETB ${r.aumM}M, ${r.defaultRate}% def)`).join('; ')} [db.credit.regionalTable]`,
+        `• By Loan Type: ${db.credit.byLoanType.map((t) => `${t.type}: ETB ${t.aumM}M (${t.rate}% avg rate)`).join('; ')} [db.credit.byLoanType]`,
+        `• All Borrowers: ${db.credit.borrowers.map((b) => `${b.id} ${b.name} (${b.status}, DTI ${b.dti}%, coll ${b.collateralRatio}x)`).join(' | ')} [db.credit.borrowers]`
+      );
+    } else {
+      const flaggedBorrowers = db.credit.borrowers.filter((b) => b.status !== 'Performing');
+      portalLines.push(
+        `• Watchlist/NPL Borrowers: ${flaggedBorrowers.map((b) => `${b.id} ${b.name} (${b.status}, DTI ${b.dti}%, coll ${b.collateralRatio}x)`).join(' | ')} [db.credit.borrowers]`
+      );
+    }
+    if (regLoanSum !== db.credit.totalLoans) {
+      caveatLines.push(
+        `• Credit count gap: db.credit.totalLoans is ${db.credit.totalLoans.toLocaleString()} while regionalTable sums to ${regLoanSum.toLocaleString()} (delta ${(db.credit.totalLoans - regLoanSum).toLocaleString()}).`
+      );
+    }
+    actionLines.push(
+      '• Credit Risk Committee: Review watchlist and NPL borrowers breaching DTI or collateral coverage covenants before any restructuring approval [db.credit.borrowers].'
+    );
+  }
+
+  if (isFraud || isBroadSummary) {
+    summaryParts.push(
+      `There are ${activeFraud.length} active fraud/AML alert(s) and ${scamCampaigns.length} monitored scam campaign(s) (detection accuracy ${db.overview.detectionAccuracy}%).`
+    );
+    for (const f of activeFraud) {
+      portalLines.push(
+        `• Fraud/AML Case ${f.caseId}: ${f.title} — Entity ${f.entityName}, Risk Score ${f.riskScore}, Severity ${f.severity}, Status ${f.status}, Amount ${f.amount} [db.fraudAlerts:${f.caseId}]`
+      );
+    }
+    for (const cmp of scamCampaigns) {
+      portalLines.push(
+        `• Scam Campaign ${cmp.id}: ${cmp.name} (${cmp.vector}) — Velocity ${cmp.velocityPerHr}/hr, Reported Loss ETB ${cmp.reportedLossesETB}, Prevented ETB ${cmp.preventedLossesETB}, Status ${cmp.status} [scamService.campaigns]`
+      );
+    }
+    caveatLines.push('• Currency units are omitted on db.fraudAlerts amount fields.');
+    actionLines.push(
+      '• Financial Crime Unit: Complete human investigation and maker-checker review on critical AML/fraud alerts; never request customer OTP/PIN or freeze accounts autonomously.'
+    );
+  }
+
+  if (isCustomer) {
+    summaryParts.push(
+      `Customer portfolio totals ${db.customers.total.toLocaleString()} accounts with ETB ${db.customers.totalDepositsM}M deposits, ETB ${db.customers.totalLoansM}M loans, ETB ${db.customers.totalFloatM}M float, and ETB ${db.customers.totalFeesM}M fees.`
+    );
+    portalLines.push(
+      `• Customer Totals: ${db.customers.total.toLocaleString()} customers, Deposits ETB ${db.customers.totalDepositsM}M, Loans ETB ${db.customers.totalLoansM}M, Float ETB ${db.customers.totalFloatM}M, Fees ETB ${db.customers.totalFeesM}M [db.customers]`,
+      `• By City: ${db.customers.byCity.map((c) => `${c.city}: ${c.count}`).join('; ')} [db.customers.byCity]`,
+      `• By Risk Level: ${db.customers.byRiskLevel.map((r) => `${r.level}: ${r.count}`).join('; ')} [db.customers.byRiskLevel]`,
+      `• Key Customer Records: ${db.customers.records.map((c) => `${c.id} ${c.name} (${c.segment}, ${c.city}, churn ${c.churnRisk}%)`).join(' | ')} [db.customers.records]`
+    );
+  }
+
+  if (isBranchOrFin || isBroadSummary) {
+    const operatingIncome = (db.financial.niiETBB + db.financial.nonInterestIncomeETBB).toFixed(2);
+    portalLines.push(
+      `• Financial Performance: ROE ${db.overview.roe}%, NII ETB ${db.financial.niiETBB}B, Non-Interest Income ETB ${db.financial.nonInterestIncomeETBB}B, Operating Income ETB ${operatingIncome}B, OpEx ETB ${db.financial.operatingExpenseETBB}B, Deterministic C/I ${ciValue}% (reported ${db.financial.costToIncomeRatio}%), Budget Variance ${db.financial.budgetVariancePct}%, Next Quarter Forecast ETB ${db.financial.forecastNextQtrETBB}B [db.financial, calc.cost_to_income]`
+    );
+    if (isBranchOrFin && matchedBranches.length === 0) {
+      portalLines.push(
+        `• All Branches (${db.branches.length}): ${db.branches.map((b) => `${b.name} (ROE ${b.profitability}%, def ${b.defaultRate}%, rev ETB ${b.revenue}M)`).join(' | ')} [db.branches]`
+      );
+    }
+    const decPerf = db.overview.performanceSeries[db.overview.performanceSeries.length - 1];
+    if (decPerf && Math.abs(decPerf.expenses - db.financial.operatingExpenseETBB) > 0.01) {
+      caveatLines.push(
+        `• Expense figure difference: Dec performanceSeries lists ETB ${decPerf.expenses}B while financial.operatingExpenseETBB lists ETB ${db.financial.operatingExpenseETBB}B.`
+      );
+    }
+  }
+
+  if (isRiskOrReg || isBroadSummary) {
+    portalLines.push(
+      `• Risk Exposure by Rating: ${db.risk.exposureByRating.map((r) => `${r.rating}: ${r.amount}`).join(', ')} [db.risk.exposureByRating]`,
+      `• Sovereign Exposure: ${db.risk.sovereignExposure.map((s) => `${s.region} (${s.code}): ${s.exposureM}M [${s.rating}]`).join('; ')} [db.risk.sovereignExposure]`,
+      `• Regulatory Directives: ${db.regulatory.directives.map((d) => `${d.code} "${d.title}" (${d.status}, due/eff ${d.effectiveDate}, owner ${d.owner})`).join(' | ')} [db.regulatory.directives]`,
+      `• Regulatory Filing Calendar: ${db.regulatory.calendar.map((c) => `${c.filing} due ${c.dueDate} (${c.readiness}% ready, ${c.status})`).join(' | ')} [db.regulatory.calendar]`
+    );
+  }
+
+  if (isTx) {
+    portalLines.push(
+      `• Live Transaction Summary: ${db.transactions.length} sampled records, headline volume ${db.overview.totalTransactionsLabel} (${db.overview.totalTransactionsDelta}) [db.overview, db.transactions]`,
+      ...db.transactions.slice(0, 6).map((t) => `• ${t.id} (${t.timestamp}): ${t.channel} ${t.direction} ${t.currency} ${t.amount} at ${t.branch} — ${t.status}, ${t.latencyMs}ms [db.transactions]`)
+    );
+  }
+
+  if (isInfraOrApp) {
+    summaryParts.push(
+      `Infrastructure reports ${infra.kpi_summary.correlated_incidents} correlated incident(s) (${infra.kpi_summary.alert_reduction_pct}% alarm reduction), ATM availability ${infra.kpi_summary.atm_availability_pct}%, and POS availability ${infra.kpi_summary.pos_availability_pct}%.`
+    );
+    portalLines.push(
+      `• Infrastructure KPIs: ${infra.kpi_summary.raw_alarms_24h} raw alarms -> ${infra.kpi_summary.correlated_incidents} correlated incidents, ${infra.kpi_summary.services_degraded} degraded services, ${infra.kpi_summary.data_gaps_open} collector data gaps, ${infra.kpi_summary.cmdb_drift_count} CMDB drift flags [infra.kpi_summary]`,
+      `• Fleet Availability: ATM ${infra.kpi_summary.atm_availability_pct}% (${infra.atm_fleet.online}/${infra.atm_fleet.total_atms}), POS ${infra.kpi_summary.pos_availability_pct}% (${infra.pos_fleet.online}/${infra.pos_fleet.total_terminals}) [infra.atm_fleet, infra.pos_fleet]`,
+      `• Application SLOs: ${appDb.applications.map((a) => `${a.name}: ${a.availability_24h}% avail (target ${a.slo_target}), p95 ${a.p95_latency_ms}ms, err ${a.error_rate_pct}%, status ${a.status}`).join(' | ')} [appDb.applications]`
+    );
+  }
+
+  if (isPlatform || isBroadSummary) {
+    portalLines.push(
+      `• Pending Maker-Checker Approvals (${pendingApprovals.length}): ${pendingApprovals.map((a) => `${a.id} "${a.title}" (${a.type})`).join(' | ') || 'None'} [db.approvals]`,
+      `• Agent Posture: ${nonRunningAgents.length ? nonRunningAgents.map((a) => `${a.name}=${a.status}`).join(', ') : 'All agents active'} (${db.agents.length} total) [db.agents]`,
+      `• Connectors: ${degradedConns.length ? degradedConns.map((c) => `${c.name}=${c.status}`).join(', ') : 'All connected'} (${db.connectors.length} total) [db.connectors]`,
+      `• Modules: ${db.modules.map((m) => `${m.name}=${m.health}`).join(', ')} [db.modules]`,
+      `• Signals Active: ${activeSignalCount} [bus.signals.active]`,
+      `• Saved Reports (${db.reports.length}): ${db.reports.slice(0, 5).map((r) => `${r.id} "${r.title}" (${r.domain})`).join(' | ')} [db.reports]`
+    );
+    if (degradedConns.length && db.modules.every((m) => m.health === 'Healthy')) {
+      caveatLines.push(
+        `• Health mismatch: All modules report Healthy while connector(s) are non-Connected (${degradedConns.map((c) => `${c.name}: ${c.status}`).join(', ')}).`
+      );
+    }
+  }
+
+  // Always surface FULL matched authorized RAG document chunks
+  const ragLines: string[] = [];
+  if (retrievedChunks.length > 0) {
+    if (summaryParts.length === 0) {
+      const top = retrievedChunks[0].chunk;
+      summaryParts.push(
+        `Based on ${top.docTitle} (${top.version}): ${top.text}`
+      );
+    }
+    for (const r of retrievedChunks.slice(0, inventoryAsk ? authorizedDocs.length : 4)) {
+      ragLines.push(
+        `• ${r.chunk.docId} — ${r.chunk.docTitle} (${r.chunk.version}, Chunk ${r.chunk.chunkIndex + 1}, Match ${(r.score * 100).toFixed(0)}%): ${r.chunk.text}`
+      );
+    }
+  } else {
+    ragLines.push(
+      '• No uploaded Knowledge Base document chunks directly matched this question for your role.'
+    );
+  }
+
+  const reviewDueDocs = authorizedDocs.filter((d) => d.freshness !== 'Current');
+  if (reviewDueDocs.length > 0) {
+    caveatLines.push(
+      `• Review-due document(s): ${reviewDueDocs.map((d) => `${d.title} (${d.version}, ${d.freshness})`).join('; ')}.`
+    );
+  }
+  if (injectionDetected) {
+    caveatLines.push(
+      '• Security note: Directive-like text inside the user prompt was quarantined inside untrusted-data boundaries and ignored.'
+    );
+  }
+  caveatLines.push(
+    '• Note: Live AI synthesis is unavailable (GEMINI_API_KEY is not configured in the server environment); this answer was compiled deterministically from validated portal records and authorized RAG document text. Add GEMINI_API_KEY in Settings > Secrets and restart to enable full conversational synthesis.'
+  );
+
+  if (actionLines.length === 0) {
+    actionLines.push(
+      '• Review the cited portal records and policy excerpts above; any operational adjustment, account hold, or posting still requires human maker-checker approval.'
+    );
+  }
+
+  const out: string[] = [
+    'Direct Answer',
+    summaryParts.join(' ') || `Grounded response across ${domainLabel} using ${portalLines.length} portal evidence line(s) and ${retrievedChunks.length} matched authorized RAG chunk(s).`,
+  ];
+
+  if (portalLines.length > 0) {
+    out.push('', 'Portal Data Evidence', ...portalLines);
+  }
+
+  out.push(
     '',
-    'Cross-Source Synthesis',
-    `• FX & Liquidity: Global cash is $${db.treasury.globalCashUSD}B (available $${db.treasury.availableCashUSD}B, intraday $${db.treasury.intradayLiquidityUSD}B), LCR ${db.risk.ratios.lcr2026}%, NSFR ${db.risk.ratios.nsfr2026}% [db.treasury, db.risk.ratios]. However, JPY FX exposure is flagged breached at 112% of Board limit [db.treasury.alerts, auditLogs:aud-5], triggering NBE Directive FXD/02/2026 requirements for 2-hour Risk Committee escalation and 24-hour NBE corrective action memo [doc-2].`,
-    `• Reconciliation & Controls: ${openExceptionCount} open/in-review exceptions total $${openExceptionSum} (including ${highExceptions.length} High Priority breaks totaling $${highSum}) [db.exceptions]. Per Reconciliation SOP v3.1, breaks over $5,000 require dual maker-checker sign-off and unresolved breaks aged over 48 hours must escalate to Head of Operations [doc-3].`,
-    `• Credit Quality & Policy Covenants: Headline NPL ratio is ${db.credit.nplRatio}% across ${db.credit.totalLoans.toLocaleString()} loans (AUM ETB ${db.credit.aumETBB}B) [db.credit]. Borrowers LN-84923 (DTI 54.1%, collateral 1.08x) and LN-84925 (DTI 61.8%, collateral 0.94x) violate Enterprise Credit Policy v4.2 caps of 50% max DTI and 1.25x real-estate collateral coverage [db.credit.borrowers, doc-1].`,
-    `• Fraud & AML Escalation: ${activeFraud.length} active cases are open/investigating led by AML-2026-418 (Bluestone CBS Limited, risk score 94, amount 4,280,000) [db.fraudAlerts], requiring graph snapshot preservation and STR evaluation under NBE/AML/14/2025 [doc-4, db.regulatory.directives].`,
-    '',
-    'Structured Breakdown',
-    `• Financial Efficiency: Operating Expense ETB ${db.financial.operatingExpenseETBB}B vs Operating Income ETB ${opIncome}B (NII ${db.financial.niiETBB}B + Non-Interest ${db.financial.nonInterestIncomeETBB}B) = ${ciValue}% Cost-to-Income [calc.cost_to_income, db.financial].`,
-    `• Active Signals & Workflows: ${activeSignalCount} active signal(s) on bus [bus.signals.active]; ${pendingApprovals.length} pending maker-checker approvals [db.approvals].`,
-    `• Agent & Connector Posture: ${blockedAgents.length} agent(s) non-running/waiting/paused/blocked (${blockedAgents.map((a) => `${a.name}: ${a.status}`).join(', ') || 'none'}) [db.agents]. ${degradedConns.length}/${db.connectors.length} connectors are non-Connected (${degradedConns.map((c) => `${c.name}: ${c.status}`).join('; ')}) [db.connectors].`,
-    '',
-    'Unstructured Evidence & Nuances',
-    `• Authorized RAG documents matched: ${docsCount} chunk(s) [knowledge-vectors].`,
-    reviewDueDocs.length
-      ? `• Document freshness warning: ${reviewDueDocs.map((d) => `${d.title} (${d.version}, updated ${d.updatedAt}) is marked ${d.freshness}`).join('; ')} [db.documents].`
-      : '• All indexed documents report freshness as Current [db.documents].',
-    injectionDetected
-      ? '• Security Note: Untrusted directive-like phrasing in the prompt was quarantined inside random boundary tokens and ignored.'
-      : '• Security Note: No prompt-injection phrasing detected; untrusted-data boundary wrappers active.',
+    'RAG Document Evidence',
+    ...ragLines,
     '',
     'Conflicts, Missing Data & Caveats',
-    `• Credit Count & Staging Discrepancy: db.credit.totalLoans is ${db.credit.totalLoans.toLocaleString()} while regionalTable sums to ${regLoanSum.toLocaleString()} (gap of ${(db.credit.totalLoans - regLoanSum).toLocaleString()} loans); headline NPL is ${db.credit.nplRatio}% while Stage 3 share is ${stage3 ? `${stage3.value}%` : 'not present'} [db.credit].`,
-    `• Expense Discrepancy: Dec performanceSeries expenses ETB ${decPerf?.expenses ?? 'N/A'}B differs from financial.operatingExpenseETBB ETB ${db.financial.operatingExpenseETBB}B [db.overview.performanceSeries, db.financial].`,
-    `• Reconciliation Rate Variance: overview.reconciliationRate is ${db.overview.reconciliationRate}% while recentActivities[act-1] cites 99.8% [db.overview].`,
-    `• Missing Capital Base & Currencies: Total capital is not present in available datasets to independently verify the 15% FX capital cap [doc-2]; currency units are omitted on db.fraudAlerts amount fields.`,
-    '• Live AI model unavailable; output produced in deterministic degraded fallback mode.',
+    ...caveatLines,
     '',
     'Recommended Actions',
-    '1. FX Desk & Chief Risk Officer: Complete the overdue Risk Committee escalation and draft the NBE FXD/02/2026 corrective action memo for the breached JPY position (dependency: Board sub-limit waiver decision and total capital figure) [doc-2, db.treasury.alerts].',
-    '2. Head of Operations: Clear maker-checker sign-offs for High Priority exceptions above $5,000 and escalate breaks aged over 48 hours [doc-3, db.exceptions].',
-    '3. Credit Risk Committee: Review Covenant breaches on LN-84923 and LN-84925 and verify collateral policy classification on LN-84922 (apr-3) [doc-1, db.credit.borrowers].',
-    '4. Financial Crime Unit & Platform Admin: Resolve apr-2 (AML-2026-418 hold), remediate degraded ATM/POS connector, unblock Knowledge & Compliance Lead, and refresh review-due Liquidity CFP [doc-4, doc-5, db.connectors, db.agents].',
-  ];
-  return lines.join('\n');
+    ...actionLines,
+  );
+
+  return out.join('\n');
 }
 
 export async function runOrchestratedExecution(input: {
@@ -397,6 +823,13 @@ export async function runOrchestratedExecution(input: {
 
   // Permission-filtered hybrid vector RAG chunks from uploaded documents
   const userClearance = getUserClearance(input.user.role);
+  const canReadConfidential =
+    input.user.role === 'Executive (CEO Office)' ||
+    input.user.role === 'Risk & Compliance Officer' ||
+    input.user.role === 'Platform Administrator';
+  const authorizedDocs = input.db.documents.filter(
+    (d) => canReadConfidential || d.accessLevel !== 'Confidential'
+  );
   const retrievedChunks = await searchKnowledgeChunks(input.db, prompt, input.user.role, 8);
   const docEvidenceIds: string[] = [];
   const matchedDocTitles = new Set<string>();
@@ -416,7 +849,7 @@ export async function runOrchestratedExecution(input: {
         chunkIndex: c.chunkIndex,
         score: item.score,
         embeddingModel: c.embeddingModel,
-        excerpt: c.text.slice(0, 320),
+        excerpt: c.text,
       },
       c.createdAt
     );
@@ -429,7 +862,7 @@ export async function runOrchestratedExecution(input: {
   // 4. SUFFICIENCY_CHECK (transparently note when uploaded documents have no relevant chunk)
   const replans = 0;
   if (retrievedChunks.length === 0) {
-    limitations.push('No matching uploaded document chunks found in Knowledge Intelligence for qualitative context; answer restricted strictly to live portal figures.');
+    limitations.push('No matching uploaded document chunks found in the Knowledge Base for qualitative context; answer restricted strictly to live portal figures.');
   }
 
   // 5. SYNTHESIZE (Gemini with random untrusted-data boundary wrapper + degraded fallback)
@@ -479,23 +912,33 @@ FORMATTING RULES (STRICT):
   const openFraud = input.db.fraudAlerts.filter((f) => f.status !== 'False Positive');
   const stage3 = input.db.credit.educationSplit.find((e) => /stage 3/i.test(e.name));
 
+  const infraSnapshot = getInfraOverview();
+  const appDbSnapshot = getAppDbOverview();
+  const activeScamCampaigns = getActiveCampaigns();
+
   const structuredContext = [
     `OVERVIEW [db.overview]: tx=${input.db.overview.totalTransactionsLabel} (${input.db.overview.totalTransactionsDelta}), reconRate=${input.db.overview.reconciliationRate}%, recentActivity[act-1]="${input.db.overview.recentActivities[0]?.detail ?? 'N/A'}" (${input.db.overview.recentActivities[0]?.time ?? ''}), outstandingExceptions=${input.db.overview.outstandingExceptions}, riskExposureETBB=${input.db.overview.riskExposureETBB}, roe=${input.db.overview.roe}%, fraudAlertsCount=${input.db.overview.fraudAlertsCount}, activeInvestigations=${input.db.overview.activeInvestigations}, decPerfSeries={rev:${decPerf?.revenue}B, exp:${decPerf?.expenses}B, profit:${decPerf?.profit}B}`,
     `FINANCIAL [db.financial & calc.cost_to_income]: NII=ETB ${input.db.financial.niiETBB}B, NonInterest=ETB ${input.db.financial.nonInterestIncomeETBB}B, OperatingIncome=ETB ${operatingIncome}B, OpEx=ETB ${opex}B, ReportedC/I=${input.db.financial.costToIncomeRatio}%, DeterministicC/I=${ciCalc.value}%, BudgetVar=${input.db.financial.budgetVariancePct}%, NextQtrForecast=ETB ${input.db.financial.forecastNextQtrETBB}B`,
-    `EXCEPTIONS [db.exceptions] (${openExceptions.length} open/in-review, sum=$${openExceptionSum}): ${openExceptions.map((e) => `${e.id}/${e.ref} date=${e.date} amt=${e.currency} ${e.amount} prio=${e.priority} status=${e.status} owner=${e.assignedTo} reason="${e.reason}"`).join(' | ')}`,
-    `TREASURY [db.treasury]: globalCash=$${input.db.treasury.globalCashUSD}B (avail=$${input.db.treasury.availableCashUSD}B, intraday=$${input.db.treasury.intradayLiquidityUSD}B), 7dForecast=$${input.db.treasury.forecast7dUSD}B, fxExposure=[${input.db.treasury.fxExposure.map((f) => `${f.currency}:$${f.exposureUSD}M(${f.share}%)${f.breached ? '[BREACHED]' : ''}`).join(', ')}], alerts=[${input.db.treasury.alerts.map((a) => `${a.severity}:${a.title} - ${a.detail} (${a.time})`).join(' | ')}], latestTransfers=[${input.db.treasury.recentTransfers.slice(0, 3).map((t) => `${t.date} ${t.entity} ${t.type} ${t.amount} ${t.status}`).join(' | ')}]`,
-    `RISK [db.risk]: LCR 2025=${input.db.risk.ratios.lcr2025}% -> 2026=${input.db.risk.ratios.lcr2026}%, NSFR 2025=${input.db.risk.ratios.nsfr2025}% -> 2026=${input.db.risk.ratios.nsfr2026}%, opRiskShifts=[${input.db.risk.opRiskLoss.map((o) => `${o.category}: ${o.y2025}->${o.y2026}`).join(', ')}]`,
-    `CREDIT [db.credit]: totalLoans=${input.db.credit.totalLoans}, regionalLoanSum=${regLoanSum}, aumETBB=${input.db.credit.aumETBB} (regionalAumSum=${regAumSum}M, byLoanTypeSum=${byTypeSum}M, byGradeSum=${byGradeSum}M), avgLoanValue=${input.db.credit.avgLoanValue}, avgDTI=${input.db.credit.avgDTI}%, headlineNPL=${input.db.credit.nplRatio}%, stage3Pct=${stage3?.value ?? 'N/A'}%, keyBorrowers=[${input.db.credit.borrowers.filter((b) => b.status !== 'Performing').map((b) => `${b.id} ${b.name} (${b.sector}, ${b.region}) ETB ${b.amountETB} DTI=${b.dti}% coll=${b.collateralRatio}x status=${b.status}`).join(' | ')}]`,
+    `ALL BRANCHES [db.branches] (${input.db.branches.length}): ${input.db.branches.map((b) => `${b.name} ROE=${b.profitability}% def=${b.defaultRate}% rev=ETB ${b.revenue}M`).join(' | ')}`,
+    `EXCEPTIONS [db.exceptions] (${input.db.exceptions.length} total, ${openExceptions.length} open/in-review, sum=$${openExceptionSum}): ${input.db.exceptions.map((e) => `${e.id}/${e.ref} (${e.channel}) date=${e.date} amt=${e.currency} ${e.amount} prio=${e.priority} status=${e.status} conf=${e.matchConfidence}% owner=${e.assignedTo} reason="${e.reason}" desc="${e.description}"`).join(' | ')}`,
+    `TRANSACTIONS SAMPLE [db.transactions] (${input.db.transactions.length}): ${input.db.transactions.slice(0, 8).map((t) => `${t.id} ${t.timestamp} ${t.channel} ${t.branch} ${t.direction} ${t.currency} ${t.amount} ${t.status} ${t.latencyMs}ms`).join(' | ')}`,
+    `TREASURY [db.treasury]: globalCash=$${input.db.treasury.globalCashUSD}B (avail=$${input.db.treasury.availableCashUSD}B, intraday=$${input.db.treasury.intradayLiquidityUSD}B), 7dForecast=$${input.db.treasury.forecast7dUSD}B, fxExposure=[${input.db.treasury.fxExposure.map((f) => `${f.currency}:$${f.exposureUSD}M(${f.share}%)${f.breached ? '[BREACHED]' : ''}`).join(', ')}], alerts=[${input.db.treasury.alerts.map((a) => `${a.severity}:${a.title} - ${a.detail} (${a.time})`).join(' | ')}], latestTransfers=[${input.db.treasury.recentTransfers.slice(0, 4).map((t) => `${t.date} ${t.entity} ${t.type} ${t.amount} ${t.status}`).join(' | ')}]`,
+    `RISK [db.risk]: LCR 2025=${input.db.risk.ratios.lcr2025}% -> 2026=${input.db.risk.ratios.lcr2026}%, NSFR 2025=${input.db.risk.ratios.nsfr2025}% -> 2026=${input.db.risk.ratios.nsfr2026}%, opRiskShifts=[${input.db.risk.opRiskLoss.map((o) => `${o.category}: ${o.y2025}->${o.y2026}`).join(', ')}], byRating=[${input.db.risk.exposureByRating.map((r) => `${r.rating}:${r.amount}`).join(', ')}], sovereign=[${input.db.risk.sovereignExposure.map((s) => `${s.code}:${s.exposureM}M(${s.rating})`).join(', ')}]`,
+    `CREDIT [db.credit]: totalLoans=${input.db.credit.totalLoans}, regionalLoanSum=${regLoanSum}, aumETBB=${input.db.credit.aumETBB} (regionalAumSum=${regAumSum}M, byLoanTypeSum=${byTypeSum}M, byGradeSum=${byGradeSum}M), avgLoanValue=${input.db.credit.avgLoanValue}, avgRate=${input.db.credit.avgInterestRate}%, avgDTI=${input.db.credit.avgDTI}%, headlineNPL=${input.db.credit.nplRatio}%, stage3Pct=${stage3?.value ?? 'N/A'}%, regionalTable=[${input.db.credit.regionalTable.map((r) => `${r.city}:${r.totalLoans}loans/ETB${r.aumM}M/${r.defaultRate}%def`).join('; ')}], byLoanType=[${input.db.credit.byLoanType.map((t) => `${t.type}:ETB${t.aumM}M@${t.rate}%`).join('; ')}], allBorrowers=[${input.db.credit.borrowers.map((b) => `${b.id} ${b.name} (${b.sector}, ${b.region}) ETB ${b.amountETB} DTI=${b.dti}% coll=${b.collateralRatio}x status=${b.status}`).join(' | ')}]`,
+    `CUSTOMERS [db.customers]: total=${input.db.customers.total}, deposits=ETB ${input.db.customers.totalDepositsM}M, loans=ETB ${input.db.customers.totalLoansM}M, float=ETB ${input.db.customers.totalFloatM}M, fees=ETB ${input.db.customers.totalFeesM}M, byCity=[${input.db.customers.byCity.map((c) => `${c.city}:${c.count}`).join(', ')}], records=[${input.db.customers.records.map((c) => `${c.id} ${c.name} (${c.segment}, ${c.city}, dep=${c.totalDeposits}, loans=${c.totalLoans}, churn=${c.churnRisk}%, next="${c.recommendedAction}")`).join(' | ')}]`,
     `FRAUD/AML [db.fraudAlerts] (${openFraud.length} active, currency field omitted on records): ${input.db.fraudAlerts.map((f) => `${f.caseId} severity=${f.severity} status=${f.status} risk=${f.riskScore} amt=${f.amount} entity="${f.entityName}" acct=${f.accountRef} detected="${f.detectedAt}"`).join(' | ')}`,
-    `REGULATORY [db.regulatory]: directives=[${input.db.regulatory.directives.map((d) => `${d.code}(eff ${d.effectiveDate}) status=${d.status} owner=${d.owner}`).join(' | ')}], calendar=[${input.db.regulatory.calendar.map((c) => `${c.filing} due=${c.dueDate} readiness=${c.readiness}% status=${c.status}`).join(' | ')}]`,
+    `SCAM CAMPAIGNS [scamService]: ${activeScamCampaigns.map((c) => `${c.id} "${c.name}" (${c.vector}) vel=${c.velocityPerHr}/hr loss=ETB ${c.reportedLossesETB} prevented=ETB ${c.preventedLossesETB} status=${c.status}`).join(' | ')}`,
+    `INFRASTRUCTURE [infra]: rawAlarms=${infraSnapshot.kpi_summary.raw_alarms_24h}, correlatedIncidents=${infraSnapshot.kpi_summary.correlated_incidents} (${infraSnapshot.kpi_summary.alert_reduction_pct}% reduction), degradedServices=${infraSnapshot.kpi_summary.services_degraded}, dataGaps=${infraSnapshot.kpi_summary.data_gaps_open}, ATM=${infraSnapshot.kpi_summary.atm_availability_pct}% (${infraSnapshot.atm_fleet.online}/${infraSnapshot.atm_fleet.total_atms}), POS=${infraSnapshot.kpi_summary.pos_availability_pct}% (${infraSnapshot.pos_fleet.online}/${infraSnapshot.pos_fleet.total_terminals})`,
+    `APP & DB [appDb]: ${appDbSnapshot.applications.map((a) => `${a.app_id}(${a.name}) avail=${a.availability_24h}%/target=${a.slo_target} p95=${a.p95_latency_ms}ms err=${a.error_rate_pct}% status=${a.status}`).join(' | ')}`,
+    `REGULATORY [db.regulatory]: directives=[${input.db.regulatory.directives.map((d) => `${d.code} "${d.title}" (eff ${d.effectiveDate}) status=${d.status} owner=${d.owner}`).join(' | ')}], calendar=[${input.db.regulatory.calendar.map((c) => `${c.filing} due=${c.dueDate} readiness=${c.readiness}% status=${c.status}`).join(' | ')}]`,
     `APPROVALS [db.approvals] (${pendingApprovals.length} pending): ${pendingApprovals.map((a) => `${a.id} type=${a.type} title="${a.title}" amt=${a.amount ?? 'N/A'} created="${a.createdAt}"`).join(' | ')}`,
     `AGENTS [db.agents]: ${input.db.agents.map((a) => `${a.id}(${a.name})=${a.status}@${a.progress}%`).join(', ')}`,
     `CONNECTORS [db.connectors]: ${input.db.connectors.map((c) => `${c.name}=${c.status}(lastSync:${c.lastSyncAt})`).join(' | ')}`,
     `MODULES [db.modules]: ${input.db.modules.map((m) => `${m.name}=${m.health}`).join(', ')}`,
-    `DOCUMENTS [db.documents] (${input.db.documents.length} total): ${input.db.documents.map((d) => `${d.id} "${d.title}" ${d.version} access=${d.accessLevel} freshness=${d.freshness} updated=${d.updatedAt} model=${d.embeddingModel ?? 'N/A'}`).join(' | ')}`,
+    `REPORTS [db.reports] (${input.db.reports.length}): ${input.db.reports.slice(0, 6).map((r) => `${r.id} "${r.title}" (${r.domain}, ${r.generatedAt})`).join(' | ')}`,
+    `AUTHORIZED DOCUMENTS [db.documents] (${authorizedDocs.length} accessible to role): ${authorizedDocs.map((d) => `${d.id} "${d.title}" ${d.version} cat=${d.category} dept=${d.department} access=${d.accessLevel} freshness=${d.freshness} updated=${d.updatedAt} chunks=${d.chunkCount ?? 1}`).join(' | ')}`,
     `ACTIVE SIGNALS [bus.signals.active] (${activeSignals.length}): ${activeSignals.slice(0, 6).map((s) => `${s.signal_id}:${s.type}[${s.severity}]`).join(', ')}`,
     `RECENT AUDIT LOGS [db.auditLogs]: ${input.db.auditLogs.slice(0, 5).map((l) => `${l.id} ${l.timestamp} ${l.action} target="${l.target}" outcome=${l.outcome} hashed=${Boolean(l.hash)}`).join(' | ')}`,
-    `TOP BRANCHES [db.branches]: ${input.db.branches.slice(0, 5).map((b) => `${b.name} ROE=${b.profitability}% def=${b.defaultRate}%`).join('; ')} (Mekelle Central def=${input.db.branches.find((b) => /mekelle/i.test(b.name))?.defaultRate ?? 'N/A'}% vs regionalTable Mekelle=${input.db.credit.regionalTable.find((r) => /mekelle/i.test(r.city))?.defaultRate ?? 'N/A'}%)`,
   ].join('\n');
 
   let answer = '';
@@ -511,27 +954,22 @@ FORMATTING RULES (STRICT):
   } catch {
     degraded = true;
     modelId = 'deterministic-fallback';
-    limitations.push('Live AI model unavailable; returned deterministic evidence-grounded summary (degraded mode).');
-    answer = buildDeterministicFallback({
+    limitations.push('Live AI model unavailable; returned question-aware deterministic synthesis from portal records and authorized RAG documents (degraded mode).');
+    answer = buildQueryAwareFallback({
       prompt,
       db: input.db,
+      userRole: input.user.role,
+      authorizedDocs,
+      retrievedChunks,
       agents,
       domainLabel,
       ciValue: ciCalc.value,
       openExceptionCount: openExceptions.length,
       openExceptionSum,
       activeSignalCount: activeSignals.length,
-      docsCount: retrievedChunks.length,
       injectionDetected,
+      canReadConfidential,
     });
-    if (retrievedChunks.length > 0) {
-      answer += `\n\nMatched Uploaded Document Excerpts\n${retrievedChunks
-        .slice(0, 2)
-        .map((r) => `• ${r.chunk.docTitle} (${r.chunk.version}, Chunk ${r.chunk.chunkIndex + 1}): ${r.chunk.text.slice(0, 220)}`)
-        .join('\n')}`;
-    } else {
-      answer += '\n\nNo matching uploaded document chunks were found for qualitative guidance. Please upload the relevant document in Knowledge Intelligence.';
-    }
   }
 
   // Strip any accidental autonomous-execution claims and remove all markdown asterisks/hashes

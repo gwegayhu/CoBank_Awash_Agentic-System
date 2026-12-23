@@ -147,6 +147,24 @@ import {
 import { listCheckpoints, runCompiledWorkflow } from './server/workflows/runtime.ts';
 import { validateWorkflowSpec } from './server/workflows/spec.ts';
 import { runInfraAppDbPilotReport } from './server/domains/infraAppDbPilotEvals.ts';
+import {
+  activateInitialPasswords,
+  checkLoginRateLimit,
+  clearLoginFailures,
+  createUserAccount,
+  findUserById,
+  findUserByIdentifier,
+  isAdminPasscodeConfigured,
+  listDirectoryRosterSummary,
+  listDirectoryUsers,
+  needsInitialPasswordSetup,
+  recordLoginFailure,
+  toDirectoryUser,
+  toPublicAuthUser,
+  updateUserAccount,
+  verifyEnvSecret,
+  verifyPassword,
+} from './server/authStore.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -198,6 +216,7 @@ const SESSIONS_FILE = path.resolve(process.cwd(), 'data', 'sessions.json');
 
 interface StoredSession {
   role: UserRole;
+  userId?: string;
   createdAt: number;
   expiresAt: number;
 }
@@ -254,11 +273,12 @@ function persistSessions(map: Map<string, StoredSession>) {
 
 const activeSessions = loadSessions();
 
-function issueToken(user: AuthUser): string {
+function issueToken(user: AuthUser, customUserId?: string): string {
   const token = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
   activeSessions.set(hashToken(token), {
     role: user.role,
+    userId: customUserId,
     createdAt: now,
     expiresAt: now + SESSION_TTL_MS,
   });
@@ -269,6 +289,19 @@ function issueToken(user: AuthUser): string {
 interface AuthedRequest extends Request {
   user?: AuthUser;
   sessionHash?: string;
+}
+
+function revokeSessionsForUser(userId: string) {
+  let removed = false;
+  for (const [tokenHash, entry] of activeSessions.entries()) {
+    if (entry.userId === userId) {
+      activeSessions.delete(tokenHash);
+      removed = true;
+    }
+  }
+  if (removed) {
+    persistSessions(activeSessions);
+  }
 }
 
 function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
@@ -288,8 +321,28 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
     res.status(401).json({ error: 'Session expired or invalid.' });
     return;
   }
-  req.user = PERSONA_USERS[session.role];
+  if (session.userId) {
+    const customRecord = findUserById(session.userId);
+    if (!customRecord || !customRecord.active) {
+      activeSessions.delete(tokenHash);
+      persistSessions(activeSessions);
+      res.status(401).json({ error: 'Account is inactive or no longer exists.' });
+      return;
+    }
+    req.user = toPublicAuthUser(customRecord);
+  } else {
+    req.user = PERSONA_USERS[session.role];
+  }
   req.sessionHash = tokenHash;
+  next();
+}
+
+function requireUserAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
+  const role = req.user?.role;
+  if (role !== 'Platform Administrator' && role !== 'Executive (CEO Office)') {
+    res.status(403).json({ error: 'Administrator privileges required to manage user accounts.' });
+    return;
+  }
   next();
 }
 
@@ -341,36 +394,261 @@ app.use((_req, res, next) => {
   next();
 });
 
-// ---- Auth Routes ----
-const demoLoginSchema = z.object({
+// ---- Auth Routes (Closed System: Sign In Only) ----
+const loginSchema = z.object({
+  identifier: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(1).max(120).optional(),
+  email: z.string().trim().min(1).max(120).optional(),
+  password: z.string().min(1, 'Password is required.'),
+});
+
+const initialSetupSchema = z.object({
+  entries: z
+    .array(
+      z.object({
+        username: z.string().trim().min(2).max(60),
+        password: z.string().min(8, 'Each password must be at least 8 characters.').max(128),
+      })
+    )
+    .min(1, 'Provide at least one account password.'),
+});
+
+const adminCreateUserSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Username must be at least 3 characters.')
+    .max(40)
+    .regex(/^[a-zA-Z0-9._-]+$/, 'Username may only contain letters, numbers, dots, underscores, or hyphens.'),
+  name: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(80),
+  email: z.string().trim().email('Please enter a valid email address.').max(120),
+  phone: z.string().trim().min(6, 'Please enter a valid phone number.').max(30),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
   role: z.enum([
     'Executive (CEO Office)',
     'Operations Officer',
     'Risk & Compliance Officer',
     'Platform Administrator',
   ]),
+  department: z.string().trim().max(80).optional(),
+  title: z.string().trim().max(80).optional(),
 });
 
-app.post('/api/auth/demo', (req, res) => {
-  const parsed = demoLoginSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: 'Invalid persona role.' });
+const adminUpdateUserSchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  email: z.string().trim().email().max(120).optional(),
+  phone: z.string().trim().min(6).max(30).optional(),
+  role: z
+    .enum([
+      'Executive (CEO Office)',
+      'Operations Officer',
+      'Risk & Compliance Officer',
+      'Platform Administrator',
+    ])
+    .optional(),
+  department: z.string().trim().max(80).optional(),
+  title: z.string().trim().max(80).optional(),
+  active: z.boolean().optional(),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(128).optional(),
+});
+
+app.get('/api/auth/status', (_req, res) => {
+  const needsSetup = needsInitialPasswordSetup();
+  res.json({
+    closedSystem: true,
+    adminPasscodeConfigured: isAdminPasscodeConfigured(),
+    needsPasswordSetup: needsSetup,
+    // Expose initial directory roster ONLY during one-time first-run password activation.
+    setupAccounts: needsSetup ? listDirectoryRosterSummary() : [],
+  });
+});
+
+app.post('/api/auth/setup', (req, res) => {
+  if (!needsInitialPasswordSetup()) {
+    res.status(403).json({ error: 'Initial password activation has already been completed.' });
     return;
   }
-  const user = PERSONA_USERS[parsed.data.role];
-  const token = issueToken(user);
+  const parsed = initialSetupSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid password setup details.' });
+    return;
+  }
+  try {
+    const updatedUsers = activateInitialPasswords(parsed.data.entries);
+    const db = loadDb();
+    appendAudit(db, {
+      actor: 'System Setup',
+      role: 'Platform Administrator',
+      action: 'INITIAL_PASSWORDS_ACTIVATED',
+      domain: 'IAM',
+      target: `${parsed.data.entries.length} closed-system user(s)`,
+      outcome: 'Success',
+      detail: 'Initial scrypt-hashed passwords configured for provisioned user accounts; setup endpoint locked.',
+    });
+    saveDb(db);
+    res.status(200).json({
+      ok: true,
+      activatedCount: updatedUsers.filter((u) => u.passwordSet).length,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to activate passwords.' });
+  }
+});
+
+app.post('/api/auth/register', (_req, res) => {
+  res.status(403).json({ error: 'Self-registration is disabled. Contact a Platform Administrator for an account.' });
+});
+
+app.post('/api/auth/demo', (_req, res) => {
+  res.status(403).json({ error: 'Direct demo access is disabled on this closed system. Please sign in with your credentials.' });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid sign-in credentials.' });
+    return;
+  }
+  const rawIdentifier = (parsed.data.identifier || parsed.data.username || parsed.data.email || '').trim().toLowerCase();
+  if (!rawIdentifier) {
+    res.status(400).json({ error: 'Enter your username or email address.' });
+    return;
+  }
+
+  const rateKey = `${req.ip || 'local'}:${rawIdentifier}`;
+  const limit = checkLoginRateLimit(rateKey);
+  if (!limit.allowed) {
+    res.status(429).json({
+      error: `Too many failed sign-in attempts. Try again in ${limit.retryAfterSec ?? 60} seconds.`,
+    });
+    return;
+  }
+
+  // Optional ADMIN_PASSCODE env override always takes precedence for Platform Administrator login.
+  const isAdminId =
+    rawIdentifier === 'yohannes.t' ||
+    rawIdentifier === 'yohannes.t@awashbank.example' ||
+    rawIdentifier === PERSONA_USERS['Platform Administrator'].email.toLowerCase();
+  if (isAdminId && isAdminPasscodeConfigured() && verifyEnvSecret(process.env.ADMIN_PASSCODE, parsed.data.password)) {
+    clearLoginFailures(rateKey);
+    const adminRecord = findUserByIdentifier('yohannes.t');
+    const adminUser = adminRecord ? toPublicAuthUser(adminRecord) : PERSONA_USERS['Platform Administrator'];
+    const token = issueToken(adminUser, adminRecord?.id);
+    const db = loadDb();
+    appendAudit(db, {
+      actor: adminUser.name,
+      role: adminUser.role,
+      action: 'SESSION_STARTED',
+      domain: 'IAM',
+      target: 'Agentic Bank Console',
+      outcome: 'Success',
+      detail: 'Signed in via configured server admin passcode.',
+    });
+    saveDb(db);
+    res.json({ token, user: adminUser });
+    return;
+  }
+
+  const record = findUserByIdentifier(rawIdentifier);
+  if (!record || !record.active) {
+    recordLoginFailure(rateKey);
+    res.status(401).json({ error: 'Invalid username, email, or password.' });
+    return;
+  }
+  if (!record.passwordSet || !verifyPassword(parsed.data.password, record.passwordSalt, record.passwordHash)) {
+    recordLoginFailure(rateKey);
+    res.status(401).json({ error: 'Invalid username, email, or password.' });
+    return;
+  }
+
+  clearLoginFailures(rateKey);
+  const publicUser = toPublicAuthUser(record);
+  const token = issueToken(publicUser, record.id);
   const db = loadDb();
   appendAudit(db, {
-    actor: user.name,
-    role: user.role,
+    actor: publicUser.name,
+    role: publicUser.role,
     action: 'SESSION_STARTED',
     domain: 'IAM',
     target: 'Agentic Bank Console',
     outcome: 'Success',
-    detail: `Signed in via demonstration workspace role (${user.role}).`,
+    detail: `Signed in as ${publicUser.username} (${publicUser.role}).`,
   });
   saveDb(db);
-  res.json({ token, user });
+  res.json({ token, user: publicUser });
+});
+
+// ---- Admin User Directory CRUD (RBAC-Protected) ----
+app.get('/api/admin/users', requireAuth, requireUserAdmin, (_req: AuthedRequest, res) => {
+  res.json({ users: listDirectoryUsers() });
+});
+
+app.post('/api/admin/users', requireAuth, requireUserAdmin, (req: AuthedRequest, res) => {
+  const parsed = adminCreateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid user details.' });
+    return;
+  }
+  try {
+    const created = createUserAccount({
+      username: parsed.data.username,
+      name: parsed.data.name,
+      email: parsed.data.email,
+      phone: parsed.data.phone,
+      password: parsed.data.password,
+      role: parsed.data.role,
+      department: parsed.data.department,
+      title: parsed.data.title,
+    });
+    const db = loadDb();
+    appendAudit(db, {
+      actor: req.user!.name,
+      role: req.user!.role,
+      action: 'USER_CREATED',
+      domain: 'IAM',
+      target: `${created.username} (${created.role})`,
+      outcome: 'Success',
+      detail: `Created account for ${created.name} <${created.email}>.`,
+    });
+    saveDb(db);
+    res.status(201).json({ user: toDirectoryUser(created), users: listDirectoryUsers(), auditLogs: db.auditLogs });
+  } catch (err) {
+    res.status(409).json({ error: err instanceof Error ? err.message : 'Unable to create user.' });
+  }
+});
+
+app.patch('/api/admin/users/:id', requireAuth, requireUserAdmin, (req: AuthedRequest, res) => {
+  const parsed = adminUpdateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid user update payload.' });
+    return;
+  }
+  try {
+    const updated = updateUserAccount(req.params.id, parsed.data);
+    if (!updated) {
+      res.status(404).json({ error: 'User account not found.' });
+      return;
+    }
+    if (parsed.data.active === false || parsed.data.password) {
+      revokeSessionsForUser(updated.id);
+    }
+    const db = loadDb();
+    appendAudit(db, {
+      actor: req.user!.name,
+      role: req.user!.role,
+      action: parsed.data.password ? 'USER_PASSWORD_RESET' : 'USER_UPDATED',
+      domain: 'IAM',
+      target: `${updated.username} (${updated.role})`,
+      outcome: 'Success',
+      detail: parsed.data.password
+        ? `Reset password and revoked active sessions for ${updated.username}.`
+        : `Updated profile/status (active=${updated.active}) for ${updated.username}.`,
+    });
+    saveDb(db);
+    res.json({ user: toDirectoryUser(updated), users: listDirectoryUsers(), auditLogs: db.auditLogs });
+  } catch (err) {
+    res.status(409).json({ error: err instanceof Error ? err.message : 'Unable to update user.' });
+  }
 });
 
 app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
@@ -1062,35 +1340,58 @@ app.post('/api/agents/:id/execute', requireAuth, async (req: AuthedRequest, res)
     return;
   }
   const executionId = generateExecutionId();
+  let responseText = '';
+  let degraded = false;
+  let notice: string | null = null;
   try {
-    const responseText = await runAgentPrompt({
-      systemInstruction: `You are ${agent.name} (${agent.domain}) inside ALTA Computec PLC's Agentic Bank platform.
+    responseText = await runAgentPrompt({
+      systemInstruction: `You are ${agent.name} (${agent.domain}) inside Awash Agentic Bank.
 Role Purpose: ${agent.purpose}
 Instructions: ${agent.systemInstructions}
 Respond in concise structured prose (under 140 words) referencing only validated synthetic bank metrics.`,
       userPrompt: `Live Data Context:\n${buildContextSummary(db, req.user!)}\n\nTask: ${prompt}`,
       thinkingLevel: 'low',
     });
-
-    agent.tasksCompleted += 1;
-    agent.status = 'Running';
-    agent.progress = Math.min(100, Math.max(agent.progress, 65) + 5);
-    agent.lastExecutionAt = new Date().toISOString();
-    appendAudit(db, {
-      executionId,
-      actor: agent.name,
-      role: 'AI Agent',
-      action: 'AGENT_TASK_EXECUTED',
-      domain: agent.domain,
-      target: agent.workspace,
-      outcome: 'Success',
-      detail: `Task prompt: "${prompt.slice(0, 80)}"`,
-    });
-    saveDb(db);
-    res.json({ executionId, output: responseText, agent, agents: db.agents, auditLogs: db.auditLogs });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'Agent execution failed.' });
+    degraded = true;
+    const reason = err instanceof Error ? err.message : 'Model unavailable';
+    notice = /GEMINI_API_KEY/i.test(reason)
+      ? 'Live AI synthesis unavailable (GEMINI_API_KEY not configured). Returned a deterministic assessment from validated portal records.'
+      : 'Live AI synthesis temporarily unavailable. Returned a deterministic assessment from validated portal records.';
+    const openExc = db.exceptions.filter((e) => e.status === 'Open' || e.status === 'In Review').length;
+    const activeFraud = db.fraudAlerts.filter((f) => f.status !== 'False Positive' && f.status !== 'Closed').length;
+    responseText = stripMarkdownSymbols([
+      `${agent.name} (${agent.domain}) — Deterministic Execution`,
+      `Task Reviewed: ${prompt}`,
+      '',
+      'Validated Portal Context',
+      `• Reconciliation rate is ${db.overview.reconciliationRate}% with ${openExc} open/in-review exception(s) and risk exposure of ETB ${db.overview.riskExposureETBB}B.`,
+      `• Credit portfolio holds ${db.credit.totalLoans} loans (AUM ETB ${db.credit.aumETBB}B, NPL ${db.credit.nplRatio}%, avg DTI ${db.credit.avgDTI}%).`,
+      `• Treasury holds $${db.treasury.availableCashUSD}B available cash (LCR ${db.risk.ratios.lcr2026}%, NSFR ${db.risk.ratios.nsfr2026}%); JPY FX exposure is at 112% of approved limit.`,
+      `• Active Fraud/AML queue has ${activeFraud} open case(s).`,
+      '',
+      'Next Step',
+      `• Purpose scope: ${agent.purpose}. Any ledger, credit, or compliance action remains subject to maker-checker approval.`,
+      `• Note: ${notice}`,
+    ].join('\n'));
   }
+
+  agent.tasksCompleted += 1;
+  agent.status = 'Running';
+  agent.progress = Math.min(100, Math.max(agent.progress, 65) + 5);
+  agent.lastExecutionAt = new Date().toISOString();
+  appendAudit(db, {
+    executionId,
+    actor: agent.name,
+    role: 'AI Agent',
+    action: 'AGENT_TASK_EXECUTED',
+    domain: agent.domain,
+    target: agent.workspace,
+    outcome: 'Success',
+    detail: `Task prompt: "${prompt.slice(0, 80)}"${degraded ? ' (deterministic fallback)' : ''}`,
+  });
+  saveDb(db);
+  res.json({ executionId, output: responseText, degraded, notice, agent, agents: db.agents, auditLogs: db.auditLogs });
 });
 
 // ---- Operations & Reconciliation ----
@@ -1218,29 +1519,46 @@ app.post('/api/reconciliation/exceptions/:id/analyze', requireAuth, async (req: 
     res.status(404).json({ error: 'Exception not found.' });
     return;
   }
+  let analysis = '';
+  let degraded = false;
+  let notice: string | null = null;
   try {
-    const analysis = await runAgentPrompt({
-      systemInstruction: 'You are the Exception Investigator Agent in Agentic Bank. Analyze this reconciliation break and recommend a safe maker-checker resolution path in 3 concise bullet points. Never claim to have modified the ledger.',
+    analysis = await runAgentPrompt({
+      systemInstruction: 'You are the Exception Investigator Agent in Awash Agentic Bank. Analyze this reconciliation break and recommend a safe maker-checker resolution path in 3 concise bullet points. Never claim to have modified the ledger.',
       userPrompt: `Exception Ref: ${exc.ref}\nChannel: ${exc.channel}\nDescription: ${exc.description}\nAmount: ${exc.currency} ${exc.amount} (${exc.type})\nSuggested Match: ${exc.suggestedMatchTitle} (${exc.suggestedMatchMeta})\nMatch Confidence: ${exc.matchConfidence}%\nReason: ${exc.reason} — ${exc.reasonDetail}`,
       thinkingLevel: 'low',
     });
-    exc.aiAnalysis = analysis;
-    exc.updatedAt = new Date().toISOString();
-    appendAudit(db, {
-      executionId: generateExecutionId(),
-      actor: 'Exception Investigator',
-      role: 'AI Agent',
-      action: 'EXCEPTION_AI_ANALYSIS',
-      domain: 'Operations',
-      target: exc.ref,
-      outcome: 'Success',
-      detail: 'Generated AI root-cause investigation memo for officer review.',
-    });
-    saveDb(db);
-    res.json({ analysis, exception: exc, exceptions: db.exceptions, auditLogs: db.auditLogs });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'AI analysis failed.' });
+    degraded = true;
+    const reason = err instanceof Error ? err.message : 'Model unavailable';
+    notice = /GEMINI_API_KEY/i.test(reason)
+      ? 'Live AI synthesis unavailable (GEMINI_API_KEY not configured). Generated deterministic root-cause memo from exception records.'
+      : 'Live AI synthesis temporarily unavailable. Generated deterministic root-cause memo from exception records.';
+    const matchAdvice =
+      exc.matchConfidence >= 90
+        ? `High match confidence (${exc.matchConfidence}%) against "${exc.suggestedMatchTitle}" (${exc.suggestedMatchMeta}). Queue for single-click checker confirmation after verifying cut-off timing.`
+        : `Moderate/low match confidence (${exc.matchConfidence}%) against "${exc.suggestedMatchTitle}". Request counterparty advice and hold in suspense until settlement trace completes.`;
+    analysis = stripMarkdownSymbols([
+      `• Root Cause Signal (${exc.ref}): ${exc.channel} ${exc.type} break of ${exc.currency} ${exc.amount.toLocaleString()} flagged for "${exc.reason}" — ${exc.reasonDetail}`,
+      `• Match Assessment: ${matchAdvice}`,
+      `• Safe Maker-Checker Action: Prepare supporting evidence for checker review or escalate if unresolved past SLA. No ledger posting has been modified.`,
+    ].join('\n'));
   }
+
+  exc.aiAnalysis = analysis;
+  exc.updatedAt = new Date().toISOString();
+  appendAudit(db, {
+    executionId: generateExecutionId(),
+    actor: 'Exception Investigator',
+    role: 'AI Agent',
+    action: 'EXCEPTION_AI_ANALYSIS',
+    domain: 'Operations',
+    target: exc.ref,
+    outcome: 'Success',
+    detail: `Generated root-cause investigation memo for officer review${degraded ? ' (deterministic fallback)' : ''}.`,
+  });
+  saveDb(db);
+  res.json({ analysis, degraded, notice, exception: exc, exceptions: db.exceptions, auditLogs: db.auditLogs });
 });
 
 // ---- Fraud & AML Graph ----
@@ -1280,27 +1598,47 @@ app.post('/api/fraud/graph/investigate', requireAuth, async (req: AuthedRequest,
     return;
   }
   const connectedEdges = db.graph.edges.filter((e) => e.source === nodeId || e.target === nodeId);
+  let memo = '';
+  let degraded = false;
+  let notice: string | null = null;
   try {
-    const memo = await runAgentPrompt({
-      systemInstruction: 'You are the Fraud Network Agent in Agentic Bank. Summarize the AML layering risk for the selected entity in under 120 words with concrete next investigation steps. State clearly that human compliance investigators make final SAR/STR determinations.',
+    memo = await runAgentPrompt({
+      systemInstruction: 'You are the Fraud Network Agent in Awash Agentic Bank. Summarize the AML layering risk for the selected entity in under 120 words with concrete next investigation steps. State clearly that human compliance investigators make final SAR/STR determinations.',
       userPrompt: `Entity: ${node.label} (${node.type}, Jurisdiction: ${node.jurisdiction})\nRisk Score: ${node.riskScore}/100\nObserved Volume: $${node.volume.toLocaleString()}\nSummary: ${node.summary}\nConnected edges (${connectedEdges.length}): ${connectedEdges.map((e) => `${e.type} $${e.amount.toLocaleString()} (${e.label})`).join('; ')}`,
       thinkingLevel: 'low',
     });
-    appendAudit(db, {
-      executionId: generateExecutionId(),
-      actor: 'Fraud Network Agent',
-      role: 'AI Agent',
-      action: 'GRAPH_NODE_ANALYZED',
-      domain: 'Fraud & AML',
-      target: node.label,
-      outcome: 'Flagged',
-      detail: `Generated network investigation brief for ${node.label}.`,
-    });
-    saveDb(db);
-    res.json({ memo, auditLogs: db.auditLogs });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'Graph AI investigation failed.' });
+    degraded = true;
+    const reason = err instanceof Error ? err.message : 'Model unavailable';
+    notice = /GEMINI_API_KEY/i.test(reason)
+      ? 'Live AI synthesis unavailable (GEMINI_API_KEY not configured). Generated deterministic AML network brief.'
+      : 'Live AI synthesis temporarily unavailable. Generated deterministic AML network brief.';
+    const topEdges = connectedEdges
+      .slice(0, 4)
+      .map((e) => `${e.type} $${e.amount.toLocaleString()} (${e.label})`)
+      .join('; ');
+    const riskTier = node.riskScore >= 80 ? 'High' : node.riskScore >= 55 ? 'Elevated' : 'Moderate';
+    memo = stripMarkdownSymbols([
+      `AML Network Brief — ${node.label} (${riskTier} Risk: ${node.riskScore}/100)`,
+      `Jurisdiction: ${node.jurisdiction} · Observed Volume: $${node.volume.toLocaleString()} · Connected Links: ${connectedEdges.length}.`,
+      `Summary: ${node.summary}`,
+      topEdges ? `Key Flows: ${topEdges}.` : 'Key Flows: No linked edges recorded.',
+      'Next Steps: Verify beneficial ownership, collect SWIFT/invoice support for top linked transfers, and review related entities for layering velocity. Human compliance investigators retain sole authority for final SAR/STR determinations.',
+    ].join('\n'));
   }
+
+  appendAudit(db, {
+    executionId: generateExecutionId(),
+    actor: 'Fraud Network Agent',
+    role: 'AI Agent',
+    action: 'GRAPH_NODE_ANALYZED',
+    domain: 'Fraud & AML',
+    target: node.label,
+    outcome: 'Flagged',
+    detail: `Generated network investigation brief for ${node.label}${degraded ? ' (deterministic fallback)' : ''}.`,
+  });
+  saveDb(db);
+  res.json({ memo, degraded, notice, auditLogs: db.auditLogs });
 });
 
 // ---- Credit Document Assessment ----
@@ -1313,27 +1651,62 @@ app.post('/api/credit/analyze-document', requireAuth, async (req: AuthedRequest,
   }
   const db = loadDb();
   const policyDoc = db.documents.find((d) => d.category === 'Credit Policy');
+  let report = '';
+  let degraded = false;
+  let notice: string | null = null;
   try {
-    const report = await runAgentPrompt({
+    report = await runAgentPrompt({
       systemInstruction: `You are the Credit Assessment Agent. Compare the borrower's figures against Enterprise Credit Policy (${policyDoc?.version ?? 'v4.2'}): ${policyDoc?.content ?? 'Max DTI 50%, min collateral 1.25x.'} Return a concise structured assessment (Key Ratios, Policy Exceptions, Risk Grade, Recommendation — Pending Committee Approval).`,
       userPrompt: `Borrower: ${borrower}\nSubmitted Financial Text:\n${text.slice(0, 4000)}`,
       thinkingLevel: 'low',
     });
-    appendAudit(db, {
-      executionId: generateExecutionId(),
-      actor: 'Credit Assessment Agent',
-      role: 'AI Agent',
-      action: 'CREDIT_MEMO_ANALYZED',
-      domain: 'Credit',
-      target: borrower,
-      outcome: 'Pending Approval',
-      detail: `Assessed submitted financials against credit policy for ${borrower}.`,
-    });
-    saveDb(db);
-    res.json({ report, auditLogs: db.auditLogs });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'Credit analysis failed.' });
+    degraded = true;
+    const reason = err instanceof Error ? err.message : 'Model unavailable';
+    notice = /GEMINI_API_KEY/i.test(reason)
+      ? 'Live AI synthesis unavailable (GEMINI_API_KEY not configured). Generated deterministic credit policy check.'
+      : 'Live AI synthesis temporarily unavailable. Generated deterministic credit policy check.';
+    const dtiMatch = text.match(/dti[^0-9]{0,12}(\d{1,3}(?:\.\d+)?)\s*%?/i);
+    const colMatch = text.match(/collateral[^0-9]{0,18}(\d{1,2}(?:\.\d+)?)\s*x/i);
+    const dscrMatch = text.match(/dscr[^0-9]{0,12}(\d{1,2}(?:\.\d+)?)/i);
+    const dtiVal = dtiMatch ? Number(dtiMatch[1]) : null;
+    const colVal = colMatch ? Number(colMatch[1]) : null;
+    const dscrVal = dscrMatch ? Number(dscrMatch[1]) : null;
+
+    const exceptions: string[] = [];
+    if (dtiVal !== null && dtiVal > 50) exceptions.push(`DTI ${dtiVal}% exceeds the 50% policy ceiling.`);
+    if (colVal !== null && colVal < 1.25) exceptions.push(`Collateral coverage ${colVal}x is below the 1.25x policy floor.`);
+    if (dscrVal !== null && dscrVal < 1.2) exceptions.push(`DSCR ${dscrVal} is below the 1.20x minimum benchmark.`);
+
+    const riskGrade = exceptions.length >= 2 ? 'Watch / High Risk' : exceptions.length === 1 ? 'Moderate (Exception Review)' : 'Standard (Compliant)';
+    report = stripMarkdownSymbols([
+      `Credit Policy Assessment — ${borrower} (${policyDoc?.version ?? 'v4.2'})`,
+      '',
+      'Key Ratios Extracted',
+      `• DTI: ${dtiVal !== null ? `${dtiVal}% (policy max 50%)` : 'Not explicitly detected in submitted text'}`,
+      `• Collateral Coverage: ${colVal !== null ? `${colVal}x (policy min 1.25x)` : 'Not explicitly detected in submitted text'}`,
+      `• DSCR: ${dscrVal !== null ? `${dscrVal}x (guideline min 1.20x)` : 'Not explicitly detected in submitted text'}`,
+      '',
+      'Policy Exceptions',
+      ...(exceptions.length > 0 ? exceptions.map((x) => `• ${x}`) : ['• No automated threshold breach detected from parsed figures; manual verification of audited financials required.']),
+      '',
+      `Risk Grade: ${riskGrade}`,
+      'Recommendation: Pending Committee Approval — verify source financial statements and collateral valuation prior to final sanction.',
+    ].join('\n'));
   }
+
+  appendAudit(db, {
+    executionId: generateExecutionId(),
+    actor: 'Credit Assessment Agent',
+    role: 'AI Agent',
+    action: 'CREDIT_MEMO_ANALYZED',
+    domain: 'Credit',
+    target: borrower,
+    outcome: 'Pending Approval',
+    detail: `Assessed submitted financials against credit policy for ${borrower}${degraded ? ' (deterministic fallback)' : ''}.`,
+  });
+  saveDb(db);
+  res.json({ report, degraded, notice, auditLogs: db.auditLogs });
 });
 
 // ---- Knowledge Intelligence (RAG — Upload, Chunk, Vector, Store) ----
@@ -1581,14 +1954,33 @@ app.post('/api/knowledge/ask', requireAuth, async (req: AuthedRequest, res) => {
       }
     }
 
-    const answer = await runAgentPrompt({
-      systemInstruction:
-        'You are the Knowledge Intelligence Assistant for CBE Agentic Bank. Answer STRICTLY from the provided retrieved document chunks only. Do not use any external knowledge. If the chunks do not contain the answer, clearly state that the uploaded documents do not cover the question. Never use markdown asterisks (* or **), hash symbols (#), or code fences. Use plain Title Case headings and the bullet symbol (•) cleanly. Cite document titles inline.',
-      userPrompt: `Retrieved Document Chunks:\n${matchedChunks
-        .map((r) => `[${r.chunk.docTitle} | ${r.chunk.version} | Chunk ${r.chunk.chunkIndex + 1} | Similarity ${r.score.toFixed(2)}]:\n${r.chunk.text}`)
-        .join('\n\n')}\n\nQuestion: ${question}`,
-      thinkingLevel: 'low',
-    });
+    let answer = '';
+    let degraded = false;
+    let notice: string | undefined;
+
+    try {
+      answer = await runAgentPrompt({
+        systemInstruction:
+          'You are the Knowledge Intelligence Assistant for Awash Agentic Bank (Awash Bank). Answer STRICTLY from the provided retrieved document chunks only. Do not use any external knowledge. If the chunks do not contain the answer, clearly state that the uploaded documents do not cover the question. Never use markdown asterisks (* or **), hash symbols (#), or code fences. Use plain Title Case headings and the bullet symbol (•) cleanly. Cite document titles inline.',
+        userPrompt: `Retrieved Document Chunks:\n${matchedChunks
+          .map((r) => `[${r.chunk.docTitle} | ${r.chunk.version} | Chunk ${r.chunk.chunkIndex + 1} | Similarity ${r.score.toFixed(2)}]:\n${r.chunk.text}`)
+          .join('\n\n')}\n\nQuestion: ${question}`,
+        thinkingLevel: 'low',
+      });
+    } catch {
+      degraded = true;
+      notice = 'Live AI synthesis unavailable (GEMINI_API_KEY not configured). Showing grounded excerpts directly from matched uploaded documents.';
+      answer = [
+        'Direct Answer from Uploaded Documents',
+        ...matchedChunks.map(
+          (r) =>
+            `• ${r.chunk.docTitle} (${r.chunk.version}, Chunk ${r.chunk.chunkIndex + 1}, Match ${(r.score * 100).toFixed(0)}%): ${r.chunk.text}`
+        ),
+        '',
+        'Note',
+        notice,
+      ].join('\n');
+    }
 
     appendAudit(db, {
       executionId: generateExecutionId(),
@@ -1598,11 +1990,13 @@ app.post('/api/knowledge/ask', requireAuth, async (req: AuthedRequest, res) => {
       domain: 'Knowledge RAG',
       target: `${uniqueDocs.size} cited docs (${matchedChunks.length} chunks)`,
       outcome: 'Success',
-      detail: `Question: "${question.slice(0, 80)}"`,
+      detail: `Question: "${question.slice(0, 80)}"${degraded ? ' (deterministic RAG fallback)' : ''}`,
     });
     saveDb(db);
     res.json({
       answer: stripMarkdownSymbols(answer),
+      degraded,
+      notice,
       citations: Array.from(uniqueDocs.values()),
       chunks: matchedChunks.map((r) => ({
         id: r.chunk.id,
@@ -1610,55 +2004,118 @@ app.post('/api/knowledge/ask', requireAuth, async (req: AuthedRequest, res) => {
         chunkIndex: r.chunk.chunkIndex,
         score: r.score,
         embeddingModel: r.chunk.embeddingModel,
-        excerpt: r.chunk.text.slice(0, 220),
+        excerpt: r.chunk.text,
       })),
       auditLogs: db.auditLogs,
     });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'RAG synthesis failed.' });
+    res.status(500).json({ error: err instanceof Error ? err.message : 'RAG synthesis failed.' });
   }
 });
 
 // ---- Reports ----
+function buildDeterministicReport(
+  db: ReturnType<typeof loadDb>,
+  user: AuthUser,
+  title: string,
+  domain: string,
+  format: 'PDF' | 'Excel' | 'CSV',
+): string {
+  const openExceptions = db.exceptions.filter((e) => e.status === 'Open' || e.status === 'In Review');
+  const activeFraud = db.fraudAlerts.filter((f) => f.status !== 'False Positive' && f.status !== 'Closed');
+  const topBranches = db.branches
+    .slice(0, 5)
+    .map((b) => `- ${b.name}: ROE ${b.profitability}%, NPL ${b.defaultRate}%, Revenue ETB ${b.revenue}M`);
+  const exceptionLines = openExceptions
+    .slice(0, 5)
+    .map((e) => `- ${e.ref} (${e.channel}): ${e.currency} ${e.amount} — ${e.reason} (${e.matchConfidence}% match confidence)`);
+  const fraudLines = activeFraud
+    .slice(0, 5)
+    .map((f) => `- ${f.caseId}: ${f.title} (risk score ${f.riskScore}, severity ${f.severity})`);
+
+  return [
+    'Executive Summary',
+    `${title} (${domain}, ${format} export) prepared for ${user.name} (${user.role}). Portfolio and operational metrics remain anchored to validated portal data with a ${db.overview.reconciliationRate}% reconciliation rate, ${db.overview.roe}% ROE, and ${db.overview.detectionAccuracy}% fraud detection accuracy. There are currently ${openExceptions.length} open or in-review reconciliation exceptions and ${activeFraud.length} active fraud/AML cases requiring oversight.`,
+    '',
+    'Key Metrics',
+    `- Reconciliation Rate: ${db.overview.reconciliationRate}%`,
+    `- Risk Exposure: ETB ${db.overview.riskExposureETBB}B`,
+    `- Return on Equity (ROE): ${db.overview.roe}%`,
+    `- Fraud Detection Accuracy: ${db.overview.detectionAccuracy}%`,
+    `- Credit Portfolio: ${db.credit.totalLoans} loans, AUM ETB ${db.credit.aumETBB}B, NPL Ratio ${db.credit.nplRatio}%, Avg DTI ${db.credit.avgDTI}%, Avg Rate ${db.credit.avgInterestRate}%`,
+    `- Treasury Liquidity: Global Cash $${db.treasury.globalCashUSD}B, Available $${db.treasury.availableCashUSD}B, LCR ${db.risk.ratios.lcr2026}%, NSFR ${db.risk.ratios.nsfr2026}%`,
+    '',
+    'Top Branch Performance',
+    ...(topBranches.length > 0 ? topBranches : ['- No branch records available.']),
+    '',
+    'Top Risks & Exceptions',
+    '- Treasury Alert: JPY open FX exposure is at 112% of the approved Board limit.',
+    ...(exceptionLines.length > 0 ? exceptionLines : ['- No open reconciliation exceptions.']),
+    ...(fraudLines.length > 0 ? fraudLines : ['- No active fraud or AML alerts.']),
+    '',
+    'Recommended Actions',
+    '- Treasury: Review and rebalance JPY open FX exposure to bring utilization back inside the approved Board limit.',
+    `- Operations: Prioritize resolution of the ${openExceptions.length} open or in-review reconciliation exceptions, starting with lowest match-confidence items.`,
+    `- Risk & Compliance: Complete maker-checker review on the ${activeFraud.length} active fraud/AML cases and monitor credit portfolio NPL trends (${db.credit.nplRatio}%).`,
+    '',
+    'Generation Mode Notice',
+    'Live AI narrative generation is currently unavailable (GEMINI_API_KEY is not configured in the server environment or the model endpoint could not be reached). This briefing was generated deterministically from validated portal metrics. Add GEMINI_API_KEY in Settings > Secrets and restart the server to enable live AI-authored narratives.',
+  ].join('\n');
+}
+
 app.post('/api/reports/generate', requireAuth, async (req: AuthedRequest, res) => {
   const domain = String(req.body?.domain ?? 'Strategic Intelligence');
   const format = (['PDF', 'Excel', 'CSV'].includes(req.body?.format) ? req.body.format : 'PDF') as 'PDF' | 'Excel' | 'CSV';
   const title = String(req.body?.title ?? `${domain} Executive Report`).trim();
   const db = loadDb();
+  let content = '';
+  let degraded = false;
+  let notice: string | undefined;
+
   try {
     const rawContent = await runAgentPrompt({
       systemInstruction: 'You are the Executive Reporting Agent. Produce a concise, board-ready narrative report with sections: Executive Summary, Key Metrics, Top Risks & Exceptions, Recommended Actions. Use strictly the validated portal figures provided. Never use markdown asterisks (* or **) or hash symbols (#).',
       userPrompt: `Report Title: ${title}\nFocus Area: ${domain}\nVerified Context:\n${buildContextSummary(db, req.user!)}`,
       thinkingLevel: 'low',
     });
-    const content = stripMarkdownSymbols(rawContent);
-    const report = {
-      id: `rep-${Date.now()}`,
-      title,
-      domain,
-      format,
-      generatedBy: `${req.user!.name} + Executive Reporting Agent`,
-      generatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      summary: content.slice(0, 180) + (content.length > 180 ? '...' : ''),
-      content,
-      status: 'Ready' as const,
-    };
-    db.reports.unshift(report);
-    appendAudit(db, {
-      executionId: generateExecutionId(),
-      actor: req.user!.name,
-      role: req.user!.role,
-      action: 'REPORT_GENERATED',
-      domain,
-      target: title,
-      outcome: 'Success',
-      detail: `Generated AI-assisted ${format} report narrative.`,
-    });
-    saveDb(db);
-    res.json({ report, reports: db.reports, auditLogs: db.auditLogs });
+    content = stripMarkdownSymbols(rawContent);
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : 'Report generation failed.' });
+    degraded = true;
+    const reason = err instanceof Error ? err.message : 'Live AI model unavailable.';
+    notice = /GEMINI_API_KEY/i.test(reason)
+      ? 'GEMINI_API_KEY is not configured. Generated a deterministic briefing from validated metrics instead. Add GEMINI_API_KEY in Settings > Secrets and restart to enable live AI narratives.'
+      : 'Live AI model was unavailable. Generated a deterministic briefing from validated metrics instead.';
+    content = stripMarkdownSymbols(buildDeterministicReport(db, req.user!, title, domain, format));
   }
+
+  const report = {
+    id: `rep-${Date.now()}`,
+    title,
+    domain,
+    format,
+    generatedBy: degraded
+      ? `${req.user!.name} + Deterministic Reporting Fallback`
+      : `${req.user!.name} + Executive Reporting Agent`,
+    generatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+    summary: content.slice(0, 180) + (content.length > 180 ? '...' : ''),
+    content,
+    status: 'Ready' as const,
+  };
+  db.reports.unshift(report);
+  appendAudit(db, {
+    executionId: generateExecutionId(),
+    actor: req.user!.name,
+    role: req.user!.role,
+    action: 'REPORT_GENERATED',
+    domain,
+    target: title,
+    outcome: 'Success',
+    detail: degraded
+      ? `Generated deterministic fallback ${format} report narrative (live AI unavailable).`
+      : `Generated AI-assisted ${format} report narrative.`,
+  });
+  saveDb(db);
+  res.json({ report, reports: db.reports, auditLogs: db.auditLogs, degraded, notice });
 });
 
 // ---- Maker-Checker Approvals & Admin ----

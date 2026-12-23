@@ -28,8 +28,10 @@ export type UserRole =
 
 export interface AuthUser {
   id: string;
+  username?: string;
   name: string;
   email: string;
+  phone?: string;
   role: UserRole;
   department: string;
   title: string;

@@ -918,7 +918,7 @@ export function buildSeedData(): PlatformSnapshot {
       { id: 'credit', name: 'Credit Intelligence', category: 'Module 06', enabled: true, tier: 'Enterprise', activeAgents: 1, health: 'Warning' },
       { id: 'treasury', name: 'Treasury Intelligence', category: 'Module 07', enabled: true, tier: 'Enterprise', activeAgents: 1, health: 'Healthy' },
       { id: 'regulatory', name: 'Regulatory Intelligence', category: 'Module 08', enabled: true, tier: 'Enterprise', activeAgents: 1, health: 'Healthy' },
-      { id: 'knowledge', name: 'Knowledge Intelligence', category: 'Module 09', enabled: true, tier: 'Core', activeAgents: 2, health: 'Healthy' },
+      { id: 'knowledge', name: 'Knowledge Base', category: 'Module 09', enabled: true, tier: 'Core', activeAgents: 2, health: 'Healthy' },
       { id: 'strategic', name: 'Strategic Intelligence', category: 'Module 10', enabled: true, tier: 'Add-on', activeAgents: 1, health: 'Healthy' },
       { id: 'agents', name: 'Agent Management', category: 'Engine', enabled: true, tier: 'Core', activeAgents: 13, health: 'Healthy' },
     ],

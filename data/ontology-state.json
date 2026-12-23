@@ -4,60 +4,6 @@
   "crosswalk_approvals": {},
   "usage_events": [
     {
-      "event_id": "ONT-52C7294D",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "ReportText",
-      "use_type": "glossary",
-      "at": "2026-12-22T05:47:54.121Z"
-    },
-    {
-      "event_id": "ONT-15E17053",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "ReportText",
-      "use_type": "glossary",
-      "at": "2026-12-22T05:47:54.122Z"
-    },
-    {
-      "event_id": "ONT-CC1E671F",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "Language",
-      "use_type": "glossary",
-      "at": "2026-12-22T05:47:54.124Z"
-    },
-    {
-      "event_id": "ONT-6DA11DA1",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "ReportState",
-      "use_type": "route",
-      "at": "2026-12-22T05:47:54.125Z"
-    },
-    {
-      "event_id": "ONT-D872B698",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "EvidenceItem",
-      "use_type": "glossary",
-      "at": "2026-12-22T05:47:54.127Z"
-    },
-    {
-      "event_id": "ONT-8058993D",
-      "execution_id": "IDEM-TEST-scamintake.handle_report",
-      "release_id": "scamintake@2-169c79e4",
-      "ns": "scamintake",
-      "concept": "EvidenceItem",
-      "use_type": "route",
-      "at": "2026-12-22T05:47:54.128Z"
-    },
-    {
       "event_id": "ONT-E6DD71DB",
       "execution_id": "IDEM-TEST-scamintake.handle_report",
       "release_id": "scamintake@2-169c79e4",
@@ -3602,6 +3548,60 @@
       "concept": "ContainmentOption",
       "use_type": "glossary",
       "at": "2026-12-22T05:47:56.707Z"
+    },
+    {
+      "event_id": "ONT-BE830FD0",
+      "execution_id": "EXEC-C8B26D10",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_monthly_management_briefing",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.366Z"
+    },
+    {
+      "event_id": "ONT-2F0045D2",
+      "execution_id": "EXEC-59D6650D",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_monthly_management_briefing",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.389Z"
+    },
+    {
+      "event_id": "ONT-547411B1",
+      "execution_id": "EXEC-BD909B85",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_monthly_management_briefing",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.408Z"
+    },
+    {
+      "event_id": "ONT-6988FEE3",
+      "execution_id": "EXEC-9068E5A5",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_liquidity_deterioration",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.442Z"
+    },
+    {
+      "event_id": "ONT-F42EE502",
+      "execution_id": "EXEC-2996CCF6",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_npl_increase_analysis",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.457Z"
+    },
+    {
+      "event_id": "ONT-64DD13A3",
+      "execution_id": "EXEC-D6FF43E2",
+      "release_id": "orch@2-779aa363",
+      "ns": "orch",
+      "concept": "plan_monthly_management_briefing",
+      "use_type": "route",
+      "at": "2026-12-23T04:42:38.469Z"
     }
   ],
   "unresolved_terms": [

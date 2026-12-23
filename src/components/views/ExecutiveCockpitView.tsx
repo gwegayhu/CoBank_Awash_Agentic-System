@@ -70,7 +70,7 @@ const DOMAIN_TILES: {
   { id: 'credit', label: 'Credit Intelligence', bg: 'bg-[#EEF2FF]', iconBg: 'text-[#1E3A8A]', icon: Landmark },
   { id: 'treasury', label: 'Treasury Intelligence', bg: 'bg-[#F0F9FF]', iconBg: 'text-[#0284C7]', icon: Wallet },
   { id: 'regulatory', label: 'Regulatory & Compliance', bg: 'bg-[#F0FDF4]', iconBg: 'text-[#15803D]', icon: Scale },
-  { id: 'knowledge', label: 'Knowledge Intelligence', bg: 'bg-[#EFF6FF]', iconBg: 'text-[#1D4ED8]', icon: BookOpen },
+  { id: 'knowledge', label: 'Knowledge Base', bg: 'bg-[#EFF6FF]', iconBg: 'text-[#1D4ED8]', icon: BookOpen },
   { id: 'strategic', label: 'Strategic Intelligence', bg: 'bg-[#FFF7ED]', iconBg: 'text-[#D97706]', icon: Target },
 ];
 
