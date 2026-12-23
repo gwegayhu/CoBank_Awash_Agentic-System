@@ -556,7 +556,7 @@ export function AppShell({
                     className="w-full text-left px-3.5 py-2 hover:bg-rose-50 text-[#C83D4B] flex items-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    Sign Out / Switch Role
+                    Sign Out
                   </button>
                 </div>
               )}

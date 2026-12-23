@@ -148,16 +148,13 @@ import { listCheckpoints, runCompiledWorkflow } from './server/workflows/runtime
 import { validateWorkflowSpec } from './server/workflows/spec.ts';
 import { runInfraAppDbPilotReport } from './server/domains/infraAppDbPilotEvals.ts';
 import {
-  activateInitialPasswords,
   checkLoginRateLimit,
   clearLoginFailures,
   createUserAccount,
   findUserById,
   findUserByIdentifier,
   isAdminPasscodeConfigured,
-  listDirectoryRosterSummary,
   listDirectoryUsers,
-  needsInitialPasswordSetup,
   recordLoginFailure,
   toDirectoryUser,
   toPublicAuthUser,
@@ -402,17 +399,6 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 });
 
-const initialSetupSchema = z.object({
-  entries: z
-    .array(
-      z.object({
-        username: z.string().trim().min(2).max(60),
-        password: z.string().min(8, 'Each password must be at least 8 characters.').max(128),
-      })
-    )
-    .min(1, 'Provide at least one account password.'),
-});
-
 const adminCreateUserSchema = z.object({
   username: z
     .string()
@@ -453,46 +439,11 @@ const adminUpdateUserSchema = z.object({
 });
 
 app.get('/api/auth/status', (_req, res) => {
-  const needsSetup = needsInitialPasswordSetup();
-  res.json({
-    closedSystem: true,
-    adminPasscodeConfigured: isAdminPasscodeConfigured(),
-    needsPasswordSetup: needsSetup,
-    // Expose initial directory roster ONLY during one-time first-run password activation.
-    setupAccounts: needsSetup ? listDirectoryRosterSummary() : [],
-  });
+  res.json({ closedSystem: true });
 });
 
-app.post('/api/auth/setup', (req, res) => {
-  if (!needsInitialPasswordSetup()) {
-    res.status(403).json({ error: 'Initial password activation has already been completed.' });
-    return;
-  }
-  const parsed = initialSetupSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid password setup details.' });
-    return;
-  }
-  try {
-    const updatedUsers = activateInitialPasswords(parsed.data.entries);
-    const db = loadDb();
-    appendAudit(db, {
-      actor: 'System Setup',
-      role: 'Platform Administrator',
-      action: 'INITIAL_PASSWORDS_ACTIVATED',
-      domain: 'IAM',
-      target: `${parsed.data.entries.length} closed-system user(s)`,
-      outcome: 'Success',
-      detail: 'Initial scrypt-hashed passwords configured for provisioned user accounts; setup endpoint locked.',
-    });
-    saveDb(db);
-    res.status(200).json({
-      ok: true,
-      activatedCount: updatedUsers.filter((u) => u.passwordSet).length,
-    });
-  } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to activate passwords.' });
-  }
+app.post('/api/auth/setup', (_req, res) => {
+  res.status(403).json({ error: 'Initial setup is permanently closed. Please sign in with your credentials.' });
 });
 
 app.post('/api/auth/register', (_req, res) => {
